@@ -1,0 +1,14 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+
+# BMad eval run artifacts (written inside skill folders)
+.eval-results/
+
+# Generated planning output
+_bmad-output/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini

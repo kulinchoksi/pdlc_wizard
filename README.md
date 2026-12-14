@@ -1,0 +1,78 @@
+# PDLC Wizard
+
+A customized BMad v7.2.1 installation that turns rough product ideas into validated, build-ready specifications.
+
+This repository is at its **baseline**: the BMad installation is clean and unmodified. Every PDLC Wizard change should arrive as a reviewable diff against this commit.
+
+## Status
+
+| Item | Value |
+|---|---|
+| BMad | 7.2.1 (core-tools, method, creative, founder, toolsmith) |
+| TEA | 4.10.3 (partner module) |
+| Installed skills | 37 `bmad-*` skills + 4 `bmod-*` module records |
+| Pinned to | `bmad-code-org/BMAD-METHOD` @ `466d382` |
+| Customizations | none yet |
+| Application code | none yet |
+
+## Layout
+
+```text
+.agents/skills/     Installed BMad skills (setup-owned; do not edit)
+_bmad/              Runtime config, scripts, and the custom override layer
+_bmad/custom/       Overrides: <skill>.toml, rules.toml, knowledge/, facilitate-templates/
+_bmad-output/       Generated planning artifacts (git-ignored)
+skills-lock.json    Skill versions and content hashes
+AGENTS.md           Repository instructions for AI agents
+```
+
+## Requirements
+
+- [uv](https://docs.astral.sh/uv/) — every BMad script runs through `uv run` and declares `requires-python = ">=3.11"` in its inline metadata.
+- Python 3.11 or newer (provisioned by `uv`).
+- Git.
+
+## Using it
+
+Address BMad directly in your agent session:
+
+```text
+hey bmad
+```
+
+or `/bmad`. BMad routes to the right skill, reports installation state, and can list modules, switch the active initiative, or run setup and updates.
+
+Useful read-only checks:
+
+```powershell
+# Installation state and routing digest
+uv run _bmad/scripts/knowledge.py --digest --project-root .
+
+# Ticket tree state
+uv run _bmad/method/scripts/tickets.py --project-root . status
+
+# Advisory EARS / ASD-STE100 lint on a spec or ticket
+uv run _bmad/method/scripts/spec_lint.py "<path>"
+```
+
+## Customizing
+
+All customization lives in `_bmad/custom/` so updates never overwrite it:
+
+| Surface | File |
+|---|---|
+| Per-skill override | `_bmad/custom/<skill>.toml` (team), `<skill>.user.toml` (personal) |
+| Cross-skill rules | `_bmad/custom/rules.toml`, `rules.user.toml` |
+| Central settings | `_bmad/custom/config.toml`, `config.user.toml` |
+| Document templates | `_bmad/custom/facilitate-templates/` |
+| Local knowledge | `_bmad/custom/knowledge/*.md` |
+
+`*.user.toml` is git-ignored by `_bmad/custom/.gitignore`.
+
+Ask BMad to customize for you (`bmad-customize`), or use `bmad-toolsmith` when a change is not exposed as an override.
+
+## Notes
+
+- `_bmad/render/` holds regenerated workflow snapshots and is git-ignored.
+- `_bmad-output/` is git-ignored; planning artifacts stay out of version control for now.
+- BMad METHOD is developed upstream at `bmad-code-org/BMAD-METHOD`; consult that repository for licensing and release notes.
