@@ -1,14 +1,97 @@
-# Python bytecode and caches
+# ---------------------------------------------------------------------------
+# PDLC Wizard — repository ignore rules
+# Canonical planning artifacts are tracked. Caches, generated files, disposable
+# evaluations, personal settings, secrets and unapproved source materials are
+# not. Native BMad layout under _bmad-output/ is preserved; see
+# _bmad-output/README.md for the policy.
+# ---------------------------------------------------------------------------
+
+# Python
 __pycache__/
 *.py[cod]
+.venv/
+venv/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
 
-# BMad eval run artifacts (written inside skill folders)
-.eval-results/
+# Node and test-run output (relevant once application code lands)
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+coverage/
+.nyc_output/
+*.har
 
-# Generated planning output
-_bmad-output/
+# Editor noise; shared VS Code files may be committed after review
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+.idea/
 
-# OS / editor noise
+# OS noise
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# BMad: regenerated or disposable output
+_bmad/render/
+.eval-results/
+.tea-v7-migration-backup-*/
+
+# BMad: personal settings and machine state. _bmad/custom/.gitignore also
+# enforces *.user.toml; keep both because setup requires the nested file.
+*.user.toml
+
+# Temporary files
+*.tmp
+*.bak
+~$*
+
+# Confidential by default (founder/finance records)
+company/
+
+# BMad planning store: allowlist canonical native containers only
+_bmad-output/*
+!_bmad-output/README.md
+!_bmad-output/backlog/
+!_bmad-output/program-*/
+!_bmad-output/initiative-*/
+!_bmad-output/epic-*/
+!_bmad-output/.archive/
+!_bmad-output/raw/
+!_bmad-output/notes/
+!_bmad-output/test-artifacts/
+
+# Raw source materials stay machine-local: they often hold recordings,
+# personal data or unapproved third-party content. Approved synthetic or
+# sanitized originals belong in a `sources/` folder, or under raw/approved/.
+_bmad-output/raw/*
+_bmad-output/**/raw/*
+!_bmad-output/raw/approved/
+!_bmad-output/raw/approved/**
+!_bmad-output/**/raw/approved/
+!_bmad-output/**/raw/approved/**
+
+# Generated or personal state inside allowlisted folders
+_bmad-output/test-artifacts/**/evals/
+_bmad-output/test-artifacts/evaluate/
+_bmad-output/test-artifacts/teaching-progress/
+_bmad-output/test-artifacts/tea-academy/
+_bmad-output/**/structurizr/export/

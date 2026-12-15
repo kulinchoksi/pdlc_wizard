@@ -17,11 +17,11 @@ These instructions are maintained outside the BMad-managed context block so that
 - Keep permanent project policies outside the managed context markers. If a refresh proposes changing them, obtain explicit approval first.
 
 <!-- bmad:context -->
-<!-- Prior context verification: 2026-12-15 against 07fea11. Managed by bmad-project-context; edits inside this block are replaced on refresh. This revised block is based on the supplied context and has not been re-verified against the local checkout. -->
+<!-- Verified 2026-12-16 against b55e869. Managed by bmad-project-context; edits inside this block are replaced on refresh. Keep anything you want preserved outside the markers. -->
 
 ## pdlc_wizard
 
-A BMad v7.2.1 installation being extended into PDLC Wizard: rough product ideas in, validated build-ready specifications out. At the reported baseline, no application code or PDLC customizations exist and shipped skills are unmodified. Python 3.11+ runs through `uv`; planning artifacts default to the currently Git-ignored `_bmad-output/`.
+A BMad v7.2.1 installation being extended into PDLC Wizard: rough product ideas in, validated build-ready specifications out. At the reported baseline, no application code or PDLC customizations exist and shipped skills are unmodified. Python 3.11+ runs through `uv`; planning artifacts live in `_bmad-output/`, tracked by the allowlist in `.gitignore`.
 
 ## Where things are
 
@@ -30,6 +30,7 @@ A BMad v7.2.1 installation being extended into PDLC Wizard: rough product ideas 
 - Overrides, cross-skill rules and local knowledge: `_bmad/custom/`.
 - Version pin for installed skills: `skills-lock.json`.
 - Product vision and high-level requirements: `docs/pdlc-wizard.md`.
+- Planning store policy, container index and archive rules: `_bmad-output/README.md`.
 
 ## Running and verifying
 
@@ -44,7 +45,7 @@ A BMad v7.2.1 installation being extended into PDLC Wizard: rough product ideas 
 - `_bmad/scripts/*.py` are setup-managed copies of shipped skill scripts. Neither copy is a customization surface.
 - `_bmad/custom/.gitignore` excludes `*.user.toml`; verify applicable ignore rules for any new personal configuration paths.
 - `_bmad/render/` is a regenerated snapshot directory and is Git-ignored. Rendered workflow text is not source.
-- `_bmad-output/` is currently Git-ignored; the canonical artifact version-control policy remains to be settled.
+- `_bmad-output/` is tracked by allowlist: an output shape not named in the root `.gitignore` is ignored silently, so extend the rules deliberately when a new artifact type appears.
 - `uv run` may print package installation messages to stderr, which PowerShell can render as an error record under `2>&1`. Check the actual exit code and output before declaring failure or success.
 
 <!-- /bmad:context -->

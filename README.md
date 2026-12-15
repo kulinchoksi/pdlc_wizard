@@ -21,7 +21,7 @@ This repository is at its **baseline**: the BMad installation is clean and unmod
 .agents/skills/     Installed BMad skills (setup-owned; do not edit)
 _bmad/              Runtime config, scripts, and the custom override layer
 _bmad/custom/       Overrides: <skill>.toml, rules.toml, knowledge/, facilitate-templates/
-_bmad-output/       Generated planning artifacts (git-ignored)
+_bmad-output/       Planning artifacts, tracked selectively (see _bmad-output/README.md)
 skills-lock.json    Skill versions and content hashes
 AGENTS.md           Repository instructions for AI agents
 ```
@@ -74,5 +74,5 @@ Ask BMad to customize for you (`bmad-customize`), or use `bmad-toolsmith` when a
 ## Notes
 
 - `_bmad/render/` holds regenerated workflow snapshots and is git-ignored.
-- `_bmad-output/` is git-ignored; planning artifacts stay out of version control for now.
+- `_bmad-output/` is tracked selectively: canonical containers, tickets, plans, decision records, retrospectives and review evidence are versioned; caches, disposable evaluations and personal settings are ignored. See `_bmad-output/README.md`.
 - BMad METHOD is developed upstream at `bmad-code-org/BMAD-METHOD`; consult that repository for licensing and release notes.

@@ -1,7 +1,9 @@
 # PDLC Wizard — Product Vision and Requirements
 
-**Status:** Proposed for approval; product capabilities and target architecture are not implemented.  
-**Last updated:** 2026-12-15  
+**Status:** Proposed for approval; product capabilities and target architecture are not implemented.
+
+**Last updated:** 2026-12-16
+
 **Repository working rules:** [`AGENTS.md`](../AGENTS.md). This document describes the product and proposed solution; it does not override repository instructions.
 
 ## Current state
@@ -12,6 +14,7 @@
 | Windows, VS Code, OpenCode, Node.js, Python, uv and Git | Available; OpenCode and BMad setup exercised |
 | Git baseline and GitHub checkpoint | Completed per user confirmation |
 | Repository agent instructions | Present; revised context awaiting approval |
+| Artifact version-control policy | Established; canonical BMad artifacts tracked, raw sources and disposable output excluded (`_bmad-output/README.md`) |
 | PDLC Wizard skills, overrides, scripts and application code | None reported |
 | Five-phase workflow, custom quality gate and lifecycle state | Not implemented |
 | OKF integration | Planned, not implemented |
@@ -158,7 +161,7 @@ This is a target direction, not a finalized detailed design or proof of runtime 
 | File-based lifecycle state + Python transition validator | Machine-readable state, gate records, fail-closed eligibility and downstream invalidation | Proposed custom development |
 | OKF + native BMad knowledge indexing | Reusable domain knowledge, source provenance and retrieval | Planned; evaluate `knowledge.py`, custom topics and external sources before building an adapter |
 | Structurizr + Podman | Architecture modelling and appropriate C4 views | Planned; confirm runtime and integration feasibility before adoption |
-| Git + canonical Markdown/TOML and other approved artifact formats | Versioning, recovery, decisions and durable project state | Git available; artifact tracking rules pending |
+| Git + canonical Markdown/TOML and other approved artifact formats | Versioning, recovery, decisions and durable project state | Git available; tracking policy established in `_bmad-output/README.md` |
 
 ### Proposed flow
 
@@ -235,7 +238,6 @@ Measure refinement attempts, interaction effort, runtime and model usage as eval
 - What state schema, artifact revision identifiers and approval binding prevent stale gate records from authorizing advancement?
 - What controls enforce the wizard's transition path, and how will out-of-band native skill invocation be treated?
 - Which native handoff and customization hooks work in practice? Is a multi-skill BMOD preferable to a smaller initial orchestration skill?
-- Which canonical artifacts and gate records should be tracked, and which outputs should remain ignored?
 - How should sprint size and build-readiness be defined for different teams and initiative sizes?
 - Which OKF format and retrieval mechanism should be adopted? Which Structurizr models and views are needed?
 - Which approved LLM providers are suitable for reliable pilot execution and acceptable data handling?
@@ -243,7 +245,7 @@ Measure refinement attempts, interaction effort, runtime and model usage as eval
 ## Next steps
 
 1. Complete repository context and product vision approval.
-2. Review artifact version-control rules before creating persistent initiatives; selectively track canonical BMad artifacts rather than copying specifications into `docs/`.
+2. Artifact version-control policy is established in `_bmad-output/README.md`; create the pilot store under it, tracking canonical BMad artifacts rather than copying specifications into `docs/`.
 3. Execute an uncustomized native BMad pilot using synthetic data, without application coding.
 4. Verify native review isolation, customization resolution, Toolsmith and evaluation capabilities.
 5. Create the detailed native BMad initiative for PDLC Wizard, seeded from this document; settle detailed requirements, design decisions and acceptance criteria.
