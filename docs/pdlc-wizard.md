@@ -13,7 +13,7 @@
 | BMad v7.2.1 (37 invokable skills; Core Tools, Method, Creative, Founder, Toolsmith and TEA) | Installed, initialized and unmodified at the baseline |
 | Windows, VS Code, OpenCode, Node.js, Python, uv and Git | Available; OpenCode and BMad setup exercised |
 | Git baseline and GitHub checkpoint | Completed per user confirmation |
-| Repository agent instructions | Present; revised context awaiting approval |
+| Repository agent instructions | Present; context verified 2026-12-16 against `b55e869` and approved in `51e8a6b` |
 | Artifact version-control policy | Established; canonical BMad artifacts tracked, raw sources and disposable output excluded (`_bmad-output/README.md`) |
 | PDLC Wizard skills, overrides, scripts and application code | None reported |
 | Five-phase workflow, custom quality gate and lifecycle state | Not implemented |
