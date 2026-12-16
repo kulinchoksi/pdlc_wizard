@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market research: Leave management alternatives for a 120-employee organization</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f7f8fa;
+    --surface: #ffffff;
+    --surface-2: #eef1f5;
+    --text: #1b2330;
+    --muted: #5a6577;
+    --border: #d9dfe7;
+    --accent: #1f5f8b;
+    --accent-soft: #e3eef6;
+    --code-bg: #eef1f5;
+    --verified: #177245;
+    --verified-bg: #e2f4ea;
+    --medium: #1f5f8b;
+    --medium-bg: #e3eef6;
+    --low: #8a5a00;
+    --low-bg: #fbf0d9;
+    --unverified: #a3261b;
+    --unverified-bg: #fde7e4;
+    --disputed: #5b2d86;
+    --disputed-bg: #f0e7fa;
+    --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b;
+      --surface: #161d27;
+      --surface-2: #1d2633;
+      --text: #e6ebf2;
+      --muted: #9aa7b8;
+      --border: #2b3646;
+      --accent: #6cb3e0;
+      --accent-soft: #1a2b3a;
+      --code-bg: #1d2633;
+      --verified: #6fd39a;
+      --verified-bg: #13301f;
+      --medium: #7cc0ea;
+      --medium-bg: #14283a;
+      --low: #e6b95c;
+      --low-bg: #33270d;
+      --unverified: #ff8d7e;
+      --unverified-bg: #3a1713;
+      --disputed: #c9a2f0;
+      --disputed-bg: #2a1c3d;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  a { color: var(--accent); }
+  a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .page {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 20px 64px;
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 28px;
+  }
+  header.masthead { grid-column: 1 / -1; }
+  .kicker {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0 0 6px;
+  }
+  h1 {
+    font-size: 30px;
+    line-height: 1.2;
+    margin: 0 0 14px;
+    letter-spacing: -0.01em;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 10px;
+    padding: 0;
+    list-style: none;
+  }
+  .meta li {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 13px;
+    color: var(--muted);
+    box-shadow: var(--shadow);
+  }
+  .meta strong { color: var(--text); font-weight: 600; }
+  .decision {
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    margin: 0;
+  }
+  nav.toc {
+    position: sticky;
+    top: 16px;
+    align-self: start;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+    font-size: 13px;
+  }
+  nav.toc h2 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin: 0 0 8px;
+  }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; }
+  nav.toc li { margin: 0; }
+  nav.toc a {
+    display: block;
+    padding: 4px 6px;
+    border-radius: 6px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  nav.toc a:hover { background: var(--surface-2); }
+  main { min-width: 0; }
+  section.card, .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin: 0 0 18px;
+    box-shadow: var(--shadow);
+  }
+  section.card > h2, section.card > h3 {
+    margin-top: 0;
+    line-height: 1.25;
+  }
+  h2 { font-size: 21px; letter-spacing: -0.01em; }
+  h3 { font-size: 17px; }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 8px; }
+  .exec {
+    border-left: 4px solid var(--accent);
+  }
+  .lead { font-size: 17px; }
+  .note {
+    background: var(--surface-2);
+    border-left: 3px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .caveat {
+    background: var(--low-bg);
+    border-left: 4px solid var(--low);
+    border-radius: 6px;
+    padding: 12px 14px;
+  }
+  .caveat, .note, .caveat * { color: var(--text); }
+  .table-wrap { overflow-x: auto; margin: 0 0 14px; border: 1px solid var(--border); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface-2); font-weight: 600; font-size: 13px; }
+  tr:last-child td { border-bottom: none; }
+  td.num, th.num { white-space: nowrap; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    background: var(--code-bg);
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    vertical-align: 1px;
+    white-space: nowrap;
+  }
+  .b-verified { color: var(--verified); background: var(--verified-bg); }
+  .b-medium { color: var(--medium); background: var(--medium-bg); }
+  .b-low { color: var(--low); background: var(--low-bg); }
+  .b-unverified { color: var(--unverified); background: var(--unverified-bg); border-width: 2px; }
+  .b-disputed { color: var(--disputed); background: var(--disputed-bg); border-width: 2px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 16px; font-size: 13px; color: var(--muted); align-items: center; margin: 0 0 12px; }
+  .legend .badge { margin-right: 4px; }
+  a.cite {
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.86em;
+    padding: 0 2px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  a.cite:hover { background: var(--accent-soft); text-decoration: underline; }
+  .chart { margin: 6px 0 16px; }
+  .chart figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  svg text { fill: var(--text); font-family: inherit; }
+  svg .axis { stroke: var(--border); }
+  svg .grid { stroke: var(--border); stroke-dasharray: 2 4; }
+  svg .tick { fill: var(--muted); font-size: 11px; }
+  svg .bar { fill: var(--muted); opacity: 0.55; }
+  svg .bar-accent { fill: var(--accent); }
+  svg .bar-cond { fill: var(--accent); opacity: 0.35; stroke: var(--accent); stroke-dasharray: 5 3; }
+  svg .bar-label { font-size: 11.5px; }
+  svg .bar-value { font-size: 11px; fill: var(--muted); }
+  details.appendix {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin: 0 0 18px;
+    box-shadow: var(--shadow);
+  }
+  details.appendix > summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 17px;
+  }
+  details.appendix[open] > summary { margin-bottom: 12px; }
+  table.sources { font-size: 13px; min-width: 760px; }
+  table.sources td { padding: 7px 8px; }
+  table.sources tr:target { background: var(--accent-soft); }
+  table.sources td:last-child { white-space: nowrap; }
+  .bound {
+    margin-top: 22px;
+    font-size: 12.5px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+  @media (max-width: 860px) {
+    .page { grid-template-columns: minmax(0, 1fr); padding: 16px 12px 48px; gap: 16px; }
+    nav.toc { position: static; max-height: none; }
+    h1 { font-size: 24px; }
+    section.card, .card, details.appendix { padding: 16px 14px; }
+  }
+  @media print {
+    body { background: #fff; color: #000; }
+    .page { display: block; max-width: none; padding: 0; }
+    nav.toc { display: none; }
+    section.card, .card, details.appendix { box-shadow: none; break-inside: avoid; }
+    details.appendix { display: block; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <p class="kicker">BMad Deep Recon &middot; Market research pack &middot; Synthetic context only</p>
+    <h1>Market research: Leave management alternatives for a 120-employee organization</h1>
+    <ul class="meta">
+      <li><strong>Type:</strong> market</li>
+      <li><strong>Decision:</strong> process-only fix vs incumbent HR add-on vs third-party leave tool vs internal build vs no-build</li>
+      <li><strong>Date:</strong> 2026-12-16</li>
+      <li><strong>Depth:</strong> standard preset &middot; breadth-first &middot; 3 research assistants + inline process-only practice</li>
+      <li><strong>Verification level:</strong> normal</li>
+      <li><strong>Status:</strong> complete</li>
+    </ul>
+    <p class="decision"><strong>Decision this research serves:</strong> Choose among a process-only fix, an incumbent HR add-on, a third-party leave tool, an internal build, or no-build.</p>
+  </header>
+
+  <nav class="toc" aria-label="Table of contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#summary">Executive summary</a></li>
+      <li><a href="#scope">Scope, constraints, coverage and cost model</a></li>
+      <li><a href="#dim-1">1. Dedicated third-party leave tools</a></li>
+      <li><a href="#dim-2">2. The incumbent HR/payroll leave add-on path</a></li>
+      <li><a href="#dim-3">3. Process-only practice (no new software)</a></li>
+      <li><a href="#dim-4">4. Internal build and low-code</a></li>
+      <li><a href="#comparison">5. Consistent cost comparison</a></li>
+      <li><a href="#insights">6. Cross-dimension insights</a></li>
+      <li><a href="#contrary">7. Contrary evidence</a></li>
+      <li><a href="#recommendations">8. Recommendations</a></li>
+      <li><a href="#questions">9. Open questions</a></li>
+      <li><a href="#sources">10. Sources</a></li>
+      <li><a href="#staleness">11. Staleness map</a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+    <div class="legend" aria-label="Confidence badge legend">
+      <span><span class="badge b-verified">verified</span> primary or independent document</span>
+      <span><span class="badge b-medium">medium</span> credible single-source vendor claim or dated/partly inaccessible primary</span>
+      <span><span class="badge b-low">low</span> secondary source or vendor marketing without methodology</span>
+      <span><span class="badge b-unverified">unverified</span> vendor claim, not quoted or tested</span>
+    </div>
+
+    <section class="card exec" id="summary" aria-labelledby="summary-h">
+      <h2 id="summary-h">Executive summary</h2>
+      <p class="lead"><strong>The evidence gathered points to a controlled process-only change as the first thing to try, and does not justify buying or building software yet.</strong> Three findings drive that answer:</p>
+      <ol>
+        <li>
+          <strong>Accruals &mdash; the hard part of the spreadsheet &mdash; raise the price above the headline where vendors gate them.</strong>
+          Timetastic requires Pro ($2.50/user/mo) and Vacation Tracker requires Complete ($3.67/user/mo); Calamari's paid Time Off module at $2.00 includes them; LeaveBoard's accrual coverage was not verified.
+          The accrual-capable configuration runs about $2,880&ndash;$5,285/yr at 120 seats (roughly &euro;2,670&ndash;&euro;4,890), before setup and integration.
+          All these figures are vendor claims; none was quoted or tested. <span class="badge b-unverified">unverified</span>
+          <span class="srcs">Sources: <a class="cite" href="#src-2">[2]</a> <a class="cite" href="#src-3">[3]</a> <a class="cite" href="#src-4">[4]</a> <a class="cite" href="#src-5">[5]</a></span>
+        </li>
+        <li>
+          <strong>No dedicated tool or second HR platform modeled here beats a process-only fix on the synthetic cost model unless it removes roughly 55&ndash;67% of the 400 administrative hours</strong>
+          (about 55% for Calamari, 58.5% for Timetastic Pro, 67% for Vacation Tracker Complete). At the assumed 50% reduction, a dedicated tool costs &euro;12,030&ndash;&euro;14,250/yr against &euro;11,160 for process-only.
+          The one modeled exception is low-code, conditional on Microsoft 365 license coverage (finding 3).
+          <span class="badge b-low">assumption-based model</span>
+        </li>
+        <li>
+          <strong>The only modeled software path that could undercut process-only in steady state is low-code, and it depends on two unverified facts:</strong>
+          whether the organization's existing Microsoft 365 licenses actually cover Power Apps for all 120 users with the user access, connectors, storage, security and functionality required &mdash; Microsoft 365 availability is assumed, coverage is not &mdash; and whether the small IT team with limited capacity can build and maintain it. If Power Apps Premium is required instead, low-code rises to about &euro;37,110/yr steady state (&euro;47,310 in year 1).
+          <span class="badge b-unverified">unverified licensing</span> <span class="badge b-unverified">unverified capacity</span>
+          <span class="srcs">Sources: <a class="cite" href="#src-18">[18]</a> <a class="cite" href="#src-19">[19]</a></span>
+        </li>
+      </ol>
+      <p class="caveat"><strong>Biggest caveat:</strong> the ranking turns on an assumption, not a measurement. No source retrieved in this run establishes how many administrative hours any option removes. If the process-only fix cuts only 20% of hours rather than 40%, it costs about &euro;14,760/yr and a dedicated tool at a 50% reduction is cheaper. Measure baseline hours before committing.</p>
+      <p class="note">Absence claims in this report are limited to the 20 cited references retrieved in this run; the coverage statement is in the next section.</p>
+    </section>
+
+    <section class="card" id="scope" aria-labelledby="scope-h">
+      <h2 id="scope-h">Scope, constraints, coverage and cost model</h2>
+      <p>Synthetic context only: a fictional 120-employee, single-site organization with roughly 960 leave requests a year, one HR administrator (&asymp;400 hours a year on leave administration, the selected primary affected stakeholder; existing manager and employee administrative effort is unmeasured), and an existing HR/payroll system in which no leave module is currently used. HR owns the leave process and can change it without procurement. A small IT team has limited development and maintenance capacity; its available time is not assumed to be free or unlimited. Microsoft 365 is available to the organization, but Power Apps licensing coverage is not assumed. Whether the incumbent HR/payroll platform offers a leave module or tier upgrade remains unknown and must be confirmed. No real organization, person or dataset is described anywhere in this run.</p>
+
+      <h3>Constraints agreed with the pilot owner on 2026-12-16</h3>
+      <ul>
+        <li>Publicly accessible sources only. No paid databases, no paywalled reports.</li>
+        <li>No dependencies installed, no MCP servers configured, no paid providers, no monetary charges.</li>
+        <li>The cost comparison uses the same five lines for every alternative: implementation, integration, subscription, maintenance and residual administrative effort.</li>
+        <li>&euro;18,000 a year is the <strong>current staff-time cost baseline</strong>, not a cash saving that becomes available if the work disappears.</li>
+        <li>46 working weeks per year and 1,600 productive hours per full-time equivalent per year are synthetic inputs recorded in the Discovery opportunity document. This research cost model does not apply them separately; it uses the 400 h/year baseline and &euro;45/h rate.</li>
+        <li>Vendor claims are labeled as claims. An unverified vendor statement is never reported as fact.</li>
+        <li><strong>Microsoft 365 is available</strong> as a synthetic organizational assumption, but Power Apps licensing coverage (users, connectors, storage, security, functionality) is <strong>not</strong> assumed and is an unresolved validation dependency.</li>
+        <li>The small IT team's available time is <strong>not</strong> assumed to be free or unlimited.</li>
+      </ul>
+
+      <h3>Coverage limits of this run</h3>
+      <p>The 20 numbered references retrieved (21 URLs, because <a class="cite" href="#src-13">[13]</a> combines two vendor posts) are: eight vendor pricing or product pages for four dedicated leave tools and four HR/payroll platforms <a class="cite" href="#src-1">[1]</a>&ndash;<a class="cite" href="#src-8">[8]</a>; two public HR service-level agreements <a class="cite" href="#src-9">[9]</a>&ndash;<a class="cite" href="#src-10">[10]</a>; two public-sector audits <a class="cite" href="#src-11">[11]</a>&ndash;<a class="cite" href="#src-12">[12]</a>; two vendor blog posts on spreadsheet error <a class="cite" href="#src-13">[13]</a>; one peer-reviewed experiment <a class="cite" href="#src-14">[14]</a>; US government wage data <a class="cite" href="#src-15">[15]</a>; two vendor-published surveys or posts <a class="cite" href="#src-16">[16]</a>&ndash;<a class="cite" href="#src-17">[17]</a>; Microsoft licensing guidance and a SKU end-of-sale notice <a class="cite" href="#src-18">[18]</a>&ndash;<a class="cite" href="#src-19">[19]</a>; and Google AppSheet pricing <a class="cite" href="#src-20">[20]</a>.</p>
+      <p>Personio's pricing page returned HTTP 429 and Sage HR's pricing URL returned 404; HiBob, Workday, Microsoft Dynamics 365 Human Resources and other platforms were not examined. No independent trial, demo or quote was obtained. No adversarial red-team pass was run (<code>red_team</code> is off in the shipped configuration). Statements such as "no vendor reviewed publishes X" apply only within this coverage, not to the whole market. Frontmatter <code>status: complete</code>, verification checks and reviewer acceptance record workflow completion as provisional Discovery evidence only; they do not constitute explicit pilot-owner approval.</p>
+
+      <h3>Cost model applied to every alternative</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Cost line</th><th>How it is measured</th><th>Synthetic assumption</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Implementation</td><td>Person-days to configure, migrate and train, at a loaded day rate</td><td><strong>[ASSUMPTION: &euro;600 per person-day]</strong></td></tr>
+            <tr><td>Integration</td><td>Person-days to connect to the existing HR/payroll system or existing tools</td><td><strong>[ASSUMPTION: 0&ndash;5 person-days, by option]</strong></td></tr>
+            <tr><td>Subscription</td><td>Published list price &times; 120 seats &times; 12 months, minimums applied</td><td>Vendor pages, dated</td></tr>
+            <tr><td>Maintenance</td><td>Annual upkeep, as a share of implementation effort</td><td><strong>[ASSUMPTION: 20% of implementation person-days per year]</strong></td></tr>
+            <tr><td>Residual administrative effort</td><td>HR hours still spent after the change, at &euro;45/h</td><td><strong>[ASSUMPTION: stated per option]</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><strong>[ASSUMPTION: exchange rate &euro;1 = US$1.08, synthetic; not a market rate verified in this run.]</strong> Vendor prices in USD are converted at that rate, marked as converted and rounded to the nearest &euro;10; no other currency conversion is applied. Year-one total = implementation + integration + subscription + maintenance + residual admin. Steady-state annual total = maintenance + subscription + residual admin. The &euro;18,000 staff-time cost is the baseline being compared against, not a budget that becomes available.</p>
+    </section>
+
+    <section class="card" id="dim-1" aria-labelledby="dim1-h">
+      <h2 id="dim1-h">1. Dedicated third-party leave tools</h2>
+      <p>Four dedicated vendors were reviewed; three published enough to price at 120 employees. LeaveBoard requires an Enterprise quote above 81 employees. Every figure is a <strong>vendor claim</strong> from the vendor's own pricing page, accessed 2026-12-16; none was independently tested or quoted. <span class="badge b-unverified">unverified vendor claims</span></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Vendor</th><th>Published price at 120 seats</th><th>What the headline price leaves out</th><th>Named HR/payroll connectors</th><th>Audit trail</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Timetastic <a class="cite" href="#src-2">[2]</a></td>
+              <td>Business &asymp; $2,160/yr; Pro &asymp; $3,600/yr</td>
+              <td>Accruals and SSO require Pro; payroll connectors only on the $5.50/user Rota &amp; Time Clock tier</td>
+              <td>QuickBooks, Sage 50 &mdash; on the $5.50 tier only</td>
+              <td>"Record of changes" on all plans (no retention period stated)</td>
+            </tr>
+            <tr>
+              <td>Vacation Tracker <a class="cite" href="#src-3">[3]</a></td>
+              <td>Core &asymp; $2,635/yr; Complete &asymp; $5,285/yr</td>
+              <td>Accruals, multi-level approval, setup/training, data import and full activity history are Complete-only</td>
+              <td>ADP Workforce Now, BambooHR, HiBob, Remote; API, webhooks, Zapier, Okta</td>
+              <td>3 months on Core; full history on Complete</td>
+            </tr>
+            <tr>
+              <td>Calamari <a class="cite" href="#src-4">[4]</a></td>
+              <td>Time Off &asymp; $2,880/yr billed yearly</td>
+              <td>SAML/SSO is a separate paid add-on at +$1.00&ndash;2.00 per employee/month; admins and managers are billed as active users; setup/import charged extra for larger teams, price unpublished</td>
+              <td>None listed; rate-limited API (10 req/s, 2,880/day)</td>
+              <td>"Changes audit" is a Core HR module feature; leave-request coverage unclear</td>
+            </tr>
+            <tr>
+              <td>LeaveBoard <a class="cite" href="#src-5">[5]</a></td>
+              <td>Not purchasable at list price at 120 employees</td>
+              <td>PRO ($1.35) is capped at 81 employees; Enterprise is quote-only</td>
+              <td>None; Office 365, Google Calendar, Slack, Apple iCal</td>
+              <td>No audit log found on the pricing page</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Three findings matter more than any single price:</p>
+      <ol>
+        <li><strong>Accruals raise the price above the headline where vendors gate them.</strong> Timetastic requires Pro and Vacation Tracker requires Complete; Calamari's paid Time Off module includes accrual rules; LeaveBoard's accrual coverage was not verified. The accrual-capable configuration runs about $2.00&ndash;$3.67 per employee per month, or roughly $2,880&ndash;$5,285 a year at 120 seats &mdash; roughly &euro;2,670&ndash;&euro;4,890 converted at the synthetic rate.</li>
+        <li><strong>SSO is priced three different ways at the same nominal tier</strong> &mdash; included, tier-gated, or separately metered. Vendor per-user prices are not comparable without reading the add-on list.</li>
+        <li><strong>None of the four vendors reviewed published a setup or onboarding fee</strong>, and only Calamari admits one may apply for larger teams. That leaves an unpriced cost in every option above.</li>
+      </ol>
+      <p class="note"><strong>What this does not say:</strong> other dedicated vendors surfaced only as names in search results (absence.io, Leave Dates, actiPLANS and others) and were not examined. The audit-trail entries above are vendor words, not an assessment of whether they meet the year-end balance requirement.</p>
+    </section>
+
+    <section class="card" id="dim-2" aria-labelledby="dim2-h">
+      <h2 id="dim2-h">2. The incumbent HR/payroll leave add-on path</h2>
+      <p>Among the four platforms reviewed, <strong>none sells leave as a bolt-on to another vendor's HR/payroll system.</strong> Leave arrives either inside the vendor's own base tier or as a module of its own suite.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Platform</th><th>Where leave sits</th><th>Published price</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>BambooHR <a class="cite" href="#src-1">[1]</a></td>
+              <td>Time-Off Management included in base <strong>Core</strong></td>
+              <td>$10.25/employee/mo (Core) &rarr; &asymp; $14,760/yr at 120 seats</td>
+              <td>Page is internally inconsistent: plan cards show $10, FAQ says $10.25. Time &amp; Attendance is a separate add-on</td>
+            </tr>
+            <tr>
+              <td>Factorial <a class="cite" href="#src-6">[6]</a></td>
+              <td>Time Off is a purchasable module on a Core base</td>
+              <td>"From $8/user/mo" starting point; <strong>no per-module price published</strong></td>
+              <td>Quote tailored to module selection</td>
+            </tr>
+            <tr>
+              <td>SAP HCM <a class="cite" href="#src-7">[7]</a></td>
+              <td>Modular package</td>
+              <td><strong>No price published</strong>; quote only</td>
+              <td>Base and Premium plans named without contents or prices</td>
+            </tr>
+            <tr>
+              <td>ADP Workforce Now <a class="cite" href="#src-8">[8]</a></td>
+              <td>Stacked packages (Select/Plus/Premium); time-tracking first appears at Premium</td>
+              <td><strong>No price published</strong>; quote only</td>
+              <td>"Implementation timelines vary depending on an organization's size and complexity"; no duration published</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>So "extend the incumbent" resolves to one of two very different realities:</p>
+      <ul>
+        <li><strong>If the incumbent is already an HR suite with a leave capability</strong>, the cost is a tier or module upgrade &mdash; potentially modest, and the first thing to ask the incumbent.</li>
+        <li><strong>If the incumbent is purely payroll</strong>, adding leave in this review meant layering a second HR platform (BambooHR Core at &asymp; $14,760/yr &asymp; &euro;13,670 is the only public price found in this review for a leave-capable configuration), which is economically a replacement, not an extension.</li>
+      </ul>
+      <p>No vendor in this set published an implementation duration for a 120-employee organization, a data-migration price, or a leave-balance history migration path.</p>
+    </section>
+
+    <section class="card" id="dim-3" aria-labelledby="dim3-h">
+      <h2 id="dim3-h">3. Process-only practice (no new software)</h2>
+      <p>The process-only option is not "do nothing". It is a defined change to how the existing tools are used: one owned leave record, a published approval SLA, and a monthly reconciliation with sign-off.</p>
+      <p><strong>SLAs are established practice in HR administration.</strong> Public HR shared-service agreements set tiered response commitments &mdash; Greencore's HR Shared Services SLA (August 2026) commits to critical items in 24 hours, high in 48 hours, medium in 72 hours, low in 5 days <a class="cite" href="#src-9">[9]</a>; the University of North Carolina's Service Center of Excellence states for Benefits and Leave Administration an initial response within 24 hours of receipt of a request, with complete response varying by complexity <a class="cite" href="#src-10">[10]</a>. That proves the practice exists; it does not prove it reduces administrative effort.</p>
+      <p><strong>Manual leave administration fails on accuracy and audit trail when controls are weak.</strong> <span class="badge b-verified">verified</span> Two government audits, independent of any vendor:</p>
+      <ul>
+        <li>The City of College Station's 2025 internal audit of Family and Medical Leave administration found that manual processes &mdash; leave tracking through spreadsheets, multiple timekeeping systems and manual updates in the payroll system &mdash; produced eligibility and entitlement errors: 27 employees received FML-coded leave before meeting eligibility; 12 exceeded their entitlement by 704 hours across 89 workdays; the policy exception rate was 11.04%, with notices late in 43.3% of applicable cases <a class="cite" href="#src-11">[11]</a>.</li>
+        <li>The King County Auditor's Office, citing a 2013 HRD survey, found that at least 48% of leave administrators used side systems &mdash; often Excel spreadsheets, sometimes off-the-shelf software &mdash; to track protected leave because the central timekeeping system lacked controls and functionality, and that 13% of county HR professionals spent more than a quarter of their work hours on protected-leave tasks <a class="cite" href="#src-12">[12]</a>.</li>
+      </ul>
+      <p><strong>A widely repeated spreadsheet-error statistic is weaker than it looks.</strong> Vendor blogs cite audited-spreadsheet research for an "88% or more" spreadsheet error rate <a class="cite" href="#src-13">[13]</a>. The original studies were not retrieved in this run, and the sources repeating the statistic sell alternatives to spreadsheets. It is recorded as a <strong>secondary claim only</strong>. <span class="badge b-low">low</span></p>
+      <p><strong>What the evidence supports.</strong> A process-only fix can satisfy the year-end balance requirement only if the record itself is controlled: a single owned spreadsheet with protected structure, change history, a documented adjustment log and a monthly reconciliation with named sign-off. Adding an SLA to the current practice while several people edit the same file does not address what the audits found. <strong>No public evidence was found in this run that an SLA alone reduces administrative hours</strong> &mdash; that remains an unverified assumption. <span class="badge b-unverified">unverified assumption</span></p>
+    </section>
+
+    <section class="card" id="dim-4" aria-labelledby="dim4-h">
+      <h2 id="dim4-h">4. Internal build and low-code</h2>
+      <p><strong>No retrieved source in this run gives person-days or money to build a production internal leave application at this scale.</strong> What was found is lab experiments at demo scale, vendor marketing, and rule-of-thumb ratios repeated from consultancy commentary.</p>
+      <p><strong>Build effort.</strong> The one peer-reviewed comparison &mdash; a controlled experiment on a small management application &mdash; found low-code roughly three times more productive, within a three-to-tenfold range <a class="cite" href="#src-14">[14]</a>. It used one developer per arm in a lab setting; the page returned HTTP 403 and the hour tables were read through a search index, not independently confirmed. Extrapolated from that scale, the labeled synthetic estimate used here for a production leave app is <strong>8&ndash;15 person-days low-code</strong> or <strong>20&ndash;40 person-days bespoke</strong>. At the published US median software developer wage of $135,980/yr <a class="cite" href="#src-15">[15]</a>, with an assumed 1.3&ndash;1.5 employer loading, that implies roughly <strong>$6k&ndash;$12k low-code</strong> or <strong>$14k&ndash;$31k bespoke</strong> &mdash; an estimate, not a retrieved figure. The small IT team's time is not free: it is costed at the &euro;600/person-day synthetic rate, and its limited capacity is a delivery risk. <span class="badge b-low">assumption-based estimate</span> <span class="badge b-medium">medium method source</span></p>
+      <p><strong>Maintenance and abandonment.</strong> No documented measurement of annual maintenance as a share of build cost for internal apps was found in this run. The widely quoted figures &mdash; 71% of in-house tools eventually abandoned and two-thirds spending $20k&ndash;$100k a year on maintenance <a class="cite" href="#src-16">[16]</a>, plus 55% still relying on home-grown apps <a class="cite" href="#src-17">[17]</a> &mdash; are <strong>vendor claims</strong> from firms selling against build, with no published methodology for the strongest of them. Direction only, not magnitude. <span class="badge b-low">low</span></p>
+      <p><strong>Low-code licensing is the pivotal unknown.</strong> Published list prices <a class="cite" href="#src-18">[18]</a>:</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Platform</th><th>Published price per user/month</th><th>At 120 users</th><th>Caveat</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Power Apps Premium</td><td>$20</td><td>$28,800/yr</td><td></td></tr>
+            <tr><td>Power Apps per-app</td><td>$10 per active user per app</td><td>$14,400/yr at 120 monthly active users</td><td>$5 per-app SKU ended for new customers 2026-01-02 <a class="cite" href="#src-19">[19]</a></td></tr>
+            <tr><td>AppSheet Starter</td><td>$5</td><td>$7,200/yr</td><td></td></tr>
+            <tr><td>AppSheet Core</td><td>$10</td><td>$14,400/yr</td><td>Included at no extra cost in most Google Workspace editions &mdash; unverified for this organization <a class="cite" href="#src-20">[20]</a></td></tr>
+            <tr><td>Power Apps Basic</td><td>included with some Microsoft 365 licenses</td><td>unknown</td><td><strong>Unresolved validation dependency</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Microsoft 365 is available to the synthetic organization, but availability is not entitlement. It has not been established whether the existing Microsoft 365 licenses cover Power Apps for all 120 users with the connectors, Dataverse storage, security and functionality this would need. Both the low-code cost and any claim that it undercuts process-only rest on that unverified fact. If Power Apps Premium is required instead for all 120 users, subscription is $28,800/yr (&euro;26,670 at the synthetic rate), raising steady-state cost to about &euro;37,110/yr under the same maintenance and residual assumptions. <span class="badge b-unverified">unresolved licensing dependency</span></p>
+    </section>
+
+    <section class="card" id="comparison" aria-labelledby="comparison-h">
+      <h2 id="comparison-h">5. Consistent cost comparison</h2>
+      <p>All figures use the synthetic model above. <strong>Only the named vendor subscription lines come from published vendor list prices; every implementation, integration, maintenance and residual-effort figure is a synthetic assumption</strong>, labeled so no reader mistakes it for a quote. <span class="badge b-low">model, not quotes</span></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Alternative</th>
+              <th class="num">Implementation</th>
+              <th class="num">Integration (one-off)</th>
+              <th class="num">Subscription/yr</th>
+              <th class="num">Maintenance/yr</th>
+              <th class="num">Residual admin/yr</th>
+              <th class="num">Year 1</th>
+              <th class="num">Steady state</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>No-build (status quo)</td><td class="num">&euro;0</td><td class="num">&euro;0</td><td class="num">&euro;0</td><td class="num">&euro;0</td><td class="num">&euro;18,000 (400 h)</td><td class="num">&euro;18,000</td><td class="num">&euro;18,000</td></tr>
+            <tr><td>Process-only fix</td><td class="num">&euro;1,800 (3 days)</td><td class="num">&euro;0</td><td class="num">&euro;0</td><td class="num">&euro;360</td><td class="num">&euro;10,800 (240 h, assumed &minus;40%)</td><td class="num"><strong>&euro;12,960</strong></td><td class="num"><strong>&euro;11,160</strong></td></tr>
+            <tr><td>Dedicated tool &mdash; Calamari Time Off ($2,880)</td><td class="num">&euro;1,800</td><td class="num">&euro;1,800</td><td class="num">&euro;2,670</td><td class="num">&euro;360</td><td class="num">&euro;9,000 (200 h, assumed &minus;50%)</td><td class="num">&euro;15,630</td><td class="num">&euro;12,030</td></tr>
+            <tr><td>Dedicated tool &mdash; Timetastic Pro ($3,600)</td><td class="num">&euro;1,800</td><td class="num">&euro;1,800</td><td class="num">&euro;3,330</td><td class="num">&euro;360</td><td class="num">&euro;9,000</td><td class="num">&euro;16,290</td><td class="num">&euro;12,690</td></tr>
+            <tr><td>Dedicated tool &mdash; Vacation Tracker Complete ($5,285)</td><td class="num">&euro;1,800</td><td class="num">&euro;1,800</td><td class="num">&euro;4,890</td><td class="num">&euro;360</td><td class="num">&euro;9,000</td><td class="num">&euro;17,850</td><td class="num">&euro;14,250</td></tr>
+            <tr><td>Incumbent add-on &mdash; module upgrade (not currently used; availability unknown)</td><td class="num">Unknown</td><td class="num">&mdash;</td><td class="num">Unpublished</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num"><strong>Quote required</strong></td><td class="num">&mdash;</td></tr>
+            <tr><td>Incumbent add-on &mdash; second HR platform (BambooHR Core $14,760)</td><td class="num">&euro;6,000 (10 days)</td><td class="num">&euro;3,000</td><td class="num">&euro;13,670</td><td class="num">&euro;1,200</td><td class="num">&euro;9,000</td><td class="num">&euro;32,870</td><td class="num">&euro;23,870</td></tr>
+            <tr><td>Low-code &mdash; if existing Microsoft 365 licenses cover Power Apps for all 120 users <strong>[unresolved licensing dependency]</strong></td><td class="num">&euro;7,200 (12 days)</td><td class="num">&euro;3,000</td><td class="num">&euro;0</td><td class="num">&euro;1,440</td><td class="num">&euro;9,000</td><td class="num">&euro;20,640</td><td class="num">&euro;10,440</td></tr>
+            <tr><td>Low-code &mdash; if coverage not available (AppSheet Core or Power Apps per-app, both $14,400)</td><td class="num">&euro;7,200</td><td class="num">&euro;3,000</td><td class="num">&euro;13,330</td><td class="num">&euro;1,440</td><td class="num">&euro;9,000</td><td class="num">&euro;33,970</td><td class="num">&euro;23,770</td></tr>
+            <tr><td>Low-code &mdash; if Power Apps Premium is required for all 120 users ($28,800)</td><td class="num">&euro;7,200</td><td class="num">&euro;3,000</td><td class="num">&euro;26,670</td><td class="num">&euro;1,440</td><td class="num">&euro;9,000</td><td class="num">&euro;47,310</td><td class="num">&euro;37,110</td></tr>
+            <tr><td>Bespoke internal build</td><td class="num">&euro;18,000 (30 days)</td><td class="num">&euro;3,000</td><td class="num">&euro;0</td><td class="num">&euro;3,600</td><td class="num">&euro;9,000</td><td class="num">&euro;33,600</td><td class="num">&euro;12,600</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Plan-to-row mapping: Calamari Time Off billed yearly ($2,880) excludes the optional SAML/SSO add-on and bills admins/managers as active users, so its row is optimistic; Timetastic Pro ($3,600) includes accruals and SSO but no payroll connector; Vacation Tracker Complete ($5,285) includes accruals, SSO, setup help, full activity history and named HR/payroll connectors <a class="cite" href="#src-2">[2]</a>&ndash;<a class="cite" href="#src-4">[4]</a>. All three are vendor claims.</p>
+
+      <figure class="chart" aria-label="Steady-state annual cost by alternative">
+        <svg viewBox="0 0 720 340" role="img" aria-labelledby="chart-title chart-desc" width="100%" height="auto">
+          <title id="chart-title">Steady-state annual cost by alternative, euros per year</title>
+          <desc id="chart-desc">Steady-state annual cost: low-code if Microsoft 365 coverage confirmed 10,440 conditional; process-only fix 11,160; Calamari 12,030; bespoke build 12,600; Timetastic Pro 12,690; Vacation Tracker Complete 14,250; no-build 18,000; AppSheet-Core or per-app low-code 23,770; BambooHR second platform 23,870.</desc>
+          <!-- gridlines and ticks -->
+          <line class="grid" x1="290" y1="14" x2="290" y2="296"></line>
+          <line class="grid" x1="370" y1="14" x2="370" y2="296"></line>
+          <line class="grid" x1="450" y1="14" x2="450" y2="296"></line>
+          <line class="grid" x1="530" y1="14" x2="530" y2="296"></line>
+          <line class="grid" x1="610" y1="14" x2="610" y2="296"></line>
+          <line class="axis" x1="210" y1="12" x2="210" y2="298"></line>
+          <text class="tick" x="210" y="316" text-anchor="middle">&euro;0</text>
+          <text class="tick" x="290" y="316" text-anchor="middle">&euro;5k</text>
+          <text class="tick" x="370" y="316" text-anchor="middle">&euro;10k</text>
+          <text class="tick" x="450" y="316" text-anchor="middle">&euro;15k</text>
+          <text class="tick" x="530" y="316" text-anchor="middle">&euro;20k</text>
+          <text class="tick" x="610" y="316" text-anchor="middle">&euro;25k</text>
+          <!-- rows -->
+          <text class="bar-label" x="200" y="36" text-anchor="end">Low-code, M365-covered (conditional)*</text>
+          <rect class="bar-cond" x="210" y="24" width="167.0" height="18" rx="2"></rect>
+          <text class="bar-value" x="383" y="37">&euro;10,440</text>
+
+          <text class="bar-label" x="200" y="66" text-anchor="end">Process-only fix</text>
+          <rect class="bar-accent" x="210" y="54" width="178.6" height="18" rx="2"></rect>
+          <text class="bar-value" x="395" y="67">&euro;11,160</text>
+
+          <text class="bar-label" x="200" y="96" text-anchor="end">Calamari Time Off</text>
+          <rect class="bar" x="210" y="84" width="192.5" height="18" rx="2"></rect>
+          <text class="bar-value" x="409" y="97">&euro;12,030</text>
+
+          <text class="bar-label" x="200" y="126" text-anchor="end">Bespoke internal build</text>
+          <rect class="bar" x="210" y="114" width="201.6" height="18" rx="2"></rect>
+          <text class="bar-value" x="418" y="127">&euro;12,600</text>
+
+          <text class="bar-label" x="200" y="156" text-anchor="end">Timetastic Pro</text>
+          <rect class="bar" x="210" y="144" width="203.0" height="18" rx="2"></rect>
+          <text class="bar-value" x="420" y="157">&euro;12,690</text>
+
+          <text class="bar-label" x="200" y="186" text-anchor="end">Vacation Tracker Complete</text>
+          <rect class="bar" x="210" y="174" width="228.0" height="18" rx="2"></rect>
+          <text class="bar-value" x="444" y="187">&euro;14,250</text>
+
+          <text class="bar-label" x="200" y="216" text-anchor="end">No-build (status quo)</text>
+          <rect class="bar" x="210" y="204" width="288.0" height="18" rx="2"></rect>
+          <text class="bar-value" x="504" y="217">&euro;18,000</text>
+
+          <text class="bar-label" x="200" y="246" text-anchor="end">Low-code, AppSheet Core or per-app</text>
+          <rect class="bar" x="210" y="234" width="380.3" height="18" rx="2"></rect>
+          <text class="bar-value" x="596" y="247">&euro;23,770</text>
+
+          <text class="bar-label" x="200" y="276" text-anchor="end">BambooHR Core, second platform</text>
+          <rect class="bar" x="210" y="264" width="381.9" height="18" rx="2"></rect>
+          <text class="bar-value" x="598" y="277">&euro;23,870</text>
+        </svg>
+        <figcaption>Steady-state annual cost (&euro;/yr) under the synthetic cost model. *Conditional on unresolved Microsoft 365 Power Apps license coverage. Incumbent module upgrade is quote-only and not charted. If Power Apps Premium is required, the conditional row rises to about &euro;37,110/yr (off scale).</figcaption>
+      </figure>
+
+      <p class="note"><strong>Arithmetic check:</strong> each Year 1 entry equals implementation + integration + subscription + maintenance + residual admin; each steady-state entry equals maintenance + subscription + residual admin. Converted USD subscriptions equal the published USD list price &divide; 1.08, rounded to the nearest &euro;10: &euro;2,670 &larr; $2,880; &euro;3,330 &larr; $3,600; &euro;4,890 &larr; $5,285; &euro;13,670 &larr; $14,760; &euro;13,330 &larr; $14,400; &euro;26,670 &larr; $28,800. Every row reconciles at the stated assumptions.</p>
+
+      <h3>What the comparison actually says</h3>
+      <ol>
+        <li><strong>Process-only is the benchmark to beat at about &euro;11,160/yr steady state (&euro;12,960 in year 1)</strong> and needs no vendor, procurement or integration.</li>
+        <li><strong>A dedicated tool beats it only if it removes roughly 55&ndash;67% of the 400 administrative hours depending on tier</strong> (about 55% at the Calamari price, 58.5% at Timetastic Pro, 67% at Vacation Tracker Complete). At the assumed 50% reduction, it costs about &euro;870/yr more at the Calamari price (optimistic, because SSO is excluded), &euro;1,530/yr more at the Timetastic Pro price, and &euro;3,090/yr more at the Vacation Tracker Complete price.</li>
+        <li><strong>Low-code, if existing Microsoft 365 licenses are confirmed to cover Power Apps for all 120 users</strong>, would be the only modeled software option that could undercut process-only in steady state (&asymp; &euro;10,440/yr; year one &euro;20,640 vs &euro;12,960) &mdash; and it depends on unverified license coverage plus maintenance capacity the small IT team may not have. If Power Apps Premium is required, steady state rises to about &euro;37,110/yr and year one to &euro;47,310, the highest modeled scenario on both counts. <span class="badge b-unverified">unresolved licensing dependency</span></li>
+        <li><strong>Bespoke build has the third-highest year-one cost across the modeled scenarios</strong> (&euro;33,600), behind low-code on Power Apps Premium (&euro;47,310) and low-code on AppSheet Core or Power Apps per-app (&euro;33,970), and no benchmark retrieved in this run stands behind its estimate. In steady state it is &euro;12,600 &mdash; cheaper than paid low-code (&euro;23,770&ndash;&euro;37,110) and a second HR platform (&euro;23,870), but still above process-only (&euro;11,160).</li>
+        <li><strong>The ranking is sensitive to the residual-administration assumption, not to vendor prices.</strong> If process-only cuts only 20% of hours (keeping the same &euro;360/yr maintenance assumption), its steady state is &euro;14,760 &mdash; more than any dedicated tool at 50% (&euro;12,030&ndash;&euro;14,250). Nobody should commit on these figures without measuring current hours first.</li>
+      </ol>
+    </section>
+
+    <section class="card" id="insights" aria-labelledby="insights-h">
+      <h2 id="insights-h">6. Cross-dimension insights</h2>
+      <ul>
+        <li><strong>The cheapest option that does not depend on an unverified licensing fact is not a product.</strong> Independent audit evidence (section 3) says manual leave administration fails on accuracy and audit trail &mdash; but that is an argument for controls, which a carefully designed process change can supply, not automatically for a purchase.</li>
+        <li><strong>Vendor pricing structures hide the real comparison.</strong> The like-for-like configuration is 1.5&ndash;2.0&times; the headline on the tiers reviewed (Timetastic Business&rarr;Pro 1.67&times;; Vacation Tracker Core&rarr;Complete 2.0&times;; Calamari Time Off + SAML 1.5&times;), rising to 3.67&times; if Timetastic's payroll-connector tier is required.</li>
+        <li><strong>The only modeled software path that could undercut process-only in steady state rests on two things the organization has not confirmed</strong>: Microsoft 365 Power Apps license coverage and internal build/maintenance capacity.</li>
+        <li><strong>Evidence quality is asymmetric.</strong> The strongest independent evidence in this run concerns the failure mode of manual processes (two audits), not the benefits of any product. Every product claim is a vendor claim.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="contrary" aria-labelledby="contrary-h">
+      <h2 id="contrary-h">7. Contrary evidence</h2>
+      <p>The strongest counter-arguments visible in the gathered material are recorded below so the recommendation is not read as more certain than it is:</p>
+      <ul>
+        <li><strong>Process-only may cut less than assumed.</strong> The 40% reduction is an unverified synthetic assumption; section 5 shows that at 20% (&asymp; &euro;14,760/yr) a dedicated tool is cheaper.</li>
+        <li><strong>Both audits fault manual, fragmented systems.</strong> College Station faults manual processes across spreadsheets and multiple timekeeping systems; King County finds departments keep side systems &mdash; often Excel &mdash; because the central system lacks controls. A controlled single spreadsheet mitigates but may not eliminate that, and no vendor's audit claim was verified either.</li>
+        <li><strong>A vendor tool may reduce administrative effort well beyond the assumed 50%</strong> once approvals, balances and calendars are automated; no evidence either way was found in this run.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="recommendations" aria-labelledby="rec-h">
+      <h2 id="rec-h">8. Recommendations</h2>
+      <p>Each recommendation names its confidence basis; all rest on synthetic cost assumptions.</p>
+      <ol>
+        <li><strong>Do not commit to buying or building yet. Run the controlled process-only fix first and measure the effect.</strong> Confidence: moderate for the direction; low for the 40% effort reduction, which is an assumption. This advises the Discovery decision only; it is not a Requirements or delivery decision. <span class="badge b-low">low confidence</span></li>
+        <li><strong>Resolve the validation dependencies before any software decision:</strong>
+          <ul>
+            <li>Ask the incumbent HR/payroll vendor whether a leave module or tier upgrade exists, and at what price (quote-only in all sources reviewed).</li>
+            <li>Establish with Microsoft whether the existing Microsoft 365 licenses cover Power Apps for all 120 users with the connectors, storage, security and functionality required &mdash; do not assume coverage.</li>
+            <li>Measure the actual baseline administrative hours over a short time-boxed period; every break-even figure in section 5 depends on it.</li>
+          </ul>
+        </li>
+        <li><strong>If software is pursued, evaluate a dedicated leave tool.</strong> Within the reviewed coverage, Vacation Tracker Complete is the strongest documented fit on named connectors and stated audit-history retention, but no vendor published setup fees or a leave-balance migration path; obtain written quotes and confirm migration. Confidence: low &mdash; all vendor claims, single vendor with stated retention, unresolved setup and migration costs. <span class="badge b-unverified">unverified vendor claims</span> <span class="badge b-low">low confidence</span></li>
+        <li><strong>Do not pursue a bespoke build at this headcount.</strong> Confidence: moderate on cost direction (no benchmark found in this run; limited IT capacity; year-one cost estimate &euro;33,600). <span class="badge b-low">assumption-based estimate</span></li>
+      </ol>
+    </section>
+
+    <section class="card" id="questions" aria-labelledby="questions-h">
+      <h2 id="questions-h">9. Open questions</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Question</th><th>What would answer it</th></tr></thead>
+          <tbody>
+            <tr><td>Which HR/payroll platform is the incumbent, and does it offer a leave module or tier upgrade?</td><td>Quote from the incumbent vendor</td></tr>
+            <tr><td>Do existing Microsoft 365 licenses cover Power Apps for 120 users (connectors, storage, security, functionality)?</td><td>Microsoft licensing confirmation for the actual tenant</td></tr>
+            <tr><td>How many administrative hours does each option actually remove?</td><td>Measured baseline, then a time-boxed trial</td></tr>
+            <tr><td>Is leave-balance history importable from the existing spreadsheet?</td><td>Vendor migration documentation or a quote</td></tr>
+            <tr><td>Do the vendors' audit trails satisfy the year-end balance defensibility requirement?</td><td>Legal/compliance review against actual records (none published)</td></tr>
+            <tr><td>How do GBP, EUR and USD prices compare after real exchange rates?</td><td>Finance-approved FX rate (synthetic &euro;1 = US$1.08 used here)</td></tr>
+            <tr><td>Do Personio, Sage HR, HiBob, Workday or Microsoft Dynamics 365 change the picture?</td><td>Quotes or published pricing for those platforms (not examined here)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <details class="appendix" id="sources" open>
+      <summary>10. Sources (20 references, collapsible appendix)</summary>
+      <p>All sources were accessed 2026-12-16 unless stated otherwise. Confidence grades source quality per the claims ledger: <strong>high</strong> = primary or independent document; <strong>medium</strong> = credible single-source vendor claim, or primary document that is dated or partly inaccessible; <strong>low</strong> = secondary source or vendor marketing without published methodology.</p>
+      <div class="table-wrap">
+        <table class="sources"><tbody><tr id="src-1"><td>[1]</td><td>BambooHR Core includes Time-Off Management at $10.25/employee/mo; page inconsistent ($10 card vs $10.25 FAQ)</td><td><a href="https://www.bamboohr.com/pricing/" target="_blank" rel="noopener">BambooHR</a></td><td>undated</td><td>2026-12-16</td><td>medium — vendor claim</td></tr><tr id="src-2"><td>[2]</td><td>Timetastic plan prices; accruals and SSO require Pro; payroll connectors on $5.50 tier only</td><td><a href="https://timetastic.co.uk/pricing/" target="_blank" rel="noopener">Timetastic Ltd</a></td><td>undated</td><td>2026-12-16</td><td>medium — vendor claim</td></tr><tr id="src-3"><td>[3]</td><td>Vacation Tracker tiers and prices; Complete gates accruals, setup and full activity history; named connectors</td><td><a href="https://vacationtracker.io/pricing/" target="_blank" rel="noopener">Vacation Tracker</a></td><td>2026-12-07</td><td>2026-12-16</td><td>medium — vendor claim</td></tr><tr id="src-4"><td>[4]</td><td>Calamari Time Off price; SAML add-on; admins/managers billed; setup charge for larger teams; API limits</td><td><a href="https://calamari.io/pricing" target="_blank" rel="noopener">Calamari</a></td><td>undated</td><td>2026-12-16</td><td>medium — vendor claim</td></tr><tr id="src-5"><td>[5]</td><td>LeaveBoard PRO capped at 81 employees; Enterprise quote-only</td><td><a href="https://leaveboard.com/pricing/" target="_blank" rel="noopener">LeaveBoard</a></td><td>undated</td><td>2026-12-16</td><td>medium — vendor claim</td></tr><tr id="src-6"><td>[6]</td><td>Factorial Time Off module; no per-module price; from $8/user/mo</td><td><a href="https://factorialhr.com/pricing/" target="_blank" rel="noopener">Factorial</a></td><td>undated</td><td>2026-12-16</td><td>medium — vendor claim</td></tr><tr id="src-7"><td>[7]</td><td>SAP HCM modular; no published price</td><td><a href="https://www.sap.com/products/hcm/pricing.html" target="_blank" rel="noopener">SAP</a></td><td>© 2026</td><td>2026-12-16</td><td>medium — vendor claim</td></tr><tr id="src-8"><td>[8]</td><td>ADP Workforce Now packages; no published price; implementation duration varies</td><td><a href="https://www.adp.com/what-we-offer/products/adp-workforce-now.aspx" target="_blank" rel="noopener">ADP</a></td><td>© 2026</td><td>2026-12-16</td><td>medium — vendor claim</td></tr><tr id="src-9"><td>[9]</td><td>Greencore HR Shared Services SLA response tiers 24 h/48 h/72 h/5 days</td><td><a href="https://hrss.greencore.com/app/uploads/2026/08/HR-Shared-Services-SLA-August-2026.pdf" target="_blank" rel="noopener">Greencore HR Shared Services</a></td><td>2026-08</td><td>2026-12-16</td><td>high — primary document</td></tr><tr id="src-10"><td>[10]</td><td>UNC Service Center of Excellence: initial response to Benefits and Leave Administration request within 24 hours; complete response varies by complexity</td><td><a href="https://fo.unc.edu/sce/hr/service-level-agreements/" target="_blank" rel="noopener">UNC Finance and Operations</a></td><td>undated</td><td>2026-12-16</td><td>medium — primary practice</td></tr><tr id="src-11"><td>[11]</td><td>College Station audit: manual leave administration errors, 27 ineligible employees, 704 excess hours across 89 workdays, 11.04% exception rate, 43.3% late notices</td><td><a href="https://www.cstx.gov/media/0lolsnqh/25-01-audit-of-hrs-administration-of-family-medical-leave.pdf" target="_blank" rel="noopener">City of College Station</a></td><td>2025</td><td>2026-12-16</td><td>high — independent audit</td></tr><tr id="src-12"><td>[12]</td><td>King County audit: 48% of leave administrators use side systems (often Excel); 13% of HR professionals spend &gt;25% of time on protected-leave tasks</td><td><a href="https://www.kingcounty.gov/~/media/depts/auditor/new-web-docs/2015/2015-fmla/fmla-2015.ashx?la=en" target="_blank" rel="noopener">King County Auditor&#x27;s Office</a></td><td>2015-02-18</td><td>2026-12-16</td><td>medium — independent but dated</td></tr><tr id="src-13"><td>[13]</td><td>Vendor blogs cite audited-spreadsheet research for an &quot;88% or more&quot; error rate (secondary; original studies not retrieved)</td><td><a href="https://www.zotrack.com/blog/spreadsheet-vs-leave-software-breaking-points-10-20-30" target="_blank" rel="noopener">Zotrack</a> / [Peepel](https://peepel.io/en/resources/peepel-vs-excel)</td><td>2026-01-24 / 2026-10-06</td><td>2026-12-16</td><td>low — secondary, vendor</td></tr><tr id="src-14"><td>[14]</td><td>ACM Queue experiment: low-code ~3× more productive, range 3–10×; read via search index (403)</td><td><a href="https://queue.acm.org/doi/full/10.1145/3631183" target="_blank" rel="noopener">ACM Queue</a></td><td>2023-10-31</td><td>2026-12-16</td><td>medium — peer-reviewed, caveated</td></tr><tr id="src-15"><td>[15]</td><td>US median software developer wage $135,980/yr; $64.44/hr combined developer/QA</td><td><a href="https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm" target="_blank" rel="noopener">US Bureau of Labor Statistics</a></td><td>2026-11-30</td><td>2026-12-16</td><td>high — government</td></tr><tr id="src-16"><td>[16]</td><td>Exclaimer claims 71% of in-house tools abandoned; two-thirds spend $20k–$100k a year on maintenance</td><td><a href="https://exclaimer.com/blog/reversibility-curve-build-vs-buy/" target="_blank" rel="noopener">Exclaimer</a></td><td>2026-05-01</td><td>2026-12-16</td><td>low — vendor claim, no methodology</td></tr><tr id="src-17"><td>[17]</td><td>Retool survey: 55% still rely on home-grown apps; 86% say time on internal tools held or rose</td><td><a href="https://retool.com/blog/state-of-internal-tools-2023" target="_blank" rel="noopener">Retool</a></td><td>2023-05-01</td><td>2026-12-16</td><td>medium — vendor claim, self-selected</td></tr><tr id="src-18"><td>[18]</td><td>Power Apps Premium $20/user/mo; per-app $10; Basic rights included with select Microsoft 365 licenses</td><td><a href="https://www.microsoft.com/licensing/guidance/Power-Platform" target="_blank" rel="noopener">Microsoft</a></td><td>undated</td><td>2026-12-16</td><td>medium — vendor claim</td></tr><tr id="src-19"><td>[19]</td><td>$5 Power Apps per-app SKU ended for new customers 2026-01-02</td><td><a href="https://www.microsoft.com/en-us/licensing/news/power-app-per-app-end-of-sale" target="_blank" rel="noopener">Microsoft</a></td><td>2026-01-14</td><td>2026-12-16</td><td>high — official notice</td></tr><tr id="src-20"><td>[20]</td><td>AppSheet pricing tiers; Core included in most Google Workspace editions</td><td><a href="https://about.appsheet.com/pricing/" target="_blank" rel="noopener">Google</a></td><td>undated</td><td>2026-12-16</td><td>medium — vendor claim</td></tr></tbody></table>
+      </div>
+    </details>
+
+    <section class="card" id="staleness" aria-labelledby="staleness-h">
+      <h2 id="staleness-h">11. Staleness map</h2>
+      <p>Freshness windows follow the market pack: pricing and licensing claims were evaluated on a 3-month bar; practice, audit and behavior evidence on 24 months; wage and GTM benchmarks on 12 months; the peer-reviewed method on 36 months and secondary vendor blogs on 12 months. Undated vendor pages are dated from their access date (2026-12-16) as a conservative proxy.</p>
+      <p>Current secondary vendor blog <a class="cite" href="#src-13">[13]</a> combines two posts that remain within their 12-month window (re-check by 24 January 2027 for Zotrack and 6 October 2027 for Peepel). Among pricing and licensing claims, the earliest valid re-checks are <a class="cite" href="#src-3">[3]</a> by 7 March 2027 and the other current pricing/licensing sources <a class="cite" href="#src-1">[1]</a>&ndash;<a class="cite" href="#src-2">[2]</a>, <a class="cite" href="#src-4">[4]</a>&ndash;<a class="cite" href="#src-8">[8]</a>, <a class="cite" href="#src-18">[18]</a>, <a class="cite" href="#src-20">[20]</a> by 16 March 2027 (current non-pricing sources re-check May 2027 <a class="cite" href="#src-16">[16]</a>, November 2027 <a class="cite" href="#src-15">[15]</a>, 2027 <a class="cite" href="#src-11">[11]</a>, August 2028 <a class="cite" href="#src-9">[9]</a> and December 2028 <a class="cite" href="#src-10">[10]</a>). Already past their windows at the date of this report (2026-12-16): <a class="cite" href="#src-14">[14]</a> (method, re-check October 2026 &mdash; just past its 36-month window), <a class="cite" href="#src-17">[17]</a> (survey, re-check May 2024 &mdash; stale), <a class="cite" href="#src-19">[19]</a> (SKU notice, re-check April 2026 &mdash; stale on the 3-month licensing bar) and <a class="cite" href="#src-12">[12]</a> (audit, re-check February 2017 &mdash; stale, though retained as independent evidence of the failure mode). Re-run Refresh or Deepen when prices or licenses change, or when the organization confirms its incumbent platform and Microsoft 365 entitlement.</p>
+    </section>
+
+    <p class="bound">Rendered from <code>research-leave-management-alternatives.md</code> (status: complete — workflow completion as provisional Discovery evidence only, not explicit pilot-owner approval), the source of truth; this page carries the same claims, numbers and citations. Ledger: 56 entries &mdash; 22 tracked claims (13 unverified, 9 verified). Mechanical citation check: markers and appendix rows 1&ndash;20 aligned, no dangling or orphaned markers. Synthetic context only; no real organization, person or data is described.</p>
+
+  </main>
+</div>
+<script>
+(function () {
+  // Progressively badge the confidence cell of each source-appendix row, preserving its text.
+  var rows = document.querySelectorAll('table.sources tbody tr');
+  for (var i = 0; i < rows.length; i++) {
+    var cells = rows[i].children;
+    if (!cells.length) continue;
+    var last = cells[cells.length - 1];
+    var text = (last.textContent || '').trim();
+    var m = /^(high|medium|low)\b/i.exec(text);
+    if (!m) continue;
+    var word = m[1];
+    var cls = word.toLowerCase() === 'high' ? 'b-verified' : (word.toLowerCase() === 'medium' ? 'b-medium' : 'b-low');
+    var label = word.toLowerCase() === 'high' ? 'high' : word.toLowerCase();
+    var rest = text.slice(word.length);
+    last.textContent = '';
+    var span = document.createElement('span');
+    span.className = 'badge ' + cls;
+    span.textContent = label;
+    last.appendChild(span);
+    last.appendChild(document.createTextNode(rest));
+  }
+})();
+</script>
+</body>
+</html>

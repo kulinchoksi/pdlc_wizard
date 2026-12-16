@@ -1,0 +1,64 @@
+---
+topic: Leave management alternatives for a 120-employee organization
+type: market
+decision: Choose among process-only fix, incumbent HR add-on, third-party leave tool, internal build, no-build
+preset: standard
+created: 2026-12-16T12:31
+---
+
+- (decision) Plan approved 2026-12-16: type market, shape select, dimensions = dedicated leave tools; incumbent HR leave add-on path; internal build and low-code benchmarks; process-only practice (inline).
+- (decision) Effort: preset standard (3 subagents, 8 sources/round, depth 2). Breadth-first topology, one assistant per vendor-side dimension.
+- (decision) Constraints: public sources only; no installs, MCP config, paid providers or charges; consistent cost model across alternatives; EUR 18,000 is a staff-time baseline not a cash saving; 46 working weeks and 1,600 FTE hours are synthetic assumptions.
+- (decision) Capability verification: harness web search and page fetch exercised successfully before the run; independent subagent execution exercised by launching three research assistants.
+- (source) src=[1] url=https://www.bamboohr.com/pricing/ publisher=BambooHR pub=undated accessed=2026-12-16 class=vendor-claim
+- (source) src=[2] url=https://timetastic.co.uk/pricing/ publisher=Timetastic pub=undated accessed=2026-12-16 class=vendor-claim
+- (source) src=[3] url=https://vacationtracker.io/pricing/ publisher=Vacation Tracker pub=2026-12-07 accessed=2026-12-16 class=vendor-claim
+- (source) src=[4] url=https://calamari.io/pricing publisher=Calamari pub=undated accessed=2026-12-16 class=vendor-claim
+- (source) src=[5] url=https://leaveboard.com/pricing/ publisher=LeaveBoard pub=undated accessed=2026-12-16 class=vendor-claim
+- (source) src=[6] url=https://factorialhr.com/pricing/ publisher=Factorial pub=undated accessed=2026-12-16 class=vendor-claim
+- (source) src=[7] url=https://www.sap.com/products/hcm/pricing.html publisher=SAP pub=2026 accessed=2026-12-16 class=vendor-claim
+- (source) src=[8] url=https://www.adp.com/what-we-offer/adp-workforce-now.aspx publisher=ADP pub=2026 accessed=2026-12-16 class=vendor-claim
+- (source) src=[9] url=https://hrss.greencore.com/app/uploads/2026/08/HR-Shared-Services-SLA-August-2026.pdf publisher=Greencore HR Shared Services pub=2026-08 accessed=2026-12-16 class=primary-practice
+- (source) src=[10] url=https://fo.unc.edu/sce/hr/service-level-agreements/ publisher=UNC Finance and Operations pub=undated accessed=2026-12-16 class=primary-practice
+- (source) src=[11] url=https://www.cstx.gov/media/0lolsnqh/25-01-audit-of-hrs-administration-of-family-medical-leave.pdf publisher=City of College Station Internal Auditor pub=2025 accessed=2026-12-16 class=independent-audit
+- (source) src=[12] url=https://www.kingcounty.gov/~/media/depts/auditor/new-web-docs/2015/2015-fmla/fmla-2015.ashx?la=en publisher=King County Auditor pub=2015 accessed=2026-12-16 class=independent-audit
+- (source) src=[13] url=https://www.zotrack.com/blog/spreadsheet-vs-leave-software-breaking-points-10-20-30 publisher=Zotrack vendor blog pub=2026-01-24 accessed=2026-12-16 class=secondary
+- (claim) ref=[2] status=unverified class=vendor-claim pub=undated — Timetastic: accruals and SSO require Pro ($2.50/user/mo); payroll connectors only on $5.50 tier
+- (claim) ref=[3] status=unverified class=vendor-claim pub=2026-12-07 — Vacation Tracker: Complete $3.67/user/mo yearly ($5,285/yr at 120 seats) is where accruals, multi-level approval, setup and full activity history sit
+- (claim) ref=[3] status=unverified class=vendor-claim pub=2026-12-07 — Vacation Tracker names HR/payroll connectors ADP Workforce Now, BambooHR, HiBob, Remote plus API/webhooks/Zapier
+- (claim) ref=[4] status=unverified class=vendor-claim pub=undated — Calamari: Time Off $2.00/user/mo yearly ($2,880/yr at 120 seats); SAML/SSO is a separate add-on
+- (claim) ref=[5] status=unverified class=vendor-claim pub=undated — LeaveBoard: PRO $1.35 available only to 81 employees; Enterprise required at 120 and is quote-only
+- (claim) ref=[1] status=unverified class=vendor-claim pub=undated — BambooHR: Time-Off Management included in base Core at $10.25/employee/mo (page cards show $10; internal inconsistency)
+- (claim) ref=[6] status=unverified class=vendor-claim pub=undated — Factorial: Time Off is a module on a Core base, no module price published, from $8/user/mo
+- (claim) ref=[7] status=unverified class=vendor-claim pub=2026 — SAP HCM publishes no price; modular Base/Premium named only
+- (claim) ref=[8] status=unverified class=vendor-claim pub=2026 — ADP Workforce Now publishes no price; implementation duration stated only as varies
+- (claim) ref=[11] status=verified class=independent-audit pub=2025 — College Station audit: manual leave administration produced eligibility/entitlement errors, 704 excess hours, 11.04 percent exception rate
+- (claim) ref=[12] status=verified class=independent-audit pub=2015 — King County audit: 48 percent of leave administrators kept side spreadsheets; 13 percent of HR staff spent over a quarter of their time on protected leave tasks
+- (claim) ref=[9] status=verified class=primary-practice pub=2026-08 — Greencore HR Shared Services SLA sets response tiers 24h/48h/72h/5 days
+- (source) src=[14] url=https://queue.acm.org/doi/full/10.1145/3631183 publisher=ACM Queue pub=2023-10-31 accessed=2026-12-16 class=peer-reviewed-note
+- (source) src=[15] url=https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm publisher=BLS pub=2026-11-30 accessed=2026-12-16 class=government
+- (source) src=[16] url=https://exclaimer.com/blog/reversibility-curve-build-vs-buy/ publisher=Exclaimer pub=2026-05-01 accessed=2026-12-16 class=vendor-claim
+- (source) src=[17] url=https://retool.com/blog/state-of-internal-tools-2023 publisher=Retool pub=2023-05-01 accessed=2026-12-16 class=vendor-claim
+- (source) src=[18] url=https://www.microsoft.com/licensing/guidance/Power-Platform publisher=Microsoft pub=undated accessed=2026-12-16 class=vendor-claim
+- (source) src=[19] url=https://www.microsoft.com/en-us/licensing/news/power-app-per-app-end-of-sale publisher=Microsoft pub=2026-01-14 accessed=2026-12-16 class=verified
+- (source) src=[20] url=https://about.appsheet.com/pricing/ publisher=Google pub=undated accessed=2026-12-16 class=vendor-claim
+- (claim) ref=[14] status=unverified class=peer-reviewed pub=2023-10 — ACM Queue low-code experiment reports 3x productivity, range 3-10x; read via index because page returned 403
+- (claim) ref=[16] status=unverified class=vendor-claim pub=2026-05 — Exclaimer claims 71 percent of in-house tools abandoned; no methodology published; vendor sells against build
+- (claim) ref=[18] status=unverified class=vendor-claim pub=undated — Power Apps Premium $20/user/mo = $28,800/yr at 120 users; per-app $10 = $7,200/yr
+- (claim) ref=[20] status=unverified class=vendor-claim pub=undated — AppSheet Core $10/user/mo included in most Google Workspace editions; coverage unverified
+- (claim) status=verified class=finding pub=2026-12 — no non-vendor public figure exists for the cost of building a small internal leave application
+- (claim) status=verified class=finding pub=2026-12 — residual administrative effort is the dominant uncertainty; process-only fix beats dedicated tool unless tool removes about 60 percent of hours under stated assumptions
+- (event) Independent semantic citation verification (fresh context) completed: every subscription annualization at 120 seats, USD->EUR conversion at synthetic 1.08, maintenance, residual and every Year 1 / steady-state sum recomputed and found correct after rounding; flagged and corrected the per-app Power Apps figure (10 USD x 120 active users x 12 = 14,400 USD, not 7,200), the synthetic 4,000 USD midpoint (replaced by published Timetastic Pro 3,600 USD), the year-one ranking (AppSheet/Power Apps per-app low-code 33,970 EUR above bespoke 33,600 EUR), per-tier break-even (55/58.5/67 percent), Calamari admin/manager billing and SAML exclusion, accrual wording, and absence-claim scoping.
+- (claim) ref=[18] status=unverified class=vendor-claim pub=undated — corrected: Power Apps Premium 20 USD/user/mo = 28,800 USD/yr at 120 seats; per-app 10 USD active user/app/mo = 14,400 USD/yr at 120 monthly active users (earlier 7,200 USD figure used the ended 5 USD SKU).
+- (claim) ref=[19] status=verified class=official-notice pub=2026-01-14 — 5 USD Power Apps per-app SKU ended for new customers 2026-01-02; CSP exemption noted in vendor guidance (not independently confirmed).
+- (claim) status=verified class=finding pub=2026-12 — break-even against process-only 11,160 EUR steady state is 54.8 percent of hours removed at Calamari (optimistic, SSO excluded), 58.5 percent at Timetastic Pro, 67.2 percent at Vacation Tracker Complete; low-code at 10,440 EUR steady state depends on unresolved Microsoft 365 Power Apps license coverage; bespoke steady state 12,600 EUR is below AppSheet-Core low-code 23,770 EUR but above process-only.
+- (event) doc_standards review completed: bmad-review structure lens then prose lens, both in fresh contexts, Microsoft Writing Style Guide, human readers. Accepted fixes applied: US spelling, absence-claim scoping to the 20 retrieved sources, break-even precision by tier, Calamari admin-billing and SSO-exclusion notes, AppSheet/Core vs Power Apps per-app equivalence at 14,400 USD, coverage enumeration. Deferred: reordering sections 1-4 to put process-only first (executive summary already leads with the recommendation) and further condensation of repeated caveats.
+- (decision) Research report accepted as the Discovery evidence base (frontmatter status complete) after semantic verification and structure/prose review; mechanical citations check ok (markers and rows 1-20 aligned, no dangling/orphaned/duplicate); earliest re-check 2027-03-07 for Vacation Tracker pricing and 2027-03-16 for other pricing/licensing claims; tracked claims remain 12 unverified vendor claims of 17.
+- (event) research-briefing.html rendered from the final report with inline CSS/JS, sticky contents, confidence badges, steady-state cost chart and the escaped 20-row source appendix from recon_kit escape-sources (0 invalid URLs, 0 duplicate rows).
+- (source) src=[8] url=https://www.adp.com/what-we-offer/products/adp-workforce-now.aspx publisher=ADP pub=2026 accessed=2026-12-16 class=vendor-claim note=reconciles earlier shortened path with research report appendix row [8]
+- (source) src=[13] url=https://peepel.io/en/resources/peepel-vs-excel publisher=Peepel pub=2026-10-06 accessed=2026-12-16 class=secondary note=second vendor post combined under two-URL reference [13] alongside Zotrack (2026-01-24)
+- (claim) ref=[13] status=unverified class=secondary pub=2026-01-24 — Zotrack (2026-01-24) and Peepel (2026-10-06) vendor posts repeat an 88 percent or more spreadsheet error rate citing unretrieved studies; secondary claim only, current within 12-month window (re-checks 2027-01-24 and 2027-10-06)
+- (claim) status=verified class=finding-correction pub=2026-12 — supersedes overbroad wording of earlier unreferenced build-cost finding: within the 20 references (21 URLs) retrieved in this run, no retrieved non-vendor source gives person-days or money to build a production internal leave application at ~120-employee scale (lab-scale productivity [14] and government developer wage data [15] exist; whole-market absence is not claimed)
+- (claim) status=verified class=finding-correction pub=2026-12 — cost-comparison alignment: adding Power Apps Premium (28,800 USD/yr = 26,670 EUR/yr; 47,310 EUR Year 1; 37,110 EUR steady state) places bespoke internal build (33,600 EUR Year 1) third-highest in Year 1 behind Premium low-code (47,310 EUR) and AppSheet Core or Power Apps per-app low-code (33,970 EUR)
+- (decision) Governance clarification (2026-12-16): research frontmatter status=complete, semantic citation verification, and structure/prose or Discovery reviewer acceptance record technical workflow completion as provisional Discovery evidence only and do not constitute explicit pilot-owner approval of the research report or of Discovery.
+- (event) research-briefing.html refreshed after r4 targeted corrections (Power Apps Premium table row, bespoke third-highest Year 1 ranking, incumbent module and HR primary-stakeholder clarifications, staleness fix on [13], and clean UTF-8 20-row source appendix from recon_kit escape-sources).
