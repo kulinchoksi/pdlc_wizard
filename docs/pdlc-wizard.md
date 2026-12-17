@@ -2,7 +2,7 @@
 
 **Status:** Proposed for approval; product capabilities and target architecture are not implemented.
 
-**Last updated:** 2026-12-16
+**Last updated:** 2026-12-18
 
 **Repository working rules:** [`AGENTS.md`](../AGENTS.md). This document describes the product and proposed solution; it does not override repository instructions.
 
@@ -15,12 +15,13 @@
 | Git baseline and GitHub checkpoint | Completed per user confirmation |
 | Repository agent instructions | Present; context verified 2026-12-16 against `b55e869` and approved in `51e8a6b` |
 | Artifact version-control policy | Established; canonical BMad artifacts tracked, raw sources and disposable output excluded (`_bmad-output/README.md`) |
-| PDLC Wizard skills, overrides, scripts and application code | None reported |
+| Native BMad pilot (`initiative-pilot-native-bmad`) | Evaluated through Phase 1 Discovery (finalized) and Phase 2 Requirements (externally approved as `draft` under `OQ-12`/`OQ-13`); recorded in [`native-bmad-pilot-evaluation.md`](../_bmad-output/initiative-pilot-native-bmad/native-bmad-pilot-evaluation.md); Options, Design and Planning not evaluated |
+| PDLC Wizard skills, overrides, scripts and application code | None reported; next milestone is customization architecture |
 | Five-phase workflow, custom quality gate and lifecycle state | Not implemented |
 | OKF integration | Planned, not implemented |
 | Structurizr / Podman integration | Planned, not implemented |
 
-The local capability audit inspected installed BMad files and reported native facilitation, review, knowledge indexing, traceability and customization mechanisms. Their suitability for the complete PDLC workflow is not yet execution-verified. Everything below describes intended behaviour or proposed design.
+The local capability audit and synthetic native BMad pilot (`initiative-pilot-native-bmad`) execution-verified native facilitation, fresh-context `bmad-review` isolation, `progress.py`, `spec_lint.py` and `tickets.py` through Discovery and Requirements. Options, Design, Planning, Toolsmith and `bmad-eval` have not yet been execution-verified. The next milestone is the PDLC Wizard customization architecture informed by the pilot evaluation; everything below describes intended behaviour or proposed design.
 
 ## Vision
 

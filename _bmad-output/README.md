@@ -36,7 +36,7 @@ recordings, personal data or unapproved third-party content, so `raw/` and every
 
 | Container | Purpose | State |
 |---|---|---|
-| `initiative-pilot-native-bmad/` | Milestone 6 native BMad pilot (synthetic data) | not created yet |
+| `initiative-pilot-native-bmad/` | Milestone 6 native BMad pilot (synthetic data) | Phase 1 finalized; Phase 2 PRD externally approved (`draft` per `OQ-12`/`OQ-13`); pilot evaluated through Requirements |
 | `initiative-pdlc-wizard/` | PDLC Wizard initiative | not created yet |
 
 ## Active initiative and resuming after a clone
