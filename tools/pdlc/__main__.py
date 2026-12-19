@@ -1,7 +1,8 @@
 import argparse
 import json
 
-from . import evaluate
+from . import evaluate, require
+from .state import execute, Denied
 
 
 class Parser(argparse.ArgumentParser):
@@ -10,13 +11,27 @@ class Parser(argparse.ArgumentParser):
 
 
 def main():
-    parser = Parser(description="Read-only synthetic Discovery gate")
-    parser.add_argument("operation", choices=["check"])
-    parser.add_argument("--fixture", required=True)
+    parser = Parser(description="Synthetic Discovery gate")
+    parser.add_argument("operation", choices=["check", "init", "status", "submit", "record-review", "reject", "reassign", "disposition", "resubmit", "advance", "no-build", "reopen", "suspend", "resume", "abandon"])
+    selection = parser.add_mutually_exclusive_group(required=True)
+    selection.add_argument("--fixture")
+    selection.add_argument("--initiative")
+    parser.add_argument("--generation", type=int)
+    for name in ("actor", "reason", "plan", "report", "bundle", "producer", "finding"):
+        parser.add_argument("--" + name)
     parser.add_argument("--policy", required=True)
     parser.add_argument("--human", action="store_true")
     args = parser.parse_args()
-    result, status = evaluate(args.fixture, args.policy)
+    try:
+        if args.operation == "check":
+            require(args.fixture, "check requires --fixture")
+            result, status = evaluate(args.fixture, args.policy)
+        else:
+            require(args.initiative, "select --initiative")
+            result, status = execute(args), 0
+    except (Denied, ValueError, RecursionError, OSError, KeyError, TypeError) as exc:
+        status = 2 if isinstance(exc, Denied) else 4 if isinstance(exc, OSError) else 3
+        result = dict(error=str(exc), authorized=False, blockers=[])
     if args.human:
         for key, value in result.items():
             if key != "blockers":

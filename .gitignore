@@ -95,3 +95,7 @@ _bmad-output/test-artifacts/evaluate/
 _bmad-output/test-artifacts/teaching-progress/
 _bmad-output/test-artifacts/tea-academy/
 _bmad-output/**/structurizr/export/
+
+# PDLC transaction files. Only the completed record is canonical.
+_bmad-output/initiative-*/_pdlc/.lock
+_bmad-output/initiative-*/_pdlc/.pending-*

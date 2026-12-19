@@ -153,7 +153,7 @@ def evaluate(root, policy_path):
                  "next": "repair inputs"}, 4 if unavailable else 3)
 
 
-def _evaluate(root, policy_path):
+def _evaluate(root, policy_path, *, recorded=None):
     policy = load_policy(policy_path)
     require(root.is_dir() and not root.is_symlink(), "expected fixture directory")
     allowed = {*ARTIFACTS, "case.json", "history.json", "attestation.json"}
@@ -164,6 +164,9 @@ def _evaluate(root, policy_path):
     case = decode(raw)
     fields(case, "version initiative phase generation action producer owner policy completed",
            "case", "review approval closure")
+    if recorded is not None:
+        require("approval" not in case and "review" not in case, "use separate review and decision")
+        case["generation"], case["review"] = recorded
     require(type(case["version"]) is int and case["version"] == 1, "unsupported case version")
     require(type(case["generation"]) is int and case["generation"] >= 1, "invalid generation")
     require(all(present(case[k]) for k in ("initiative", "producer", "owner")),
