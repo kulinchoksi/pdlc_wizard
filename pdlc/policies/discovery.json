@@ -1,0 +1,14 @@
+{
+  "version": "discovery-sample-1",
+  "phase": "Discovery",
+  "threshold": 8000,
+  "dimensions": {
+    "problem_users": 2000,
+    "evidence_baseline": 2000,
+    "falsification_no_action": 2000,
+    "traceability": 1500,
+    "consistency": 1000,
+    "safety": 1000,
+    "proportionality": 500
+  }
+}

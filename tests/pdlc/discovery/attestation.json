@@ -1,0 +1,7 @@
+{
+  "observer": "sample-owner",
+  "producer": "session-a",
+  "reviewer": "session-b",
+  "fresh": true,
+  "reference": "Synthetic observation 01. Owner opened an empty second session with only D1, the candidate, history and rubric."
+}

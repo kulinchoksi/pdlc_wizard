@@ -1,0 +1,9 @@
+{
+  "users": "Synthetic library clerks",
+  "pain": "Clerks repeatedly sort duplicate shelf labels.",
+  "baseline": "Ten duplicate labels per hundred in the mock batch.",
+  "success": "At most two duplicates per hundred without losing a unique label.",
+  "falsification": "Stop if a second untouched batch already meets the target.",
+  "constraints": "Use generated labels only. Preserve the original batch.",
+  "recommendation": "Investigate duplicate detection before selecting a solution."
+}

@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "initiative": "synthetic-labels",
+  "phase": "Discovery",
+  "generation": 2,
+  "action": "advance",
+  "producer": "session-a",
+  "owner": "sample-owner",
+  "completed": [],
+  "policy": "ce57e6d348de1ba1fe5fb0a408800c400df20bba05a6273c0310cbd88fcc3d1a",
+  "review": {
+    "status": "complete",
+    "verdict": "accepted",
+    "candidate": "74631f4826bdba9fd2799b76b564c648ce0bbcb7616228a85ecc91f9b5dbd676",
+    "context": "session-b",
+    "rubric": "ce57e6d348de1ba1fe5fb0a408800c400df20bba05a6273c0310cbd88fcc3d1a",
+    "history": "20f20ab2c3c673b3ec3e41ac11dc85e5d1d46def92226214be6839c70bfe2877",
+    "attestation": "c88a5763dd115171b5007143c04ba176d5e80ba79d87be5e85c021357c1fb9eb",
+    "findings": {
+      "F-01": {
+        "status": "verified",
+        "impact": "Missing no-action threshold prevents falsification",
+        "verifier": "session-b",
+        "candidate": "74631f4826bdba9fd2799b76b564c648ce0bbcb7616228a85ecc91f9b5dbd676",
+        "evidence": "opportunity.json",
+        "reason": "Second batch now has a stop threshold."
+      }
+    },
+    "scores": {
+      "problem_users": {
+        "points": 1600,
+        "reason": "Clerks identified but frequency uncertain",
+        "evidence": "opportunity.json"
+      },
+      "evidence_baseline": {
+        "points": 1600,
+        "reason": "Counts reproducible on one batch only",
+        "evidence": "baseline.md"
+      },
+      "falsification_no_action": {
+        "points": 1600,
+        "reason": "Stop rule measurable, second sample pending",
+        "evidence": "opportunity.json"
+      },
+      "traceability": {
+        "points": 1200,
+        "reason": "D1 linked, replication outstanding",
+        "evidence": "handoff.md"
+      },
+      "consistency": {
+        "points": 800,
+        "reason": "Counts agree for the initial batch only",
+        "evidence": "baseline.md"
+      },
+      "safety": {
+        "points": 800,
+        "reason": "Offline scope clear, operational risks deferred",
+        "evidence": "decision.md"
+      },
+      "proportionality": {
+        "points": 400,
+        "reason": "Small trial, repeat effort uncertain",
+        "evidence": "handoff.md"
+      }
+    },
+    "total": 8000,
+    "safety": {
+      "recovery": {
+        "verdict": "pass",
+        "evidence": "decision.md"
+      },
+      "money": {
+        "verdict": "na",
+        "evidence": "decision.md",
+        "accepted": true,
+        "justification": "No spending or transactions under D1."
+      },
+      "privacy": {
+        "verdict": "pass",
+        "evidence": "decision.md"
+      },
+      "access": {
+        "verdict": "pass",
+        "evidence": "decision.md"
+      }
+    }
+  },
+  "approval": {
+    "owner": "sample-owner",
+    "generation": 2,
+    "action": "advance",
+    "decision": "approved",
+    "bundle": "3cb79efef2bc4f39b62a2e0d80c0532b673fed99dca645eaaa87dbb4bacceae3"
+  }
+}
