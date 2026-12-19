@@ -12,7 +12,13 @@ class Parser(argparse.ArgumentParser):
 
 def main():
     parser = Parser(description="Synthetic Discovery gate")
-    parser.add_argument("operation", choices=["check", "init", "status", "submit", "record-review", "reject", "reassign", "disposition", "resubmit", "advance", "no-build", "reopen", "suspend", "resume", "abandon"])
+    parser.add_argument("operation", choices=[
+        "check", "init", "status", "submit", "record-review", "reject", "reassign",
+        "disposition", "resubmit", "advance", "no-build", "reopen", "suspend",
+        "resume", "abandon", "requirements",
+    ])
+    parser.add_argument("--native", metavar="SLUG")
+    parser.add_argument("--check-prd", action="store_true")
     selection = parser.add_mutually_exclusive_group(required=True)
     selection.add_argument("--fixture")
     selection.add_argument("--initiative")
@@ -23,6 +29,10 @@ def main():
     parser.add_argument("--human", action="store_true")
     args = parser.parse_args()
     try:
+        require(args.native is None or (args.operation == "init" and args.native.strip()),
+                "--native SLUG is only for init")
+        require(not args.check_prd or args.operation == "requirements",
+                "--check-prd requires requirements")
         if args.operation == "check":
             require(args.fixture, "check requires --fixture")
             result, status = evaluate(args.fixture, args.policy)

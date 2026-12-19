@@ -128,3 +128,14 @@ version control for forensic comparisons. Record events retain hashes and
 review details, not copies of every artifact. Review synthetic contents and
 paths before tracking any records. Actor names and reasons are assertions
 on a trusted machine. They cannot prove human identity or semantic correctness.
+
+## Milestone 8.3 · Native synthetic handoff
+
+Use the [operator guide](../../pdlc/guides/owner.md) for new synthetic
+initiatives. Select native mode at initialization. Existing 8.2 records
+continue to simulate transitions and cannot supply native handoffs.
+The shipped BMad scripts run through offline uv with their existing cached
+requirements. The full test command above now exercises those scripts.
+No agent, host session or provider is started by the CLI.
+
+For the manual acceptance sequence, use the [Windows OpenCode walkthrough](../../pdlc/guides/windows-9.1.md).

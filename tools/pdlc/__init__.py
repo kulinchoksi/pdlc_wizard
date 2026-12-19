@@ -153,7 +153,7 @@ def evaluate(root, policy_path):
                  "next": "repair inputs"}, 4 if unavailable else 3)
 
 
-def _evaluate(root, policy_path, *, recorded=None):
+def _evaluate(root, policy_path, *, recorded=None, native=None):
     policy = load_policy(policy_path)
     require(root.is_dir() and not root.is_symlink(), "expected fixture directory")
     allowed = {*ARTIFACTS, "case.json", "history.json", "attestation.json"}
@@ -195,6 +195,10 @@ def _evaluate(root, policy_path, *, recorded=None):
         block("rubric_changed", "policy differs from agreement", "owner", "agree rubric and resubmit")
 
     candidate = candidate_id(root, case, policy, block)
+    if native is not None:
+        candidate = digest({"base": candidate, "native": native["files"]})
+        for reason in native["errors"]:
+            block("native_evidence", reason, "producer", "repair native Discovery package")
     review = case.get("review", {})
     check_review(root, case, review, candidate, policy, block)
     generation = case["generation"]

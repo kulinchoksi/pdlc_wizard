@@ -10,6 +10,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
+from . import native
 from . import ARTIFACTS, _evaluate, decode, digest, fields, load_policy, present, read, require
 
 
@@ -79,7 +80,7 @@ def load(folder, name):
     for index, event in enumerate(events):
         fields(event, "id prior operation actor reason utc state", "event",
                "candidate manifest review report report_hash bundle action owner producer "
-               "policy native previous findings plan inventory")
+               "policy native previous findings plan inventory slug plan_hash native_files raw_hash")
         require(event["prior"] == index and present(event["id"]) and event["id"] not in ids,
                 "broken event sequence")
         ids.add(event["id"])
@@ -123,7 +124,8 @@ def inspect(root, policy, events, report=None):
         report = next((e for e in reversed(events)
                        if e["operation"] in ("record-review", "submit", "resubmit", "reopen")), {})
     review = report.get("review", {})
-    gate, _ = _evaluate(inputs, policy, recorded=(len(events), review))
+    evidence = native.discovery(root, first) if "slug" in first else None
+    gate, _ = _evaluate(inputs, policy, recorded=(len(events), review), native=evidence)
     errors = []
     if identity(root) != first["native"]:
         errors.append("native_revision_changed")
@@ -140,6 +142,11 @@ def inspect(root, policy, events, report=None):
             raw = report_data(root, old["report"])
             if not raw or fingerprint(raw) != old["report_hash"]:
                 errors.append("stale_report:" + old["report"])
+            if "raw_hash" in old:
+                name = old["report"].removesuffix(".json") + ".md"
+                evidence_bytes = read(root / "reviews", name)
+                if not evidence_bytes or fingerprint(evidence_bytes) != old["raw_hash"]:
+                    errors.append("stale_raw_review:" + name)
     if review:
         raw = report_data(root, report["report"])
         if not raw or fingerprint(raw) != report["report_hash"]:
@@ -161,7 +168,7 @@ def inspect(root, policy, events, report=None):
                 errors=errors, blockers=gate["blockers"],
                 eligible=state == "reviewed" and gate["eligible"] and not errors,
                 authorized=False, producer=producer, reason=last["reason"],
-                plan=first["plan"], checkpoint=last["id"])
+                plan=first["plan"], checkpoint=last["id"], native=evidence)
 
 
 def transition(args, root, events):
@@ -180,6 +187,9 @@ def transition(args, root, events):
         require(case.get("policy") == digest(load_policy(policy)), "unagreed policy")
         event.update(state="draft", native=identity(root), owner=actor, plan=args.plan,
                      producer=case.get("producer"), policy=case.get("policy"))
+        if getattr(args, "native", None):
+            require(args.plan == "sources/plan.md", "use --plan sources/plan.md")
+            event.update(slug=args.native, plan_hash=native.agreed_plan(root, args.native))
         return event
 
     first = events[0]
@@ -219,6 +229,8 @@ def transition(args, root, events):
         for old in events:
             for key, impact in old.get("inventory", {}).items():
                 allow(inventory.get(key) == impact, f"prior finding changed: {key}")
+        if view["native"]:
+            event["native_files"] = view["native"]["files"]
         event["inventory"] = inventory
         manifest = {key: fingerprint(read(inputs, key)) for key in ARTIFACTS}
         manifest["history.json"] = fingerprint(history)
@@ -234,6 +246,11 @@ def transition(args, root, events):
                 and review.get("verdict") in ("accepted", "rejected"), "incomplete review")
         allow(all(digest(e["review"]) != digest(review) for e in events if "review" in e),
               "review replayed under another name")
+        if "slug" in first:
+            name = args.report.removesuffix(".json") + ".md"
+            evidence = read(root / "reviews", name)
+            require(evidence, f"missing raw native findings: {name}")
+            event["raw_hash"] = fingerprint(evidence)
         event.update(report=args.report, report_hash=fingerprint(raw), review=review)
         view = inspect(root, policy, events, event)
         allow(not view["errors"], str(view["errors"]))
@@ -266,8 +283,17 @@ def execute(args):
     folder = root / "_pdlc"
     identity(root)
     require(folder.is_dir() and not folder.is_symlink(), "prepare _pdlc/input first")
-    if args.operation == "status":
-        return inspect(root, policy, load(folder, root.name)["events"])
+    if args.operation in ("status", "requirements"):
+        events = load(folder, root.name)["events"]
+        view = inspect(root, policy, events)
+        if args.operation == "requirements":
+            allow(view["state"] == "advanced" and view["authorized"] and view["native"],
+                  "current approved native Discovery handoff required")
+            packet = native.requirements(root, view, events[0]["slug"], args.check_prd)
+            allow(load(folder, root.name)["events"] == events and
+                  inspect(root, policy, events) == view, "handoff changed during read")
+            view["handoff"] = packet
+        return view
     with exclusive(folder):
         if args.operation == "init":
             allow(not os.path.lexists(folder / "record.json"), "already initialized")
