@@ -135,12 +135,47 @@ def check_agent(raw, model, major):
     require(info["mode"] == "primary", "unexpected agent mode")
 
 
+def error_signals(error):
+    """Classify only status fields and error descriptions, never event metadata."""
+    if isinstance(error, str):
+        error = {"message": error}
+    if not isinstance(error, dict):
+        return set()
+    signals = set()
+    for key in ("status", "statusCode", "httpStatus", "code"):
+        code = str(error.get(key))
+        if re.fullmatch(r"[45][0-9]{2}", code):
+            signals.add("status " + code)
+            if code == "429":
+                signals.add("rate limit")
+            if code in ("401", "403"):
+                signals.add("authentication/access")
+    text = " ".join(str(error.get(k, "")) for k in ("message", "name", "type", "reason"))
+    patterns = {
+        "rate limit": r"rate[ _-]?limit|too many requests",
+        "authentication/access": r"unauthorized|forbidden|api key|authentication failed",
+        "model unavailable": r"model ?not ?found|unknown model",
+        "agent unavailable": r"agent ?not ?found|unknown agent|invalid agent",
+        "CLI arguments": r"unknown option|unrecognized|unexpected argument",
+        "connection": r"econn|enotfound|timed out|fetch failed",
+        "no input": r"must provide a message",
+        "configuration": r"invalid config|configuration error",
+    }
+    signals.update(label for label, pattern in patterns.items() if re.search(pattern, text, re.I))
+    status = re.search(r"(?i)\b(?:HTTP(?:/[\d.]+)?|status(?: code)?)[ :=]+([45]\d\d)\b", text)
+    if status:
+        signals.update(error_signals({"status": status[1]}))
+    for key in ("data", "error", "cause"):
+        if isinstance(error.get(key), dict):
+            signals.update(error_signals(error[key]))
+    return signals
+
+
 def check_process(result, stage):
-    """Report only fixed diagnostic categories. Never echo CLI output or prompts."""
+    """Fail closed even when the CLI emits an error with a zero exit code."""
     fallback = b"falling back" in result.stderr.lower()
-    if result.returncode == 0 and not fallback:
-        return
-    data = result.stderr.lower()
+    signals = set()
+    failed = False
     if stage == "run":
         for line in result.stdout.splitlines():
             try:
@@ -148,25 +183,30 @@ def check_process(result, stage):
             except (ValueError, RecursionError):
                 continue
             if isinstance(event, dict) and event.get("type") == "error":
-                data += b" " + line.lower()
-    signals = {
-        "rate limit": (b"429", b"rate limit", b"too many requests"),
-        "authentication/access": (b"401", b"403", b"unauthorized", b"api key"),
-        "model unavailable": (b"model not found", b"modelnotfound", b"unknown model"),
-        "agent unavailable": (b"agent not found", b"unknown agent", b"invalid agent"),
-        "CLI arguments": (b"unknown option", b"unrecognized", b"unexpected argument"),
-        "connection": (b"econn", b"enotfound", b"timed out", b"fetch failed"),
-    }
-    hints = [name for name, terms in signals.items() if any(term in data for term in terms)]
+                failed = True
+                signals.update(error_signals(event.get("error", event)))
+    if result.returncode == 0 and not fallback and not failed:
+        return
+    if not signals:
+        signals.update(error_signals(result.stderr.decode("utf-8", "replace")))
     if fallback:
-        hints.append("fallback warning")
+        signals.add("fallback warning")
     raise ValueError(f"OpenCode {stage} stopped (exit {result.returncode}, "
-                     f"signals: {', '.join(hints) or 'unknown'})")
+                     f"signals: {', '.join(sorted(signals)) or 'unknown'})")
+
+
+def session_env(model):
+    # Retain provider identity without inheriting session, server or config overrides.
+    keep = {"OPENCODE_DISABLE_FREE_MODELS"}
+    if model.startswith("opencode/"):
+        keep.add("OPENCODE_API_KEY")
+    return {k: v for k, v in os.environ.items()
+            if not k.upper().startswith("OPENCODE_") or k.upper() in keep}
 
 
 def invoke(binary, model, cwd, prompt, major=1):
     cwd.mkdir()
-    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("OPENCODE_")}
+    env = session_env(model)
     config = dict(share="disabled", autoupdate=False, permission={"*": "deny"},
                   agent={AGENT: dict(mode="primary", model=model, permission={"*": "deny"})})
     env.update(OPENCODE_CONFIG_CONTENT=json.dumps(config),

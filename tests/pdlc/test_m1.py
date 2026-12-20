@@ -273,7 +273,7 @@ class OpenCode2(unittest.TestCase):
 
     def test_redacted_diagnostics(self):
         for stage, code, out, err, hint in [
-                ("run", 1, b'{"type":"error","message":"429 PRIVATE"}', b"", "rate limit"),
+                ("run", 1, b'{"type":"error","message":"HTTP 429 PRIVATE"}', b"", "rate limit"),
                 ("debug", 0, b"", b"Falling back PRIVATE", "fallback warning"),
                 ("debug", 1, b"", b"PRIVATE", "unknown")]:
             with self.assertRaises(ValueError) as ctx:
@@ -283,3 +283,72 @@ class OpenCode2(unittest.TestCase):
             self.assertIn(hint, message)
             self.assertIn(f"exit {code}", message)
             self.assertNotIn("PRIVATE", message)
+
+    def test_no_rate_or_auth_signal_from_metadata(self):
+        event = dict(type="error", timestamp=1797429401403, sessionID="ses_429",
+                     error=dict(message="trace id 429", data={"requestID": "403"}))
+        with self.assertRaisesRegex(ValueError, "signals: unknown"):
+            m1.check_process(subprocess.CompletedProcess([], 1, json.dumps(event).encode(),
+                                                        b"path 429"), "run")
+
+    def test_zero_exit_error_and_structured_status(self):
+        for code, signal in [(429, "rate limit"), ("401", "authentication/access"), (503, "status 503")]:
+            event = dict(type="error", error={"data": {"statusCode": code, "message": "PRIVATE"}})
+            with self.assertRaisesRegex(ValueError, signal) as caught:
+                m1.check_process(subprocess.CompletedProcess([], 0, json.dumps(event).encode(), b""), "run")
+            self.assertNotIn("PRIVATE", str(caught.exception))
+
+    def test_provider_identity_is_scoped(self):
+        with patch.dict(os.environ, OPENCODE_API_KEY="test-only", OPENCODE_DISABLE_FREE_MODELS="1",
+                        OPENCODE_SESSION_ID="session", OPENCODE_CONFIG="custom", OPENCODE_SERVER="remote"):
+            env = m1.session_env("opencode/example")
+            self.assertEqual(env["OPENCODE_API_KEY"], "test-only")
+            self.assertEqual(env["OPENCODE_DISABLE_FREE_MODELS"], "1")
+            for name in ("OPENCODE_SESSION_ID", "OPENCODE_CONFIG", "OPENCODE_SERVER"):
+                self.assertNotIn(name, env)
+            self.assertNotIn("OPENCODE_API_KEY", m1.session_env("other/example"))
+
+    def test_v2_process_auth_isolation_and_redaction(self):
+        """Exercise real pipes with a Python double of the v2 CLI, including Windows."""
+        import sys
+        run = subprocess.run
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            script = root / "fake CLI.py"
+            script.write_text("""import json, os, sys
+from pathlib import Path
+cfg = Path("opencode.json").read_text()
+assert "test-only" not in cfg
+assert "OPENCODE_SESSION_ID" not in os.environ
+assert Path(os.environ["XDG_CONFIG_HOME"]) == Path.cwd() / "config"
+assert sys.argv[-1] == "--standalone"
+if sys.argv[1] == "debug":
+    agent = json.loads(cfg)["agents"]["pdlc-m1"]
+    provider, model = agent["model"].split("/", 1)
+    agent.update(id="pdlc-m1", name="pdlc-m1", model=dict(providerID=provider, id=model))
+    print(json.dumps([agent]))
+else:
+    assert sys.argv[1:4] == ["run", "--agent", "pdlc-m1"]
+    if os.getenv("OPENCODE_API_KEY") != "test-only":
+        print(json.dumps(dict(type="error", timestamp=1429000,
+                              error=dict(statusCode=401, message="PRIVATE"))))
+        sys.exit(1)
+    sid = "ses_" + Path.cwd().name
+    prompt = sys.stdin.buffer.read().decode("utf-8")
+    for kind in ["step_start", "text", "step_finish"]:
+        print(json.dumps(dict(type=kind, sessionID=sid,
+                              part=dict(sessionID=sid, text=prompt, reason="stop"))))
+""")
+            def launch(args, **kwargs):
+                return run([sys.executable, "-I", str(script), *args[1:]], **kwargs)
+
+            with patch.object(subprocess, "run", side_effect=launch), patch.dict(
+                    os.environ, OPENCODE_SESSION_ID="inherited", OPENCODE_API_KEY="test-only"):
+                for role in ("author", "reviewer"):
+                    result = m1.invoke("fake", "opencode/test", root / role, "test — " + role, 2)
+                    self.assertEqual(result, ("ses_" + role, "test — " + role))
+                del os.environ["OPENCODE_API_KEY"]
+                with self.assertRaisesRegex(ValueError, "authentication/access") as caught:
+                    m1.invoke("fake", "opencode/test", root / "missing", "example", 2)
+                self.assertNotIn("rate limit", str(caught.exception))
+                self.assertNotIn("PRIVATE", str(caught.exception))
