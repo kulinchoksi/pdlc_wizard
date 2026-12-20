@@ -53,7 +53,8 @@ def show(label, value):
 def parse_stream(raw):
     parts = []
     session = None
-    started = finished = False
+    started = finished = retried = False
+    message = None
     for line in raw.splitlines():
         if not line.strip():
             continue
@@ -63,6 +64,18 @@ def parse_stream(raw):
         require(re.fullmatch(r"ses_[A-Za-z0-9_-]+", sid) and session in (None, sid),
                 "missing or mixed OpenCode sessions")
         session = sid
+        # v2 can recover once within the same turn. No new request from M1.
+        # Reject retries after partial output or across assistant messages.
+        if kind == "retry":
+            error = event.get("error")
+            require(started and not finished and not retried and not parts
+                    and present(message) and event.get("messageID") == message
+                    and event.get("attempt") == 2 and isinstance(error, dict)
+                    and error.get("type") == "provider.rate-limit" and error.get("status") == 429,
+                    "unsupported or repeated CLI retry")
+            retried = True
+            print("OpenCode reported one in-session retry after HTTP 429.")
+            continue
         require(not finished and kind in ("step_start", "step_finish", "text", "reasoning"),
                 "unexpected event, tool use or provider error")
         part = event["part"]
@@ -70,8 +83,10 @@ def parse_stream(raw):
         if kind == "step_start":
             require(not started, "unexpected additional step")
             started = True
+            message = part.get("messageID")
         else:
             require(started, "missing start")
+            require(part.get("messageID") == message, "mixed assistant messages")
             if kind == "text":
                 parts.append(part["text"])
             if kind == "step_finish":
@@ -237,7 +252,8 @@ def invoke(binary, model, cwd, prompt, major=1):
     print("Agent preflight passed. Starting OpenCode run.")
     args = ["run", "--agent", AGENT, "--model", model, "--format", "json"]
     if major == 2:
-        args.append("--standalone")
+        # Suppress automatic title generation (an additional provider call).
+        args.extend(["--title", "PDLC M1 synthetic trial", "--standalone"])
     raw = call(args, prompt.encode("utf-8"), 300)
     return parse_stream(raw)
 

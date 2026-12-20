@@ -352,3 +352,23 @@ else:
                     m1.invoke("fake", "opencode/test", root / "missing", "example", 2)
                 self.assertNotIn("rate limit", str(caught.exception))
                 self.assertNotIn("PRIVATE", str(caught.exception))
+
+    def test_only_one_same_turn_rate_limit_recovery(self):
+        start, text, stop = map(json.loads, stream("ses_one", "done").splitlines())
+        for event in (start, text, stop):
+            event["part"]["messageID"] = "msg_a"
+        retry = dict(type="retry", attempt=2, messageID="msg_a", sessionID="ses_one",
+                     error=dict(type="provider.rate-limit", status=429))
+
+        def parse(*events):
+            return m1.parse_stream(b"\n".join(json.dumps(e).encode() for e in events))
+
+        self.assertEqual(parse(start, retry, text, stop), ("ses_one", "done"))
+        for events in [(start, retry), (start, text, retry, stop), (start, retry, retry, text, stop),
+                       (start, dict(retry, messageID="msg_b"), text, stop),
+                       (start, dict(retry, sessionID="ses_two"), text, stop),
+                       (start, dict(retry, error={"status": 401}), text, stop),
+                       (start, retry, dict(text, type="tool_use"), stop),
+                       (start, retry, text, dict(stop, part=dict(stop["part"], messageID="msg_b")))]:
+            with self.assertRaises(Invalid):
+                parse(*events)
