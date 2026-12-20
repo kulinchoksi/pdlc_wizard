@@ -261,3 +261,25 @@ class OpenCode2(unittest.TestCase):
         agent["permissions"].append(dict(action="bash", resource="*", effect="allow"))
         with self.assertRaises(Invalid):
             m1.check_agent(json.dumps([agent]), "test/model", 2)
+
+    def test_preflight_never_runs_model(self):
+        info = dict(id=m1.AGENT, name=m1.AGENT, mode="primary", permissions=[m1.DENY],
+                    model=dict(providerID="test", id="model"))
+        with tempfile.TemporaryDirectory() as tmp, patch.object(subprocess, "run") as run:
+            run.return_value = subprocess.CompletedProcess([], 0, json.dumps([info]).encode(), b"")
+            m1.invoke("fake", "test/model", Path(tmp) / "author", None, 2)
+            self.assertEqual(run.call_count, 1)
+            self.assertEqual(run.call_args.args[0][1], "debug")
+
+    def test_redacted_diagnostics(self):
+        for stage, code, out, err, hint in [
+                ("run", 1, b'{"type":"error","message":"429 PRIVATE"}', b"", "rate limit"),
+                ("debug", 0, b"", b"Falling back PRIVATE", "fallback warning"),
+                ("debug", 1, b"", b"PRIVATE", "unknown")]:
+            with self.assertRaises(ValueError) as ctx:
+                m1.check_process(subprocess.CompletedProcess([], code, out, err), stage)
+            message = str(ctx.exception)
+            self.assertIn(stage, message)
+            self.assertIn(hint, message)
+            self.assertIn(f"exit {code}", message)
+            self.assertNotIn("PRIVATE", message)

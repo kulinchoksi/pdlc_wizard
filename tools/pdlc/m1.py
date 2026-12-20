@@ -135,6 +135,35 @@ def check_agent(raw, model, major):
     require(info["mode"] == "primary", "unexpected agent mode")
 
 
+def check_process(result, stage):
+    """Report only fixed diagnostic categories. Never echo CLI output or prompts."""
+    fallback = b"falling back" in result.stderr.lower()
+    if result.returncode == 0 and not fallback:
+        return
+    data = result.stderr.lower()
+    if stage == "run":
+        for line in result.stdout.splitlines():
+            try:
+                event = json.loads(line)
+            except (ValueError, RecursionError):
+                continue
+            if isinstance(event, dict) and event.get("type") == "error":
+                data += b" " + line.lower()
+    signals = {
+        "rate limit": (b"429", b"rate limit", b"too many requests"),
+        "authentication/access": (b"401", b"403", b"unauthorized", b"api key"),
+        "model unavailable": (b"model not found", b"modelnotfound", b"unknown model"),
+        "agent unavailable": (b"agent not found", b"unknown agent", b"invalid agent"),
+        "CLI arguments": (b"unknown option", b"unrecognized", b"unexpected argument"),
+        "connection": (b"econn", b"enotfound", b"timed out", b"fetch failed"),
+    }
+    hints = [name for name, terms in signals.items() if any(term in data for term in terms)]
+    if fallback:
+        hints.append("fallback warning")
+    raise ValueError(f"OpenCode {stage} stopped (exit {result.returncode}, "
+                     f"signals: {', '.join(hints) or 'unknown'})")
+
+
 def invoke(binary, model, cwd, prompt, major=1):
     cwd.mkdir()
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith("OPENCODE_")}
@@ -149,8 +178,7 @@ def invoke(binary, model, cwd, prompt, major=1):
     def call(args, data, timeout):
         result = subprocess.run([binary, *args], input=data, cwd=cwd, env=env,
                                 capture_output=True, timeout=timeout, shell=False)
-        require(result.returncode == 0 and b"falling back" not in result.stderr.lower(),
-                "OpenCode failed or fell back to another agent")
+        check_process(result, args[0])
         return result.stdout
 
     if major == 2:
@@ -164,6 +192,9 @@ def invoke(binary, model, cwd, prompt, major=1):
     else:
         debug = ["debug", "agent", AGENT]
     check_agent(call(debug, b"", 60), model, major)
+    if prompt is None:
+        return
+    print("Agent preflight passed. Starting OpenCode run.")
     args = ["run", "--agent", AGENT, "--model", model, "--format", "json"]
     if major == 2:
         args.append("--standalone")
@@ -280,13 +311,20 @@ def trial(folder, binary, model, major=1):
     return True
 
 
-def main():
+def main(argv=()):
     try:
+        require(list(argv) in ([], ["--preflight"]), "unsupported M1 arguments")
         binary = executable(os.name == "nt")
         require(binary, "OpenCode executable unavailable")
         require(sys.stdin.isatty() and sys.stdout.isatty(), "interactive terminal required")
         major = cli_major(binary)
         print(f"OpenCode v{major} detected.")
+        if argv:
+            with tempfile.TemporaryDirectory(prefix="m1-check-") as temp:
+                invoke(binary, "opencode/deepseek-v4.1-flash-free",
+                       Path(temp).resolve() / "author", None, major)
+            print("M1 preflight passed. No run requested. Live acceptance pending.")
+            return 0
         model = input("Approved, configured provider/model for two synthetic calls (blank cancels): ").strip()
         require(re.fullmatch(r"[\w.-]+/[\w./:-]+", model), "model missing or unsupported")
         folder = Path(tempfile.mkdtemp(prefix="pdlc-m1-")).resolve()
@@ -301,4 +339,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
