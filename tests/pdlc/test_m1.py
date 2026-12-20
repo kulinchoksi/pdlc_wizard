@@ -210,3 +210,41 @@ else:
                 for role in ("author", "reviewer"):
                     result = m1.invoke(str(binary), "test/model", root / role, role)
                     self.assertEqual(result, ("ses_" + role, role))
+
+
+class OpenCode2(unittest.TestCase):
+    def test_npm_windows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            prefix = Path(tmp).resolve() / "npm path"
+            package = prefix / "node_modules/@opencode/cli"
+            native = package / "bin/opencode.exe"
+            native.parent.mkdir(parents=True)
+            native.touch()
+            (package / "package.json").write_text('{"name":"@opencode/cli"}')
+            with patch.object(m1.shutil, "which", side_effect=[None, str(prefix / "opencode.cmd")]):
+                self.assertEqual(m1.executable(True), str(native))
+
+    def test_shim_alone_refused(self):
+        with patch.object(m1.shutil, "which", side_effect=[None, "missing/opencode.cmd"]):
+            self.assertIsNone(m1.executable(True))
+
+    def test_version(self):
+        with patch.object(subprocess, "run") as run:
+            run.return_value = subprocess.CompletedProcess([], 0, b"opencode v2.5.1\r\n")
+            self.assertEqual(m1.cli_major("fake"), 2)
+
+    def test_private_server_and_permission_order(self):
+        agent = dict(id=m1.AGENT, name=m1.AGENT, mode="primary", permissions=[m1.DENY],
+                     model=dict(providerID="test", id="model"))
+        with tempfile.TemporaryDirectory() as tmp, patch.object(subprocess, "run") as run:
+            cwd = Path(tmp) / "trial"
+            run.side_effect = [subprocess.CompletedProcess([], 0, raw, b"") for raw in
+                               (json.dumps([agent]).encode(), stream("ses_new", "done"))]
+            self.assertEqual(m1.invoke("fake", "test/model", cwd, "hello", 2), ("ses_new", "done"))
+            self.assertEqual(run.call_args_list[0].args[0], ["fake", "debug", "agents", "--standalone"])
+            self.assertIn("--standalone", run.call_args.args[0])
+            config = decode((cwd / "opencode.json").read_bytes())
+            self.assertEqual(config["agents"][m1.AGENT]["permissions"], [m1.DENY])
+        agent["permissions"].append(dict(action="bash", resource="*", effect="allow"))
+        with self.assertRaises(Invalid):
+            m1.check_agent(json.dumps([agent]), "test/model", 2)
