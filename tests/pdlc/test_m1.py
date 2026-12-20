@@ -233,6 +233,19 @@ class OpenCode2(unittest.TestCase):
             run.return_value = subprocess.CompletedProcess([], 0, b"opencode v2.5.1\r\n")
             self.assertEqual(m1.cli_major("fake"), 2)
 
+    def test_browser_denials_after_blanket_deny(self):
+        browser = dict(action="browser", resource="*", effect="deny")
+        agent = dict(id=m1.AGENT, name=m1.AGENT, mode="primary",
+                     model=dict(providerID="test", id="model"))
+        def check(rules):
+            m1.check_agent(json.dumps([dict(agent, permissions=rules)]), "test/model", 2)
+        check([dict(browser, effect="allow"), m1.DENY, browser, dict(browser, action="skill")])
+        for rules in ([], [browser], [m1.DENY, dict(browser, effect="ask"), browser],
+                      [m1.DENY, dict(browser, effect="allow"), browser],
+                      [m1.DENY, {"effect": "deny"}]):
+            with self.subTest(rules=rules), self.assertRaises(Invalid):
+                check(rules)
+
     def test_private_server_and_permission_order(self):
         agent = dict(id=m1.AGENT, name=m1.AGENT, mode="primary", permissions=[m1.DENY],
                      model=dict(providerID="test", id="model"))

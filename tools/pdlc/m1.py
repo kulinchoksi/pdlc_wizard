@@ -115,16 +115,24 @@ def check_agent(raw, model, major):
         require(len(matches) == 1, "missing or ambiguous M1 agent")
         info = matches[0]
         rules = info["permissions"]
-        # OpenCode 2.5 uses the last matching rule. Refuse any later exception.
-        denied = isinstance(rules, list) and rules and rules[-1] == DENY
+        # OpenCode 2.5 uses last-match semantics. The browser plugin can
+        # append narrower denies after configuration. They grant no access.
+        require(isinstance(rules, list) and DENY in rules, "missing universal tool denial")
+        for rule in reversed(rules):
+            if rule == DENY:
+                break
+            fields(rule, "action resource effect", "trailing permission")
+            require(present(rule["action"]) and present(rule["resource"])
+                    and rule["effect"] == "deny", "unsafe rule after universal denial")
         expected = dict(providerID=provider, id=model_id)
     else:
         tools = info["tools"]
-        denied = isinstance(tools, dict) and tools and all(v is False for v in tools.values())
+        require(isinstance(tools, dict) and tools and all(v is False for v in tools.values()),
+                "cannot establish tool-free agent")
         expected = dict(providerID=provider, modelID=model_id)
     require(info["model"] == expected, "agent model differs from approved selection")
-    require(info["name"] == AGENT and info["mode"] == "primary" and denied,
-            "cannot establish tool-free agent")
+    require(info["name"] == AGENT, "unexpected agent name")
+    require(info["mode"] == "primary", "unexpected agent mode")
 
 
 def invoke(binary, model, cwd, prompt, major=1):
