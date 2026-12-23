@@ -48,6 +48,58 @@ class Manual(unittest.TestCase):
         with patch.object(b, "show"), patch("builtins.input", return_value="OBSERVED"):
             return b.record(self.root, self.view, self.base, self.data)
 
+    def legacy_checkpoint(self):
+        from tools.pdlc import check_scores
+        self.result["scores"]["problem_users"]["evidence"] = self.view["native"]["opportunity"]
+        for key, maximum in self.data["policy"]["dimensions"].items():
+            self.result["scores"][key]["points"] = maximum - dict(
+                problem_users=100, evidence_baseline=150, falsification_no_action=50,
+                traceability=50, consistency=50, safety=50).get(key, 0)
+        self.result["total"] = 9550
+        with patch("tools.pdlc.check_scores", lambda r, p, block, refs: check_scores(r, p, block)):
+            old = self.stage()
+        self.assertEqual(old["state"], "blocked")
+        self.assertEqual([(i["code"], i["reason"]) for i in old["blockers"]],
+                         [("score_support", "problem_users")])
+        return old
+
+    def test_revalidate_legacy_checkpoint(self):
+        old = self.legacy_checkpoint()
+        folder = self.root / "_pdlc"
+        original = state.load(folder, self.root.name)["events"]
+        ready = b.recover(self.root, b.gate(self.root))
+        self.assertEqual(ready["generation"], 4)
+        self.assertTrue(ready["eligible"])
+        self.assertFalse(ready["authorized"])
+        self.assertEqual(state.load(folder, self.root.name)["events"][:3], original)
+        self.assertEqual(b.recover(self.root, b.gate(self.root)), ready)
+        with self.assertRaises(state.Denied):
+            b.gate(self.root, "advance", 4, bundle=old["bundle"])
+        with patch.object(b, "show"), patch("builtins.input", return_value="ADVANCE "+ready["bundle"][:10]):
+            self.assertTrue(b.decide(self.root, ready)["authorized"])
+        self.assertEqual(b.handoff(self.root)["approved"]["discovery_bundle"], ready["bundle"])
+
+    def test_changed_native_blocks_recovery(self):
+        old = self.legacy_checkpoint()
+        path = self.root / old["native"]["opportunity"]
+        path.write_bytes(path.read_bytes() + b"changed")
+        with self.assertRaises(state.Denied):
+            b.gate(self.root, "revalidate-b1", 3, bundle=old["bundle"])
+        self.assertEqual(b.gate(self.root)["state"], "invalidated")
+
+    def test_unknown_native_key(self):
+        self.result["scores"]["problem_users"]["evidence"] = "../" + self.view["native"]["opportunity"]
+        blocked = self.stage()
+        self.assertEqual(b.recover(self.root, blocked)["state"], "blocked")
+
+    def test_native_score_does_not_waive_safety(self):
+        key = self.view["native"]["opportunity"]
+        self.result["scores"]["problem_users"]["evidence"] = key
+        self.result["safety"]["money"]["evidence"] = key
+        blocked = self.stage()
+        self.assertEqual([i["code"] for i in blocked["blockers"]], ["safety_evidence"])
+        self.assertFalse(b.recover(self.root, blocked)["eligible"])
+
     def test_restart_and_revision(self):
         self.assertNotIn("private", json.dumps(self.data))
         self.assertEqual(set(self.data["documents"]), {"sources/idea.md", "sources/plan.md",

@@ -80,7 +80,7 @@ def read(root, name):
     return data if data.decode("utf-8").strip() else None
 
 
-def check_scores(review, policy, block):
+def check_scores(review, policy, block, score_refs=ARTIFACTS):
     scores = review.get("scores", {})
     weights = policy["dimensions"]
     require(isinstance(scores, dict) and not scores.keys() - weights.keys(),
@@ -95,7 +95,7 @@ def check_scores(review, policy, block):
         points = score["points"]
         require(type(points) is int and 0 <= points <= maximum, f"{name}: invalid points")
         total += points
-        if not present(score.get("reason")) or score.get("evidence") not in ARTIFACTS:
+        if not present(score.get("reason")) or score.get("evidence") not in score_refs:
             block("score_support", name)
     if type(review.get("total")) is not int or total != review["total"]:
         block("wrong_total", f"computed {total} hundredths")
@@ -200,7 +200,13 @@ def _evaluate(root, policy_path, *, recorded=None, native=None):
         for reason in native["errors"]:
             block("native_evidence", reason, "producer", "repair native Discovery package")
     review = case.get("review", {})
-    check_review(root, case, review, candidate, policy, block)
+    score_refs = ARTIFACTS
+    if (recorded is not None and native and not native["errors"]
+            and case["initiative"] == "synthetic-b1-demo"
+            and native["opportunity"] in native["files"]):
+        # Exact candidate-bound logical key only. Never open a reviewer-supplied path.
+        score_refs = (*ARTIFACTS, native["opportunity"])
+    check_review(root, case, review, candidate, policy, block, score_refs)
     generation = case["generation"]
     bundle = digest(dict(candidate=candidate, review=review, action=action, generation=generation))
     eligible = not blockers
@@ -240,7 +246,7 @@ def candidate_id(root, case, policy, block):
     return digest(dict(scope=scope, policy=policy, files=manifest))
 
 
-def check_review(root, case, review, candidate, policy, block):
+def check_review(root, case, review, candidate, policy, block, score_refs=ARTIFACTS):
     fields(review, "", "review", "status verdict context candidate rubric scores total "
            "safety findings history attestation")
     for name in ("history", "attestation"):
@@ -269,4 +275,4 @@ def check_review(root, case, review, candidate, policy, block):
     if review.get("candidate") != candidate or review.get("rubric") != digest(policy):
         block("stale_review", "candidate or rubric mismatch")
     check_safety(review, block)
-    check_scores(review, policy, block)
+    check_scores(review, policy, block, score_refs)

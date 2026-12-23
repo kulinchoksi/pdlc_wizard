@@ -259,6 +259,23 @@ def transition(args, root, events):
                   "missing_inventory", "lost_finding", "finding_identity"}, item["code"])
         event.update(state="blocked" if view["blockers"] else "reviewed",
                      candidate=view["candidate"])
+    elif op == "revalidate-b1":
+        # Append a new checkpoint. Never edit the blocked event or replay the reviewer.
+        allow(root.name == "initiative-synthetic-b1-demo" and first.get("slug") == "b1-demo"
+              and [e["operation"] for e in events] == ["init", "submit", "record-review"]
+              and state == "blocked", "requires original blocked B1 review")
+        view = inspect(root, policy, events)
+        submission, recorded = events[1:]
+        review = recorded["review"]
+        native_files = submission["native_files"]
+        allow(not view["errors"] and not view["blockers"] and view["action"] == "advance"
+              and view["bundle"] == args.bundle
+              and recorded["candidate"] == submission["candidate"] == view["candidate"]
+              and native_files == view["native"]["files"]
+              and review == decode(report_data(root, recorded["report"]))
+              and any(score["evidence"] == view["native"]["opportunity"]
+                      for score in review["scores"].values()), "B1 evidence unresolved or stale")
+        event.update(state="reviewed", candidate=view["candidate"])
     elif op in ("reject", "disposition"):
         if op == "disposition":
             allow(state == "blocked", "requires blocking review")

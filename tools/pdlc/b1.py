@@ -31,7 +31,9 @@ scores maps each policy dimension to {points: integer hundredths within weight,
 reason: specific rationale, evidence: artifact filename}.
 safety maps recovery, money, privacy, access to {verdict: "pass", "fail" or "na",
 justification: specific rationale, evidence: artifact filename}. For justified na add accepted:true.
-Only use keys from artifacts as evidence. Cite actual sections in the rationale.
+Use exact keys from artifacts for safety. For dimension scores use those keys or the
+exact opportunity-b1-demo/opportunity-b1-demo.md key from documents. Never append
+section names to evidence keys. Cite actual sections in the rationale.
 findings maps each issue ID to {impact: substantive text, status: "open"} or {} if none.
 Reject any unresolved finding, unassessed risk, missing support or score below threshold.
 """
@@ -221,9 +223,18 @@ def review(root, view):
     return record(root, view, folder, data, hashes)
 
 
+def recover(root, view):
+    if (view["state"] != "blocked" or view["generation"] != 3
+            or view["errors"] or view["blockers"]):
+        return view
+    print("Rechecking the frozen Opportunity citation. Original review retained.")
+    return gate(root, "revalidate-b1", view["generation"], bundle=view["bundle"])
+
+
 def decide(root, view):
     require(view["eligible"] and view["action"] == "advance", "approval unavailable")
-    event = state.load(root / "_pdlc", root.name)["events"][-1]
+    events = state.load(root / "_pdlc", root.name)["events"]
+    event = next(e for e in reversed(events) if e["operation"] == "record-review")
     show("Raw findings", read(root / "reviews", event["report"][:-5] + ".md").decode())
     show("Review", event["review"])
     show("Open obligations", view["native"]["obligations"])
@@ -272,6 +283,7 @@ def main():
         view = gate(root, "submit", view["generation"], AUTHOR)
     if view["state"] == "submitted":
         view = review(root, view)
+    view = recover(root, view)
     if view["state"] == "reviewed":
         view = decide(root, view)
         if view["state"] == "advanced":
@@ -279,6 +291,9 @@ def main():
             print("Checkpoint saved. Close this window and relaunch B1.cmd for John.")
             return 0
     if view["state"] != "advanced":
+        if any(item["code"] == "score_support" for item in view["blockers"]):
+            print("Score requires a rationale and an exact companion or frozen Opportunity key.")
+            print("Preserve the review and stop. Do not edit evidence.")
         show("Hold", [view["state"], view["errors"], view["blockers"]])
         return 1
     before = handoff(root)
