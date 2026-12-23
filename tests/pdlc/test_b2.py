@@ -12,7 +12,7 @@ from tools.pdlc import b1, b2, b2_trial as trial, Invalid, digest, state
 
 FIX = Path(__file__).parent / "requirements"
 CONTROL = (FIX / "control.md").read_text()
-APPROVED = dict(ids=["DEC-1", "DEC-2", "OBL-1"], obligations={"OBL-1": ["John", "repeat count", "Options"]},
+APPROVED = dict(ids=["DEC-1", "DEC-2", "OBL-1"], obligations={"OBL-1": ["John", "independent duplicate count for a second untouched 100-label batch", "option selection"]},
                 sources=["sources/idea.md", "sources/plan.md", b2.BASELINE, b2.DECISION, b2.HANDOFF])
 
 
@@ -95,12 +95,52 @@ class Coverage(unittest.TestCase):
     def test_probe_identity_and_keys(self):
         data = dict(reviewer="clean", candidate="case")
         expected = json.loads((FIX / "answer-key.json").read_bytes())
-        report = dict(context="clean", candidate="case", verdict="rejected", gaps=expected.copy())
+        report = dict(context="clean", candidate="case", verdict="rejected", gaps={k: v + " conflicts with brief" for k, v in expected.items()})
         self.assertTrue(b2_probe.evaluate(data, report, expected))
         report["gaps"].pop("success")
         self.assertFalse(b2_probe.evaluate(data, report, expected))
         with self.assertRaises(Invalid):
             b2_probe.evaluate(data, dict(report, context="other"), expected)
+
+    def test_pair_diff_is_exactly_the_frozen_mutations(self):
+        key = json.loads((FIX / "answer-key.json").read_bytes())
+        rows = CONTROL.splitlines(keepends=True)
+        for anchor in key.values():
+            self.assertEqual(sum(row.startswith(anchor+" |") for row in rows), 1)
+        omissions = {v for k, v in key.items() if k != "test"}
+        rebuilt = "".join(row.replace("limit=2", "limit=5") if row.startswith("Metric test |")
+                          else row for row in rows if row.split(" | ")[0] not in omissions)
+        self.assertEqual(rebuilt, (FIX / "faulty.md").read_text())
+
+    def test_metric_rows_and_prose(self):
+        self.assertFalse(self.check(CONTROL + "Metric rows describe one reference batch.\n"))
+        for extra in ("Metric test limit=5", "Metric extra | limit=5"):
+            self.assertIn("metrics", self.check(CONTROL + extra + "\n"))
+
+    def test_counts_and_second_batch(self):
+        rows = {line.split(" | ")[0]: line for line in CONTROL.splitlines() if " | " in line}
+        self.assertIn("input duplicate count", rows["CAP-1"])
+        self.assertIn(f"{100-90} input duplicates", rows["TEST-1"])
+        self.assertNotIn("excess", rows["TEST-1"])
+        self.assertIn("output excess", rows["CAP-4"])
+        for size in (92, 93):
+            outcome = "pass" if b2.arithmetic(size, 90) else "fail"
+            self.assertIn(f"{size} outputs have {size-90} output excess and {outcome}", rows["TEST-4"])
+        for key in ("CAP-11", "TEST-11"):
+            for term in ("John", "independent", "second untouched 100-label batch", "block option selection"):
+                self.assertIn(term, rows[key])
+
+    def test_extra_findings_do_not_mask_misses_or_get_waived(self):
+        data = dict(reviewer="r", candidate="c")
+        report = dict(context="r", candidate="c", verdict="rejected",
+                      gaps={"obligation": "CAP-11 missing second count", "actor": "CAP-10 unclear"})
+        issues = b2_probe.compare(data, report, {"actor": "CAP-1", "test": "Metric test"})
+        self.assertEqual(issues["missed"], ["test"])
+        self.assertEqual(issues["additional findings to assess"], ["obligation"])
+        self.assertEqual(issues["missing citation or explanation"], ["actor"])
+        self.assertFalse(b2_probe.evaluate(data, report, {}))
+        report.update(verdict="accepted", gaps={})
+        self.assertTrue(b2_probe.evaluate(data, report, {}))
 
     def test_pausing_before_open_reserves_no_session(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(b1, "executable", return_value="fake"), \
@@ -176,7 +216,10 @@ class Integration(unittest.TestCase):
                 path = case.root / b2.PRD
                 path.parent.mkdir()
                 cites = "".join("  - ../" + f + "\n" for f in handoff["sources"])
-                path.write_text("---\ntemplate: prd\nstatus: draft\nsources:\n" + cites + "---\n" + CONTROL)
+                # The disposable B1 fixture has its own frozen obligation wording.
+                draft = CONTROL.replace(" | ".join(APPROVED["obligations"]["OBL-1"]),
+                                        " | ".join(handoff["obligations"]["OBL-1"]))
+                path.write_text("---\ntemplate: prd\nstatus: draft\nsources:\n" + cites + "---\n" + draft)
             else:
                 data = json.loads((folder / "packet.json").read_bytes())
                 self.assertNotIn("answer-key", str(data))

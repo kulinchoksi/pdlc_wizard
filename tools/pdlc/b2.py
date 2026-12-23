@@ -69,10 +69,12 @@ def inspect_prd(text, approved, amendment):
             gaps[section] = "missing native section"
     if amendment != AMENDMENT and not arithmetic(100, 90):
         gaps["B2-F01"] = ISSUE["reason"]
+    # Count structured rows (including malformed known records), not explanatory prose.
+    metric = re.compile(r"^[ \t]*Metric (?:(?:decision|requirement|test)\b|[^\n|]*\|)", re.M)
     for role, heading in RULES.items():
         wanted = f"Metric {role} | {METRIC}"
         lines = [s.strip() for s in parts.get(heading, "").splitlines()
-                 if s.strip().startswith("Metric ")]
+                 if metric.match(s)]
         if lines != [wanted]:
             gaps[role] = f"DEC-3 conflicts with or missing from {PRD} / {heading}"
     matrix = parts.get("Capabilities Matrix", "").splitlines()
@@ -93,7 +95,7 @@ def inspect_prd(text, approved, amendment):
             gaps[topic] = f"{source} -> {cap} -> {test} missing or inconsistent"
         else:
             trace[cap] = [rows[0], cases[0]]
-    if len(re.findall(r"^[ \t]*Metric ", body, re.M)) != 3:
+    if len(metric.findall(body)) != 3:
         gaps["metrics"] = "expected exactly three measurement records"
     declared = re.findall(r"^[ \t]*(TEST-[^ |\n]+)[ \t]*\|", body, re.M)
     if sorted(declared) != sorted(f"TEST-{i}" for i in range(1, len(SLOTS) + 1)):
