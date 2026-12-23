@@ -122,7 +122,7 @@ def confirm(word):
     require(input(f"Enter {word} to continue, otherwise stop > ").strip() == word, "paused")
 
 
-def interactive(folder, start, pointer=None, *, before_launch=None):
+def prepare_session(start):
     binary = executable(os.name == "nt")
     require(binary, "OpenCode unavailable")
     print("Use a fresh OpenCode session. Type", start, "then exit when complete.")
@@ -130,6 +130,11 @@ def interactive(folder, start, pointer=None, *, before_launch=None):
     require(not any(os.environ.get(key) for key in (
         "OPENCODE_SESSION_ID", "OPENCODE_SERVER_URL", "OPENCODE_ATTACH", "OPENCODE_CONFIG_CONTENT")),
         "Use a fresh terminal without OpenCode session or configuration overrides")
+    return binary
+
+
+def interactive(folder, start, pointer=None, *, before_launch=None):
+    binary = prepare_session(start)
     if pointer is not None:
         save(pointer, folder.name.encode())
     protected = ("record.json", "input/case.json", "input/history.json",

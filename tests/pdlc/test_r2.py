@@ -1,0 +1,117 @@
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from tools.pdlc import Invalid, b1, digest, r2
+from test_b2 import result
+
+
+def criteria(topic="privacy"):
+    return {k: dict(weight=20, guidance="Check evidence for " + k)
+            for k in (*r2.COMMON, topic)}
+
+
+def answers(*entries):
+    values = iter(entries)
+    return lambda prompt: prompt.split("Type ")[1].split(" >")[0] if prompt.startswith("Type ") else next(values)
+
+
+class Rubric(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.context = dict(case="hr", phase="Requirements", brief="Synthetic leave requests")
+        b1.save(self.root / "context.json", self.context)
+
+    def freeze(self, *commands):
+        prior = r2.latest(self.root, self.context)
+        with patch("builtins.input", answers(*commands, "FREEZE")):
+            r2.edit(self.root, self.context, criteria(), prior)
+        return digest(r2.latest(self.root, self.context))
+
+    def test_weights(self):
+        for weight in [False, 0, 21, -1, 20.0, "20"]:
+            rows = criteria()
+            rows["privacy"]["weight"] = weight
+            with self.assertRaises(Invalid):
+                r2.validate(rows)
+        for key in ("privacy", "traceability"):
+            rows = criteria()
+            del rows[key]
+            with self.assertRaises(Invalid):
+                r2.validate(rows, False)
+
+    def test_no_implicit_approval(self):
+        with patch("builtins.input", side_effect=["FREEZE", "APPROVE"]):
+            r2.edit(self.root, self.context, criteria(), None)
+        self.assertIsNone(r2.latest(self.root, self.context))
+        with self.assertRaises(Invalid):
+            r2.packet(self.root, self.context, {"a": "b"}, {}, None)
+
+    def test_revise(self):
+        first = self.freeze()
+        path = self.root / "approved-000001.json"
+        original = path.read_bytes()
+        second = self.freeze("ADD payroll", "20", "Verify payroll evidence", "REMOVE privacy",
+                             "EDIT payroll", "25", "", "FREEZE", "EDIT consistency", "15", "")
+        latest = r2.latest(self.root, self.context)
+        self.assertEqual(latest["previous"], first)
+        self.assertEqual(latest["criteria"]["payroll"]["weight"], 25)
+        self.assertNotEqual(first, second)
+        self.assertEqual(path.read_bytes(), original)
+        with self.assertRaises(Invalid):
+            r2.packet(self.root, self.context, {"a": "b"}, {}, first)
+        path.write_bytes(original.replace(b"privacy", b"secrets"))
+        with self.assertRaises(Invalid):
+            r2.latest(self.root, self.context)
+
+    def test_r1_binding(self):
+        pin = self.freeze()
+        args = (self.root, self.context, {"DEC-3": "synthetic"}, {}, pin)
+        report = result(r2.packet(*args), "fresh")
+        for key in ("arithmetic", "counterexample", "scenarios", "summary"):
+            del report[key]
+
+        def check(producer="writer"):
+            return r2.assess(*args, report, "fresh", producer)
+
+        self.assertEqual(check(), [])
+        with self.assertRaises(Invalid):
+            check("fresh")
+        report["safety"]["privacy"]["verdict"] = "fail"
+        self.assertTrue(check())
+        report["safety"]["privacy"]["verdict"] = "pass"
+        report["scores"]["privacy"]["points"] = 0
+        report["total"] = 8000
+        self.assertFalse(check())
+        report["scores"]["consistency"]["points"] -= 1
+        report["total"] -= 1
+        self.assertTrue(check())
+        with patch.dict(args[2], {"DEC-3": "changed"}), self.assertRaises(Invalid):
+            check()
+        args = (*args[:-1], self.freeze())
+        with self.assertRaises(Invalid):
+            check()
+
+    def test_two_agent_proposals_and_resume(self):
+        make = tempfile.mkdtemp
+        def simulate(*args, cwd, **kwargs):
+            data = json.loads((cwd / "context.json").read_bytes())
+            b1.save(cwd / "proposal.json", criteria(data["brief"]))
+
+        with patch.object(r2, "ROOT", self.root), patch.object(sys.stdin, "isatty", return_value=True), \
+                patch.object(sys.stdout, "isatty", return_value=True), patch.object(b1, "prepare_session"), \
+                patch.object(r2.subprocess, "run", simulate), patch.object(r2.tempfile, "mkdtemp",
+                side_effect=lambda **kw: make(dir=self.root)):
+            for topic in ("payroll", "refunds"):
+                with patch("builtins.input", answers(topic, "Discovery", topic, "FREEZE")):
+                    r2.main()
+                with patch("builtins.input", answers(topic, "")):
+                    r2.main()
+                folder = self.root / ("case-" + topic)
+                record = r2.latest(folder, json.loads((folder / "context.json").read_bytes()))
+                self.assertIn(topic, record["criteria"])

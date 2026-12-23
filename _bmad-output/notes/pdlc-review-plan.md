@@ -1,7 +1,9 @@
 # PDLC Wizard review simplification
 
 Owner-approved sequence following the [manual BMad plan](pdlc-bmad-manual-plan.md).
-Only R1 implementation is authorized. B1 stands, B2 Windows acceptance is paused
+The owner accepted R1 after the original Windows checkpoint resumed at 99/100
+and paused at OBSERVED. Only [R2](../../pdlc/guides/r2.md) is now authorized.
+B1 stands, B2 Windows acceptance is paused
 at Discovery clarification, and later work requires a fresh decision. Review at
 each upper estimate. Preserve the pilot, evidence and managed BMad files.
 

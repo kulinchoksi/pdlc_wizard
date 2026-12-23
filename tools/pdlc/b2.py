@@ -150,6 +150,14 @@ def review_result(packet, report):
 
     fields(report, "candidate context verdict status scores total safety findings arithmetic "
            "counterexample scenarios summary", "review")
+    for key in ("arithmetic", "counterexample", "scenarios"):
+        require(texts(report[key]), f"{key}: expected text or a nonempty list of texts")
+    require(present(report["summary"]), "review summary must be nonempty text")
+    return scored_result(packet, report)
+
+
+def scored_result(packet, report):
+    """Shared evidence checks after profile-specific fields have been validated."""
     require(type(report["total"]) is int and 0 <= report["total"] <= 10000, "invalid reported total")
 
     def supported(value):
@@ -159,9 +167,6 @@ def review_result(packet, report):
     issues = []
     total = check_dimensions(report, packet["policy"],
                              lambda code, why: issues.append(f"{code} {why}"), supported)
-    for key in ("arithmetic", "counterexample", "scenarios"):
-        require(texts(report[key]), f"{key}: expected text or a nonempty list of texts")
-    require(present(report["summary"]), "review summary must be nonempty text")
     fields(report["safety"], " ".join(SAFETY), "safety")
     for key, item in report["safety"].items():
         fields(item, "verdict evidence justification", key, "accepted")
