@@ -1,0 +1,7 @@
+{
+  "actor": "CAP-1",
+  "exception": "CAP-3",
+  "privacy": "CAP-8",
+  "success": "CAP-4",
+  "test": "Metric test"
+}

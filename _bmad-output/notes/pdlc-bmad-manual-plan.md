@@ -1,6 +1,6 @@
 # PDLC Wizard | BMad with manual agent selection
 
-**Decision.** The owner approved the BMad approach and manual agent selection. The owner approved this plan and authorized B1 only. No upgrade is authorized.
+**Decision.** The owner approved the BMad approach and manual agent selection. The owner confirmed [B1 acceptance](b1-results.md) and authorized B2 only. Stop before B3. No upgrade is authorized.
 
 ## Scope and baseline
 
@@ -36,11 +36,27 @@ Reuse the existing [specialist](../../pdlc/guides/specialists.md), [reviewer](..
 
 ### B2 | Detect omissions before drafting expands
 
+Keep the default owner display concise. Show the conclusion, material risks and next action first. Provide the full trace, review evidence and policy on demand. Measure reading effort in the Windows trial.
+
 Reuse native PRD drafting and extend the validator with an approved Requirements policy. Map each source decision, user journey and obligation to requirement IDs, measurable acceptance criteria and tests or an explicit justified disposition. Include exceptions, permissions, privacy, recovery and nonfunctional needs. Give unresolved items an owner, due condition and blocked decision.
 
 - Before the trial, freeze an evaluator-only answer key. On a faulty draft omit an actor, an exception, a safety control and a success measure, then introduce one contradiction. Keep source evidence visible and the answer key outside reviewer context. Require detection of all five defects and a blocked transition. Check the corrected control separately.
 - Require every in-scope mandatory source item to be covered, no unresolved critical gap and no silent drop of prior findings. Require independent scenario review for gaps outside the checklist. Measured coverage applies only to the defined evidence set.
 - The owner can trace a sampled requirement back to its evidence and forward to a test. Advance only after independent review and explicit approval.
+
+#### Additional acceptance checks from John's B1 readback
+
+Keep the original five-defect blind trial. Test the following separately so a known example cannot substitute for independent gap detection.
+
+| Check | Passing evidence |
+|---|---|
+| Arithmetic feasibility | With 100 output entries, exact preservation of 90 distinct labels and DEC-2 limit two, show the unavoidable ten excess entries. Block Requirements approval even with a high score. A separate synthetic control with 98 distinct labels satisfies this arithmetic check. A 97-distinct case fails. Neither control changes the approved baseline. |
+| Meaning across documents | Compare input and output counts, units, denominator, preservation rule and threshold across source, decision, PRD and acceptance test. Flag ambiguity or disagreement with both source references. Never silently relax set equality or change the denominator. |
+| Escalation | Record the conflict with stable ID, affected requirements, evidence, owner, blocked action and required clarification. Return changes to the accountable upstream phase. Preserve prior decisions and invalidate stale downstream evidence. Verify a corrected copy only after a recorded decision, fresh review and applicable approval. |
+| Current authority | Show Discovery authorization separately from Requirements approval and historical P-1 wording. Preserve DEC-1 as superseded, DEC-2 as current but challenged, and OBL-1 as open with owner and hold point. Reject a stale bundle. Never infer option selection or invent missing upstream IDs. |
+| Independent review | Require the reviewer to recompute quantities, try a counterexample and cite evidence for each disposition. Reject unresolved material contradictions regardless of total score. Report deterministic checks separately from reviewer judgment. |
+
+Stop after Requirements validation and its owner checkpoint. No Options work is authorized.
 
 ### B3 | Evaluate alternatives
 

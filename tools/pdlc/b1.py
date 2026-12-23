@@ -122,7 +122,7 @@ def confirm(word):
     require(input(f"Enter {word} to continue, otherwise stop > ").strip() == word, "paused")
 
 
-def interactive(folder, start, pointer=None):
+def interactive(folder, start, pointer=None, *, before_launch=None):
     binary = executable(os.name == "nt")
     require(binary, "OpenCode unavailable")
     print("Use a fresh OpenCode session. Type", start, "then exit when complete.")
@@ -139,6 +139,8 @@ def interactive(folder, start, pointer=None):
         return [read(CASE / "sources", "idea.md")] + [read(CASE / "_pdlc" / Path(key).parent, Path(key).name) for key in protected]
 
     before = snapshot()
+    if before_launch is not None:
+        before_launch()
     try:
         subprocess.run([binary], cwd=folder, check=True,
                        env=dict(os.environ, OPENCODE_DISABLE_AUTOUPDATE="1"))

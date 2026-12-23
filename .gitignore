@@ -99,3 +99,6 @@ _bmad-output/**/structurizr/export/
 # PDLC transaction files. Only the completed record is canonical.
 _bmad-output/initiative-*/_pdlc/.lock
 _bmad-output/initiative-*/_pdlc/.pending-*
+
+# B2 local synthetic owner decisions, review reports and temporary lock
+_bmad-output/initiative-synthetic-b1-demo/_pdlc/b2/

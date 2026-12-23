@@ -1,0 +1,20 @@
+{
+  "version": "B2-labels-1",
+  "threshold": 8000,
+  "dimensions": {
+    "coverage": 2500,
+    "feasibility": 2000,
+    "testability": 1500,
+    "consistency": 1500,
+    "traceability": 1500,
+    "safety": 1000
+  },
+  "criteria": {
+    "coverage": "Actors, journeys, exceptions, business rules, scope and nonfunctional needs have dispositions.",
+    "feasibility": "Recompute bounds and try a counterexample including an impossible batch.",
+    "testability": "Observable pass and fail examples distinguish the baseline and revised outcome.",
+    "consistency": "Reconcile units, denominator, identity, authority and status across all evidence.",
+    "traceability": "Trace source through decision, capability and test. Retain supersessions and obligations.",
+    "safety": "Assess recovery, money, privacy and access with evidence. Reject unresolved risk."
+  }
+}
