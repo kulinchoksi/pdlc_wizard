@@ -2,7 +2,9 @@
 
 A customized BMad v7.2.1 installation that turns rough product ideas into validated, build-ready specifications.
 
-This repository is at its **baseline**: the BMad installation is clean and unmodified. Every PDLC Wizard change should arrive as a reviewable diff against this commit.
+For the synthetic Requirements trial, run `.\Wizard.cmd` from PowerShell.
+See the [Windows guide](pdlc/guides/wizard.md) for manual role changes,
+review evidence and limits. The full lifecycle remains a product goal.
 
 ## Status
 
@@ -12,8 +14,8 @@ This repository is at its **baseline**: the BMad installation is clean and unmod
 | TEA | 4.10.3 (partner module) |
 | Installed skills | 37 `bmad-*` skills + 4 `bmod-*` module records |
 | Pinned to | `bmad-code-org/BMAD-METHOD` @ `466d382` |
-| Customizations | none yet |
-| Application code | none yet |
+| Customizations | Separate PDLC scripts and guides |
+| Application code | Python 3.11+ under `tools/pdlc/` |
 
 ## Layout
 

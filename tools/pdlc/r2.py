@@ -193,8 +193,10 @@ def edit(folder, context, rows, prior):
                         (action == "EDIT" and name in rows), "Check action and criterion ID")
                 old = rows.get(name, {})
                 weight = input("Whole percent (blank keeps current) > ").strip()
+                require(not weight or re.fullmatch("[0-9]{1,3}%?", weight),
+                        "Use a whole number such as 15 or 15%.")
                 guidance = input("Scoring guidance (blank keeps current) > ").strip()
-                updated[name] = dict(weight=int(weight) if weight else old.get("weight"),
+                updated[name] = dict(weight=int(weight.removesuffix("%")) if weight else old.get("weight"),
                                      guidance=guidance or old.get("guidance"))
             validate(updated, balanced=False)
             rows = updated
@@ -203,13 +205,13 @@ def edit(folder, context, rows, prior):
             print("Check entry.", error)
 
 
-def main(resume=None, source=None):
+def main(resume=None, source=None, *, new_case=None):
     require(sys.stdin.isatty() and sys.stdout.isatty(), "Owner terminal required")
     print("R2 | Synthetic rubric only. Use a separate case per phase.")
     require(source is None or resume is not None, "Recovery requires --resume CASE")
     if resume is not None:
         print("Offline resume. No OpenCode launch.")
-    case = resume if resume is not None else input("Case ID (lowercase letters and digits) > ").strip()
+    case = resume if resume is not None else new_case or input("Case ID (lowercase letters and digits) > ").strip()
     require(re.fullmatch("[a-z][a-z0-9]{0,23}", case), "Invalid case ID")
     folder = ROOT / ("case-" + case)
     require(folder.resolve() == folder, "Linked workspace")

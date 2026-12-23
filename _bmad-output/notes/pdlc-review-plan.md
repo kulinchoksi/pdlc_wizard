@@ -2,7 +2,10 @@
 
 Owner-approved sequence following the [manual BMad plan](pdlc-bmad-manual-plan.md).
 The owner accepted R1 after the original Windows checkpoint resumed at 99/100
-and paused at OBSERVED. Only [R2](../../pdlc/guides/r2.md) is now authorized.
+and paused at OBSERVED. The owner accepted [R2](../../pdlc/guides/r2.md) after
+the leave case blocked 101%, froze version 2 at 100% and reopened with the
+same digest. R3–R5 form one authorized 11–16 hour engineering cycle with
+[one consolidated trial](../../pdlc/guides/wizard.md).
 B1 stands, B2 Windows acceptance is paused
 at Discovery clarification, and later work requires a fresh decision. Review at
 each upper estimate. Preserve the pilot, evidence and managed BMad files.
@@ -45,3 +48,44 @@ session and receipt. It checked unchanged report digest and checkpoint files,
 no launch and no approval. The original Windows files, independence and source
 contents still require local verification. The regression fixture uses synthetic
 values so the repository remains independent of private operator exports.
+
+## R3–R5 consolidated decision and evidence
+
+**Decision.** Go for one synthetic Windows trial. Hold broader rollout.
+The native PM principles and edge-case lens guide the two roles. They cannot
+persist owner decisions, enforce the frozen score policy or cap retries across
+manual sessions. The separate Python launcher reuses R1 and R2 for those checks.
+It leaves the paused B2 path alone. One initial pass plus two additional rounds
+covers citation repairs, owner returns and challenges together. A residual
+nonblocking risk can be accepted with explicit rationale. The standing 80/100
+and mandatory safety policy precludes a low-score or safety override.
+
+**Execution verified.** At the end of this cycle the offline suite passed
+138 tests with `python -B -m unittest discover -s tests/pdlc -v`. The
+[consolidated tests](../../tests/pdlc/test_wizard.py) drive the owner terminal
+with scripted input and simulate agent files. Each case used a frozen rubric,
+repaired a handoff with missing source links, passed a simulated fresh review,
+approved and reopened the same output without another role call.
+
+| Synthetic case | Critical trace omissions caught | All omissions caught | Clean controls blocked |
+|---|---:|---:|---:|
+| Library labels | 4/4 | 8/8 | 0/1 |
+| Employee leave | 4/4 | 8/8 | 0/1 |
+| Commerce orders | 4/4 | 8/8 | 0/1 |
+
+For each case, remove each of four cited source rows from each of two
+artifacts independently. S2 and S3 represent critical constraints. The check
+must identify the exact source and document. Separate tests cover mandatory
+safety, stale evidence, missing reviewer independence, challenges, risk
+acceptance, deferral, custom and grouped answers, supersession, changed rubric,
+correction limit and replay. A disposable reconstruction from the supplied
+leave1 transcripts matched the owner's version 1 and 2 digests. Simulated
+clarification, approval and restart left those reconstructed R2 files intact.
+No user transcript or generated case is tracked.
+
+**Open evidence.** These counts establish structural coverage only. A wrong
+claim retaining a valid citation requires substantive review. No live provider
+or Windows session was run in the cloud. The semantic detection targets,
+independence in operation, 15-minute owner budget, interruption rate and
+usability remain unverified. Stop and reassess on a miss. A single owner trial
+can assess usability but cannot establish model reliability across domains.
