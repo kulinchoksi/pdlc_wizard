@@ -33,3 +33,13 @@ B2 remains a compatibility profile. Its rubric, four safety checks, history,
 source references and native PRD checks stay local to that profile. Preserve the
 full original report in the receipt and approval bundle. No migration or new
 rubric, override, automatic remediation or phase transition is part of R1.
+
+## R1 replay evidence
+
+Offline replay of the owner-supplied PowerShell report projection for candidate
+`94b59201…` recomputed 9,900/10,000 and reached OBSERVED with nine scenarios.
+The test used B2 policy, prior impact and source keys with a reconstructed
+session and receipt. It checked unchanged report digest and checkpoint files,
+no launch and no approval. The original Windows files, independence and source
+contents still require local verification. The regression fixture uses synthetic
+values so the repository remains independent of private operator exports.

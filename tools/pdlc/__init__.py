@@ -81,6 +81,13 @@ def read(root, name):
 
 
 def check_scores(review, policy, block, score_refs=ARTIFACTS):
+    total = check_dimensions(review, policy, block, lambda ref: ref in score_refs)
+    if total < policy["threshold"]:
+        block("below_threshold", f"{total} < {policy['threshold']}")
+
+
+def check_dimensions(review, policy, block, supported):
+    """Recompute points and check citations using the calling profile's rules."""
     scores = review.get("scores", {})
     weights = policy["dimensions"]
     require(isinstance(scores, dict) and not scores.keys() - weights.keys(),
@@ -95,12 +102,11 @@ def check_scores(review, policy, block, score_refs=ARTIFACTS):
         points = score["points"]
         require(type(points) is int and 0 <= points <= maximum, f"{name}: invalid points")
         total += points
-        if not present(score.get("reason")) or score.get("evidence") not in score_refs:
+        if not present(score.get("reason")) or not supported(score.get("evidence")):
             block("score_support", name)
     if type(review.get("total")) is not int or total != review["total"]:
         block("wrong_total", f"computed {total} hundredths")
-    if total < policy["threshold"]:
-        block("below_threshold", f"{total} < {policy['threshold']}")
+    return total
 
 
 def check_safety(review, block):

@@ -24,13 +24,13 @@ OBL-1 obligation as permission to select an option. No option is being selected.
 Only write report.json, UTF-8. Exact keys:
 candidate (copy packet.candidate), context (copy packet.reviewer), status "complete",
 verdict "accepted" or "rejected", summary (one sentence with main risk), arithmetic,
-counterexample, scenarios (each a substantive string), total (integer sum in hundredths),
+counterexample, scenarios (each text or a nonempty list of texts), total (integer sum in hundredths),
 scores (map every policy dimension to {points: integer within weight, evidence, reason}),
 safety (map recovery, money, privacy, access to {verdict: "pass", "fail" or "na",
 justification, evidence}, adding accepted:true for independently justified na),
 findings (map stable IDs to {impact: exact prior impact or new description, status:
 "open", "verified" or "dismissed", evidence, reason}, or {} if none).
-Use exact documents keys for evidence. Cite sections in reasons. Reject any unresolved
+Each evidence value is one exact documents key or a nonempty list of exact keys. Cite sections in reasons. Reject any unresolved
 material contradiction, missing coverage, unsafe condition or score under 8000.
 """
 

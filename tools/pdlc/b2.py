@@ -2,9 +2,9 @@
 import re
 from argparse import Namespace
 
-from . import (SAFETY, check_scores, decode, digest, fields, native, present, require,
+from . import (SAFETY, check_dimensions, decode, digest, fields, native, present, require,
                state)
-from . import b1
+from . import b1, review_gate
 
 POLICY = b1.ROOT / "pdlc/policies/requirements.json"
 BUNDLE = "581f19217807b5efb7259a18741eb05d0cf1b6d4c1e39b88ab88fae97c04f2ff"
@@ -139,24 +139,33 @@ def candidate(root, phase, prior, history):
     return dict(data, candidate=digest(data)), gaps, trace
 
 
-def assess(packet, report, reviewer):
+def texts(value):
+    """Accept one nonblank string or a nonempty flat array without editing the report."""
+    items = value if isinstance(value, list) else [value]
+    return items if items and all(map(present, items)) else []
+
+
+def review_result(packet, report):
+    """Adapt the original B2 report to the internal v1 eligibility contract."""
+
     fields(report, "candidate context verdict status scores total safety findings arithmetic "
            "counterexample scenarios summary", "review")
-    require(report["context"] == reviewer and reviewer not in (b1.OWNER, b1.AUTHOR, "john")
-            and report["candidate"] == packet["candidate"] and report["status"] == "complete",
-            "stale, incomplete or shared review")
+    require(type(report["total"]) is int and 0 <= report["total"] <= 10000, "invalid reported total")
+
+    def supported(value):
+        refs = texts(value)
+        return bool(refs) and all(ref in packet["documents"] for ref in refs)
+
     issues = []
-    refs = packet["documents"]
-    check_scores(report, packet["policy"], lambda code, why: issues.append(f"{code} {why}"), tuple(refs))
-    require(report["verdict"] in ("accepted", "rejected"), "invalid verdict")
-    if report["verdict"] != "accepted":
-        issues.append("review rejected")
-    for key in ("arithmetic", "counterexample", "scenarios", "summary"):
-        require(present(report[key]), "review missing " + key)
+    total = check_dimensions(report, packet["policy"],
+                             lambda code, why: issues.append(f"{code} {why}"), supported)
+    for key in ("arithmetic", "counterexample", "scenarios"):
+        require(texts(report[key]), f"{key}: expected text or a nonempty list of texts")
+    require(present(report["summary"]), "review summary must be nonempty text")
     fields(report["safety"], " ".join(SAFETY), "safety")
     for key, item in report["safety"].items():
         fields(item, "verdict evidence justification", key, "accepted")
-        if (item["evidence"] not in refs or not present(item["justification"])
+        if (not supported(item["evidence"]) or not present(item["justification"])
                 or item.get("accepted", True) is not True
                 or not (item["verdict"] == "pass" or
                         item["verdict"] == "na" and item.get("accepted") is True)):
@@ -164,11 +173,19 @@ def assess(packet, report, reviewer):
     findings = report["findings"]
     require(isinstance(findings, dict), "finding inventory missing")
     for key, impact in packet["history"].items():
-        require(key in findings and findings[key]["impact"] == impact, "lost finding " + key)
+        require(isinstance(findings.get(key), dict) and findings[key].get("impact") == impact,
+                "lost finding " + key)
     for key, item in findings.items():
         fields(item, "impact status reason evidence", key)
         require(present(key) and present(item["impact"]) and present(item["reason"])
-                and item["evidence"] in refs, "unsupported finding")
+                and supported(item["evidence"]), "unsupported finding " + key)
         if item["status"] not in ("verified", "dismissed"):
             issues.append("open " + key)
-    return issues
+    return dict(version=1, candidate=report["candidate"], context=report["context"],
+                status=report["status"], verdict=report["verdict"], total=total, blockers=issues)
+
+
+def assess(packet, report, reviewer):
+    return review_gate.evaluate(review_result(packet, report), candidate=packet["candidate"],
+                                reviewer=reviewer, excluded=(b1.OWNER, b1.AUTHOR, "john"),
+                                threshold=packet["policy"]["threshold"])
