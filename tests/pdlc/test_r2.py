@@ -93,7 +93,7 @@ class Rubric(unittest.TestCase):
         self.assertTrue(check())
         with patch.dict(args[2], {"DEC-3": "changed"}), self.assertRaises(Invalid):
             check()
-        args = (*args[:-1], self.freeze())
+        args = (*args[:-1], self.freeze("EDIT privacy", "", "Updated guidance"))
         with self.assertRaises(Invalid):
             check()
 
@@ -115,3 +115,36 @@ class Rubric(unittest.TestCase):
                 folder = self.root / ("case-" + topic)
                 record = r2.latest(folder, json.loads((folder / "context.json").read_bytes()))
                 self.assertIn(topic, record["criteria"])
+
+    def test_unchanged_revision_keeps_review_current(self):
+        pin = self.freeze()
+        self.assertEqual(pin, self.freeze())
+        self.assertEqual(r2.latest(self.root, self.context)["version"], 1)
+
+    def test_missing_latest_receipt_prevents_rollback(self):
+        old = self.freeze()
+        self.freeze("EDIT privacy", "", "Changed guidance")
+        (self.root / "approved-000002.json").rename(self.root / "parked")
+        with self.assertRaisesRegex(Invalid, "Missing approval"):
+            r2.packet(self.root, self.context, {"doc": "text"}, {}, old)
+
+    def test_pin_detects_rewritten_receipt(self):
+        self.freeze()
+        path = self.root / "approved-000001.json"
+        data = json.loads(path.read_bytes())
+        data["record"]["criteria"]["privacy"]["guidance"] = "Changed"
+        data["checksum"] = digest(data["record"])
+        path.write_text(json.dumps(data))
+        with self.assertRaisesRegex(Invalid, "version pin"):
+            r2.latest(self.root, self.context)
+
+    def test_legacy_receipt_and_context_change(self):
+        pin = self.freeze()
+        legacy = self.root / "legacy"
+        legacy.mkdir()
+        b1.save(legacy / "context.json", self.context)
+        record = r2.latest(self.root, self.context)
+        b1.save(legacy / "approved-000001.json", dict(record=record, checksum=pin))
+        self.assertEqual(r2.latest(legacy, self.context), record)
+        with self.assertRaisesRegex(Invalid, "Context changed"):
+            r2.latest(legacy, dict(self.context, phase="Discovery"))
