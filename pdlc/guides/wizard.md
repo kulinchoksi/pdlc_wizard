@@ -92,3 +92,56 @@ least 8, no lost decisions, no manual context transfer and no troubleshooting.
 Record critical omission detection only if a known omission was actually
 presented to the reviewer. Otherwise mark it unmeasured. Stop for the investment
 decision after this trial.
+
+## P3 browser decisions
+
+At a pending owner decision in `Wizard.cmd`, after confirming reviewer
+independence, enter `BROWSER`. This also works at a pending clarification.
+Use **Decide** to return to the form after reading the evidence.
+
+- **Return** requests the one revision. Answer each question using the
+  recommendation, alternative, custom response or deferral. Give a reason
+  for an alternative or custom answer. Deferring saves answers through that
+  question and pauses. Reopen the same case and enter BROWSER to resume.
+- **Challenge** requests a new assessment of unchanged text. **Reject**
+  ends the case. Give a reason for either action.
+- If eligible, select approval and type the displayed phrase exactly.
+  Risk acceptance also requires a reason and follow-up owner.
+- Submit once and check the terminal for the saved result or next role.
+  The browser confirms submission only. If interrupted, restart the same
+  case and check which steps were saved. Unsaved fields may need re-entry.
+
+The form runs inside the Wizard process on a random IPv4 loopback port.
+Keep the URL private. It closes on submission, Pause or after 15 minutes.
+Closing the tab alone leaves the terminal waiting. Press Ctrl+C there to
+pause. If local connections are restricted, use the terminal choices.
+Use one trusted local owner session. This does not authenticate a person.
+The read-only `Review.cmd` remains available for completed cases.
+A saved final outcome cannot be reopened for approval through this form.
+
+## Using BMad manually outside the trial
+
+`Work per AGENTS.md` and `Propose per AGENTS.md` are plain-language prompts
+for the isolated trial folders. The Wizard supplies selected BMad material
+through the installed resolvers. Mary guides the rubric, John and the
+merged PRD template guide drafting, and the reviewer gets review guidance
+and the edge-case lens. Full agent menus and activation hooks are omitted.
+Native review does not write the Wizard's owner decision journal, so the
+browser form lives in the separate PDLC scripts.
+
+For a project with these BMad skills installed, start OpenCode in its
+project root. Use one fresh session per role. Example prompts follow.
+Replace the bracketed paths with actual files and use approved data only.
+
+1. “Use bmad-agent-analyst (Mary) to facilitate Discovery for [brief].
+   Capture the opportunity, decisions, assumptions and open questions.”
+2. After reviewing Discovery, start a new session. “Use bmad-agent-pm
+   (John). Read [approved opportunity] and [handoff]. Summarize inherited
+   decisions and gaps before facilitating the PRD.”
+3. In a fresh independent session with only approved review inputs,
+   “Use bmad-review to review [PRD] against [sources and criteria].
+   Report evidence, blocking gaps and optional improvements. Do not edit.”
+
+These are skill requests, not guaranteed slash commands. Verify the host
+loaded the intended skill. Native sessions do not automatically enforce the
+Wizard gate. The P3 Wizard remains a synthetic Requirements trial.

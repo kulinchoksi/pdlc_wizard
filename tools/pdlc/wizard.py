@@ -90,6 +90,7 @@ def launch(role, packet):
     b1.save(folder / "packet.json", packet)
     before = snapshot(folder)
     print("Session files", folder)
+    print("BMad resources", "John · PRD template" if role == "draft" else "Independent review · edge-case lens")
     print(role.upper(), "| inputs", ", ".join(sorted(before)), "| write", ", ".join(outputs))
     binary = b1.prepare_session("Work per AGENTS.md")
     subprocess.run([binary], cwd=folder, check=True, env=dict(os.environ, OPENCODE_DISABLE_AUTOUPDATE="1"))
@@ -117,6 +118,7 @@ class Journal:
     def __init__(self, folder, rubric, context, pin, *, read_only=False):
         self.read_only = read_only
         self.events = []
+        self.browser_answers = []
         self.folder = folder
         self.rubric = rubric
         self.context = context
@@ -180,14 +182,16 @@ def display_question(index, q):
           "\nB", plain(q["alternative"]), "\nWhy", plain(q["rationale"]))
 
 
-def clarify(questions, index, choices):
+def clarify(questions, index, choices, log=None):
     """Allow shorthand on the remaining questions. Confirm each alternative's reason."""
+    if log and log.browser_answers:
+        return log.browser_answers.pop(0)
     q = questions[index]
     while True:
         if index not in choices:
             for number, pending in enumerate(questions[index:], index + 1):
                 display_question(number, pending)
-            value = ask(f"Question {index+1} | A / B / CUSTOM / DEFER / numbered answers / Enter to pause")
+            value = ask(f"Question {index+1} | A / B / CUSTOM / DEFER / BROWSER / numbered answers / Enter to pause")
             if re.fullmatch(r"[1-5][AB]( [1-5][AB])*", value):
                 tokens = value.split()
                 numbers = [int(token[0]) - 1 for token in tokens]
@@ -198,6 +202,10 @@ def clarify(questions, index, choices):
             else:
                 choices[index] = value
         choice = choices.pop(index)
+        if choice == "BROWSER" and log:
+            from .owner import collect
+            _, log.browser_answers = collect(log, ["ANSWERS"], questions[index:], log.head)
+            return log.browser_answers.pop(0)
         if choice in ("A", "B"):
             answer = q["recommended" if choice == "A" else "alternative"]
             reason = q["rationale"] if choice == "A" else ask(f"Reason for {index+1}B")
@@ -210,7 +218,8 @@ def clarify(questions, index, choices):
         return dict(choice=choice, answer=answer, reason=reason, question=q["question"], owner=b1.OWNER)
 
 
-def decide(report, issues, docs, bundle, last, case):
+def decide(report, issues, docs, bundle, last, log):
+    from .owner import collect, options as available
     print(f"{report['total']/100:g}/100 | {report['verdict']} |",
           len(report.get("questions", {})), "clarifications")
     print(plain(report["summary"])[:300])
@@ -224,16 +233,17 @@ def decide(report, issues, docs, bundle, last, case):
     risk = report.get("risk")
     if risk:
         print("Residual risk", plain(risk))
-    options = ["VIEW", "DETAILS", "READ", "REJECT"]
-    if not last:
-        options += ["RETURN", "CHALLENGE"]
-    if not issues:
-        options.append(("ACCEPT-RISK " if risk or assessment.followups(report) else "APPROVE ") + bundle[:10])
+    actions = available(issues, last, risk or assessment.followups(report), bundle)
+    options = ["BROWSER", "VIEW", "DETAILS", "READ", *actions]
     while True:
         command = ask(" / ".join(options) + " / Enter to pause")
+        if command == "BROWSER":
+            questions = list(report.get("questions", {}).values())
+            event, log.browser_answers = collect(log, actions, questions, bundle)
+            return event
         if command == "VIEW":
             from .viewer import open_case
-            open_case(case)
+            open_case(log.context["case"])
         elif command == "DETAILS":
             if "narrative" in report:
                 print(plain(report["narrative"]))
@@ -316,7 +326,7 @@ def run(log):
                         report.get("narrative", report["summary"])).encode())
             print("Unapproved snapshot for owner review", held)
             break
-        event = log.step("decision", bundle, lambda: decide(report, issues, docs, bundle, last, log.context["case"]))
+        event = log.step("decision", bundle, lambda: decide(report, issues, docs, bundle, last, log))
         fields(event, "action reason owner bundle", "owner decision")
         action = event["action"]
         require(event["bundle"] == bundle and event["owner"] == b1.OWNER, "Stale decision")
@@ -358,7 +368,7 @@ def run(log):
         for index, (key, q) in enumerate(questions.items()):
             while True:
                 new = log.index == len(log.before)
-                decision = log.step("answer", [key, q], lambda: clarify(list(questions.values()), index, choices))
+                decision = log.step("answer", [key, q], lambda: clarify(list(questions.values()), index, choices, log))
                 if decision["choice"] != "DEFER":
                     break
                 print("Deferred", plain(decision["reason"]))
@@ -396,9 +406,10 @@ def main():
 
 
 if __name__ == "__main__":
+    from .owner import Cancelled
     try:
         main()
-    except (EOFError, Pause):
+    except (EOFError, Pause, Cancelled, KeyboardInterrupt):
         print("Paused. Reopen the same case.")
     except (ValueError, OSError, KeyError, subprocess.SubprocessError) as error:
         sys.exit("Hold. Preserve evidence. " + plain(error))
