@@ -240,6 +240,11 @@ class Integration(unittest.TestCase):
                 trial.main()
                 trial.main()
             self.assertEqual(len(sessions), 3)
+            from tools.pdlc import p4
+            intake, _ = p4.intake(case.root)
+            self.assertEqual(intake["documents"]["DEC-3"], b2.AMENDMENT)
+            self.assertIn("DEC-3", intake["approved"]["ids"])
+            self.assertNotIn("prior_review", intake)
             self.assertTrue((case.root / "_pdlc/b2/requirements-1-owner.json").exists())
             self.assertEqual(before, (case.root / "_pdlc/record.json").read_bytes())
             path = case.root / b2.PRD

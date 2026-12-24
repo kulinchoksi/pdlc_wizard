@@ -156,11 +156,11 @@ def exchange(page, validate, check, *, launch=None, timeout=900):
 
 
 def collect(log, actions, questions, bundle):
-    saved, version = viewer.replay(log.context["case"])
-    require(saved.head == log.head and saved.before == log.before, "Stale owner view")
+    saved, version = viewer.current(log)
     html = viewer.page(saved, version).replace("form-action 'none'", "form-action 'self'", 1)
     html = html.replace("Read-only snapshot", "Owner decision", 1).replace(
         "Reopen Review.cmd after changes", "Submit below or pause", 1)
+    html = html.replace("Recheck with P4.cmd VIEW after changes", "Submit below or pause", 1)
     html = html.replace("<nav>", '<nav><a href="#decision">Decide</a>', 1)
     html = html.replace("</style>", """
     label {display:block;padding:.55rem 0;cursor:pointer}

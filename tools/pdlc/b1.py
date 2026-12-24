@@ -122,14 +122,19 @@ def confirm(word):
     require(input(f"Enter {word} to continue, otherwise stop > ").strip() == word, "paused")
 
 
-def prepare_session(start):
+def session_binary():
     binary = executable(os.name == "nt")
     require(binary, "OpenCode unavailable")
-    print("Use a fresh OpenCode session. Type", start, "then exit when complete.")
-    confirm("OPEN")
     require(not any(os.environ.get(key) for key in (
         "OPENCODE_SESSION_ID", "OPENCODE_SERVER_URL", "OPENCODE_ATTACH", "OPENCODE_CONFIG_CONTENT")),
         "Use a fresh terminal without OpenCode session or configuration overrides")
+    return binary
+
+
+def prepare_session(start):
+    binary = session_binary()
+    print("Use a fresh OpenCode session. Type", start, "then exit when complete.")
+    confirm("OPEN")
     return binary
 
 

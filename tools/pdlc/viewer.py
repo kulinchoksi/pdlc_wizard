@@ -25,6 +25,10 @@ def replay(case):
     record = r2.latest(rubric, context)
     require(record, "Missing frozen rubric")
     log = wizard.Journal(folder, rubric, context, digest(record), read_only=True)
+    return replay_log(log, record["version"])
+
+
+def replay_log(log, version):
     try:
         wizard.run(log)
     except wizard.Pause:
@@ -32,7 +36,7 @@ def replay(case):
     log.check()
     require(log.index == len(log.before), "Unexpected trial files")
     require(log.events, "No saved draft yet")
-    return log, record["version"]
+    return log, version
 
 
 def timeline(events):
@@ -40,7 +44,7 @@ def timeline(events):
     for step, inputs, value in events:
         if step == "draft":
             drafts.append(value)
-            rounds.append(dict(version=len(drafts), gaps=wizard.trace_gaps(inputs["sources"], value)))
+            rounds.append(dict(version=len(drafts), gaps=wizard.draft_gaps(inputs, value)))
         elif step == "session" and "owner-challenge" in inputs["documents"]:
             rounds.append(dict(version=len(drafts), gaps=[]))
         elif step == "review":
@@ -172,6 +176,15 @@ def page(log, rubric_version):
     blockers = current.get("issues", current["gaps"])
     if blockers:
         summary += '<p class="alert">' + escape(" · ".join(blockers)) + "</p>"
+    notice = "Reopen Review.cmd after changes"
+    if hasattr(log, "intake"):
+        source = log.intake["approved"]["discovery_bundle"][:12]
+        notice = "Recheck with P4.cmd VIEW after changes"
+        summary = f"<p>John · Native PRD · Discovery {source}</p>" + summary
+        history.append("<h3>Approved Discovery evidence</h3>")
+        for n, (name, content) in enumerate(log.intake["documents"].items()):
+            history.append(f"<details><summary>{escape(name)}</summary>"
+                           + document(content, f"source-{n}")[0] + "</details>")
     css = Path(__file__).with_name("viewer.css").read_text(encoding="utf-8")
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -179,7 +192,7 @@ def page(log, rubric_version):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{case} · Requirements · v{len(drafts)}</title><style>{css}</style></head>
 <body><header id="summary"><b>PDLC Wizard</b> / Synthetic Requirements / {case}
-<h1>{state}</h1>Read-only snapshot · {log.head[:10]} · Reopen Review.cmd after changes</header>
+<h1>{state}</h1>Read-only snapshot · {log.head[:10]} · {notice}</header>
 <nav><a href="#summary">Summary</a><a href="#changes">Changes ({count})</a>
 <a href="#findings">Findings</a><a href="#requirements">Requirements</a>
 <a href="#handoff">Handoff</a><a href="#history">History</a></nav>
@@ -192,11 +205,24 @@ def page(log, rubric_version):
 <section id="history"><h2>History</h2>{"".join(history)}</section></main></body></html>"""
 
 
-def open_case(case):
-    log, version = replay(case)
+def current(log):
+    log.check()
+    version = r2.latest(log.rubric, log.context)["version"]
+    saved, version = replay_log(log.reader(), version)
+    require(saved.head == log.head and saved.before == log.before, "Stale owner view")
+    return saved, version
+
+
+def open_case(case, *, log=None):
+    log, version = current(log) if log else replay(case)
+    return open_snapshot(log, version)
+
+
+def open_snapshot(log, version):
+    case = log.context["case"]
     html = page(log, version)
     log.check()
-    folder = wizard.ROOT / "views"
+    folder = log.folder.parent / "views"
     require(folder.resolve() == folder, "Linked view folder")
     folder.mkdir(exist_ok=True)
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=folder, delete=False,

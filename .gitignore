@@ -102,3 +102,6 @@ _bmad-output/initiative-*/_pdlc/.pending-*
 
 # B2 local synthetic owner decisions, review reports and temporary lock
 _bmad-output/initiative-synthetic-b1-demo/_pdlc/b2/
+
+# P4 disposable synthetic native PRD (separate from the B2 case artifacts)
+_bmad-output/initiative-synthetic-b1-demo/prd-p4-b1/

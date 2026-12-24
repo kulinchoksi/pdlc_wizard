@@ -132,6 +132,17 @@ class Journal:
         require(snapshot(self.folder) == self.before, "Evidence changed during session")
         require(digest(r2.latest(self.rubric, self.context)) == self.pin, "Rubric changed")
 
+    def draft(self, task):
+        draft = self.step("draft", task, lambda: launch("draft", task))
+        require(draft != task["previous"], "Unchanged remediation. Escalate to owner.")
+        return draft
+
+    def documents(self, draft, sources):
+        return dict(draft, sources=json.dumps(sources, ensure_ascii=False))
+
+    def reader(self):
+        return Journal(self.folder, self.rubric, self.context, self.pin, read_only=True)
+
     def step(self, name, inputs, create):
         path = self.folder / f"{self.index:02}-{name}.json"
         binding = digest([self.head, name, inputs])
@@ -158,6 +169,13 @@ class Journal:
         self.index += 1
         self.head = item["checksum"]
         return item["value"]
+
+
+def draft_gaps(task, draft):
+    # Native imports already validate approved path references instead of S-tags.
+    if "discovery" in task:
+        return []
+    return trace_gaps(task["sources"], draft)
 
 
 def trace_gaps(sources, draft):
@@ -243,7 +261,7 @@ def decide(report, issues, docs, bundle, last, log):
             return event
         if command == "VIEW":
             from .viewer import open_case
-            open_case(log.context["case"])
+            open_case(log.context["case"], log=log)
         elif command == "DETAILS":
             if "narrative" in report:
                 print(plain(report["narrative"]))
@@ -275,16 +293,15 @@ def run(log):
         if not challenge:
             task = dict(context=log.context, sources=sources.copy(), previous=previous, feedback=feedback,
                         rubric=r2.latest(log.rubric, log.context)["criteria"])
-            draft = log.step("draft", task, lambda: launch("draft", task))
-            require(draft != previous, "Unchanged remediation. Escalate to owner.")
-        gaps = trace_gaps(sources, draft)
+            draft = log.draft(task)
+        gaps = draft_gaps(task, draft)
         if gaps:
             print("Missing source links", plain(gaps))
             if last:
                 break
             previous, feedback = draft, dict(prior=feedback, repair=gaps)
             continue
-        docs = dict(draft, sources=json.dumps(sources, ensure_ascii=False))
+        docs = log.documents(draft, sources)
         if challenge:
             docs["owner-challenge"] = challenge
         data = r2.packet(log.rubric, log.context, docs, history, log.pin)
