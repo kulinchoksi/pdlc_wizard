@@ -89,3 +89,51 @@ or Windows session was run in the cloud. The semantic detection targets,
 independence in operation, 15-minute owner budget, interruption rate and
 usability remain unverified. Stop and reassess on a miss. A single owner trial
 can assess usability but cannot establish model reliability across domains.
+
+## S1–S3 | Bounded simplification after the Windows hold
+
+The owner approved one implementation cycle, then one [S4 expense trial](../../pdlc/guides/wizard.md).
+This supersedes the previous two-correction limit for new trials. Preserve
+B2 and original wizard evidence separately. No later lifecycle work authorized.
+
+- S1. The independent reviewer writes a readable assessment and completes a
+  prefilled decision form. The adapter checks identities, score bounds, source
+  references, safety evidence and finding dispositions. It derives the score
+  and blockers for the existing R1 gate. The original narrative remains intact.
+  Extra conflicting fields and incomplete evidence still stop the decision.
+- S2. One initial pass and one return, challenge or source repair at most.
+  Only essential decisions prompt the owner. A returning reviewer gets prior
+  findings and changed passages without the former score. New critical risks
+  remain in scope. No automatic approval. Only accepted, eligible results can
+  carry deferred items with an owner, calendar deadline and explicit risk
+  acceptance. A final failure produces a hold for human reassessment.
+- S3. One launcher and separate local evidence under `_bmad-output/wizard-s`.
+  The installed BMad resolvers supply Mary's and John's profile fields and
+  review guidance. Native template merging supplies the PRD reference. The
+  edge-case lens guides review and spec lint remains advisory. The custom
+  Python boundary handles cross-session state, role isolation, policy,
+  decision records and the retry limit. These constraints are outside the
+  native document workflows. No edits to BMad-managed files or module pins.
+  This is selective reuse, not full skill activation. Hooks and persistent
+  facts are not forwarded. Test compatibility again after an upgrade.
+
+**Execution evidence.** 145 offline tests passed with
+`python -B -m unittest discover -s tests/pdlc -v`. Shipped BMad scripts ran
+locally. OpenCode output was simulated. The expense fixture exercised an
+approver decision, targeted re-review, approval and restart. Additional tests
+checked failure escalation, deadlines, conditional approval, changed evidence,
+unsafe assessments and malformed forms.
+
+**Historical replay.** The owner-provided proposal passed with eight criteria,
+100% total and 506 characters of leave-state guidance. Reconstructing both
+owner edits reproduced the recorded version 1 and 2 digests. The original
+review projections stayed rejected at 77.1 (nine open, three unsafe) and
+91.7 (five open, all safety checks passed). The second report's optional_risk
+was recognized on a copy. No finding was downgraded. Replay used the supplied
+identifiers, document names and prior impacts. Original Windows document bytes,
+journal integrity and actual session independence were not independently
+verified. Personal transcripts and trial files remain outside Git.
+
+**Decision.** Ready for S4 only. Live reviewer quality, adherence to the
+focused scope, owner effort and usability remain open. Stop after S4 for a
+separate investment decision.

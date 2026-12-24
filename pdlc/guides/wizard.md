@@ -1,67 +1,65 @@
-# One Windows trial | Synthetic Requirements
+# S4 | One synthetic Windows trial
 
-Use Python 3.11+, the existing interactive OpenCode installation and a provider
-you have approved for synthetic material. Allow 15 active minutes. Stop and
-keep the evidence on a hold or unexpected behaviour. No case reset is needed.
+**Target** — a useful expense reimbursement Requirements package in at most
+15 active owner minutes, with at most one revision. Use a fresh ID. Leave
+`leave1`, the old wizard evidence and B2 untouched.
 
-1. From the updated checkout run `.\Wizard.cmd`. Enter `leave1` to reuse
-   the accepted version 2 Requirements rubric and brief. Confirm the displayed
-   case before opening a session. This reads the R2 case and leaves B2 paused.
-2. At each DRAFT or REVIEW launch type `OPEN` in the owner terminal. In a
-   **fresh** OpenCode session type `Work per AGENTS.md`. Exit after the role
-   finishes. Do not resume a session, paste earlier messages or share producer
-   context with the reviewer. The launcher supplies each role's files.
-3. Enter `OBSERVED` only if the reviewer worked independently with the listed
-   inputs. If unsure, stop. Use `READ` to see both deliverables and sources,
-   and `DETAILS` for scoring evidence, risks and any questions.
-4. If revision is needed, choose `RETURN` and explain why. Answer the guided
-   questions with A, B, a batch such as `1A 2B`, `CUSTOM`, or `DEFER` with a
-   follow-up owner and condition. The next draft receives the prior documents,
-   findings and answers. A technical return can have no business questions.
-   Use `CHALLENGE` for an independent reassessment of the same text with your
-   stated objection. `REJECT` ends the trial with a reason.
-5. If satisfied and eligible, enter the displayed approval phrase. An explicit
-   nonblocking risk requires the separate `ACCEPT-RISK` phrase and a rationale
-   with follow-up owner. Do not accept a risk you cannot own. A failed safety
-   check, open finding, rejected review or score below 80 blocks either route.
-   The launcher prints the approved folder with requirements, handoff, sources
-   and a decision receipt. Approval covers synthetic Requirements only.
+## Run once
 
-Enter at a decision menu pauses. Reopen the same ID to continue. A saved
-review is reused. A role that produced no saved output may need a fresh launch.
-Two additional rounds are allowed in total, including challenges and automatic
-returns for missing source links. Every new role launch is manual. On a hold,
-stop and report the displayed message. Keep both the trial and session folders.
+Use the existing checkout, Python 3.11+, uv, installed BMad and interactive
+OpenCode. Use only an approved provider and synthetic information. Check that
+project and personal BMad role settings, inline review guidance and template
+extensions are suitable to share with that provider. Provider charges may apply.
 
-For acceptance, report active minutes, whether decisions reached both files,
-any missing business requirement, manual copying or interruption, and whether
-the handoff is usable. No JSON inspection or deliberate failures are needed.
+1. Start `.\Wizard.cmd` in PowerShell. Enter `expense1` and `Requirements`.
+   Enter the example brief below as one line. A vertical bar separates
+   independently traceable source statements.
+2. Type `OPEN` at the owner prompt. In fresh OpenCode type
+   `Propose per AGENTS.md`. Exit when the proposal is ready. Use `DETAILS`
+   to inspect the rubric. Edit if needed. Use `FREEZE` and the displayed
+   approval phrase only if satisfied. This approves the rubric alone.
+3. Expect separate DRAFT and REVIEW launches. Each time enter `OPEN`,
+   type `Work per AGENTS.md` in a **fresh** session and exit after completion.
+   Never continue a previous role's session. No manual document transfer.
+   Confirm `OBSERVED` only after independent review with the listed inputs.
+4. Use `READ` to inspect requirements and handoff, and `DETAILS` for the
+   readable review. Check the tests and actual business rules yourself.
+   Choose a decision below. Stop on a hold, unexpected interruption or time
+   limit. Preserve evidence and report the message. No JSON editing or retry.
 
-## Optional new synthetic case
+> Employees submit expense claims with amount, currency and receipt. | Only an assigned manager can approve or reject. Nobody may approve their own claim. | A retried payment must never reimburse the same claim twice. | Only authorized staff may see receipts. Use synthetic information only.
 
-Choose an unused lowercase case ID. Use phase `Requirements`. Enter the brief
-in one line. Separate distinct mandatory sources with a vertical bar to check
-each citation independently. For example
+## Decide
 
-> Submit a leave request | Only assigned managers decide | Protect leave reasons | Prevent overlapping approvals
+- `RETURN` with a reason requests revision. Answer up to five essential
+  questions using A, B, numbered choices such as `1A 2B`, or `CUSTOM`.
+  `DEFER` on a blocking question pauses the decision until it can be answered.
+  Technical corrections go to the PM. The next reviewer receives the prior
+  findings and changed passages without previous grades or producer chat.
+- `CHALLENGE` with an objection asks for independent reassessment of the same
+  text. A return, challenge or automatic source-link repair consumes the single
+  extra round. A second failed assessment escalates to the owner.
+- `REJECT` ends the case. Enter at a decision menu pauses. Restart with the
+  same case ID to resume previously saved steps. No silent rubric changes.
+- Approve only when satisfied. Missing evidence, unresolved critical or
+  blocking issues, rejected review, unsafe findings or a score below 80
+  prevent approval. Advisory suggestions do not block. A deferred item must
+  name an owner and date. Deferred items and residual risks require the
+  displayed `ACCEPT-RISK` phrase and a rationale. This never overrides a
+  mandatory condition. Approval covers synthetic Requirements only.
 
-Follow the [rubric guide](r2.md) inside the launcher. Use the proposal prompt
-shown there, inspect guidance, and freeze the rubric before drafting.
-Weights accept either 15 or 15%. An existing frozen case skips proposal.
-Use a separate ID for a different brief. Changing the rubric invalidates a
-started trial. Preserve that trial for inspection.
+## Evidence and exit
 
-## Boundaries
+The printed output folder contains the approved Markdown documents, review,
+sources, receipt and any deferred follow-ups. A final unsuccessful review
+writes a separate unapproved snapshot. Retain the ignored local folders
+`_bmad-output/r2` and `_bmad-output/wizard-s`. Separate session directories
+are not sandboxes. Local checks cannot authenticate people or prevent wholesale
+replacement of evidence. An interrupted unsaved role may need a fresh launch.
 
-The launcher reads the shipped PM defaults and review lens. It does not run
-the complete native BMad lifecycle. Manual sessions run in separate working
-directories, not an OS sandbox. Use only trusted local tools. Session IDs and
-owner observations do not authenticate people or establish model diversity.
-The proposal and review can incur provider costs. No automatic network retry
-or automatic phase transition is performed.
-
-Keep the ignored local `_bmad-output/wizard` and `_bmad-output/r2` evidence.
-The journal binds saved steps to earlier inputs, rubric and decisions. It
-detects accidental edits, but cannot prevent wholesale replacement or rollback
-by a local writer. An approved export is a snapshot. Reopen the case to verify
-currency. A new rubric or changed evidence requires reassessment.
+Report active minutes, missing critical rules, decision consistency, technical
+interruptions, usefulness and usability out of 10. Target both ratings at
+least 8, no lost decisions, no manual context transfer and no troubleshooting.
+Record critical omission detection only if a known omission was actually
+presented to the reviewer. Otherwise mark it unmeasured. Stop for the investment
+decision after this trial.

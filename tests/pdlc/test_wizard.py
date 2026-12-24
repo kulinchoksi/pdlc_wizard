@@ -142,12 +142,12 @@ class Trial(unittest.TestCase):
             self.assertEqual(w.run(w.Journal(self.folder, self.rubric, self.context, self.pin)), "Rejected")
         self.assertFalse(list(self.base.glob("approved-*")))
 
-    def test_two_repair_limit(self):
+    def test_single_repair_limit(self):
         def agent(role, data):
             self.assertEqual(role, "draft")
             return clean({"S1": "x" + str(len(list(self.folder.iterdir())))})
         self.assertIn("Hold", self.trial(agent))
-        self.assertEqual(len(list(self.folder.glob("*-draft.json"))), 3)
+        self.assertEqual(len(list(self.folder.glob("*-draft.json"))), 2)
         self.assertIn("Hold", self.trial(self.fail))
 
     def test_external_change_during_approval(self):
@@ -175,9 +175,15 @@ class Trial(unittest.TestCase):
                 data = json.loads((cwd / "packet.json").read_bytes())
                 if "reviewer" in data:
                     self.assertTrue((cwd / "lens.md").exists())
-                    b1.save(cwd / "report.json", review(data))
+                    form = json.loads((cwd / "form.json").read_bytes())
+                    self.assertEqual(form, w.assessment.form(data))
+                    form.update(verdict="accepted", scores=data["policy"]["dimensions"],
+                                safety=review(data)["safety"])
+                    b1.save(cwd / "report.json", form)
+                    b1.save(cwd / "review.md", b"Simulated\nAll sources checked.")
                 else:
-                    self.assertIn("John", (cwd / "AGENTS.md").read_text())
+                    self.assertIn("John", (cwd / "AGENTS.md").read_text(encoding="utf-8"))
+                    self.assertIn("template: prd", (cwd / "prd.md").read_text(encoding="utf-8"))
                     docs = clean(data["sources"])
                     if not calls:
                         docs["handoff.md"] = "Missing source links"
@@ -245,18 +251,76 @@ class Trial(unittest.TestCase):
         with self.assertRaisesRegex(Invalid, "Rubric changed"):
             self.trial(self.fail)
 
-    def test_repeated_business_issue_superseded(self):
+    def test_repeated_business_issue_escalates_without_third_review(self):
         calls = []
 
         def agent(role, data):
             if role == "draft":
                 calls.append(data)
                 return clean(data["sources"])
-            return review(data, len(calls) < 3)
+            if len(calls) == 2:
+                self.assertIn("F1", data["focus"]["findings"])
+                self.assertIn("requirements.md", data["focus"]["changes"])
+                self.assertNotIn("scores", data["focus"])
+            return review(data, True)
 
-        self.assertIn("Approved", self.trial(agent, "OBSERVED", "RETURN", "Resolve", "A",
-                                             "OBSERVED", "RETURN", "Correct", "B", "Policy", "OBSERVED", "SIGN"))
-        sources = calls[-1]["sources"]
-        self.assertEqual(json.loads(sources["D2"])["supersedes"], ["D1"])
-        self.assertEqual(json.loads(sources["D1"])["answer"], "All pending")
-        self.assertEqual(json.loads(sources["D2"])["answer"], "Approved only")
+        self.assertIn("Hold", self.trial(agent, "OBSERVED", "RETURN", "Resolve", "A", "OBSERVED"))
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(json.loads(calls[-1]["sources"]["D1"])["answer"], "All pending")
+        self.assertIn("Hold", self.trial(self.fail))
+        self.assertFalse(list(self.base.glob("approved-*")))
+
+    def test_conditional_acceptance_and_export(self):
+        def agent(role, data):
+            if role == "draft":
+                return clean(data["sources"])
+            form = w.assessment.form(data)
+            form.update(verdict="accepted", scores=data["policy"]["dimensions"],
+                        narrative="Review complete.\n" + "Additional detail " * 60,
+                        safety=review(data)["safety"])
+            form["findings"]["F1"] = dict(status="deferrable", impact="Hosting target",
+                evidence="requirements.md", owner="Operations", due="2030-01-31")
+            return form
+
+        self.assertIn("Approved", self.trial(agent, "OBSERVED", "DETAILS", "SIGN", "Owned by Operations"))
+        export = next(self.base.glob("approved-*"))
+        self.assertIn("Operations", (export / "followups.md").read_text())
+        self.assertIn("ACCEPT-RISK", (export / "decision.json").read_text())
+        self.assertIn("Additional detail", (export / "review.md").read_text())
+        self.assertIn("Approved", self.trial(self.fail))
+
+    def test_expense_trial_new_contract(self):
+        """A seeded business choice, one focused review and no prior score disclosure."""
+        self.context.update(brief="Employees submit expenses | No self-approval | Avoid duplicate payouts")
+        self.rubric = self.base / "expenses"
+        self.rubric.mkdir()
+        b1.save(self.rubric / "context.json", self.context)
+        with patch("builtins.input", lambda p: "FREEZE" if "EDIT" in p else p.split("Type ")[1].split(" >")[0]):
+            r2.edit(self.rubric, self.context, criteria("reimbursement"), None)
+        self.pin = digest(r2.latest(self.rubric, self.context))
+        sessions = []
+
+        def agent(role, data):
+            if role == "draft":
+                return clean(data["sources"])
+            sessions.append(data["reviewer"])
+            form = w.assessment.form(data)
+            form.update(verdict="accepted", scores=data["policy"]["dimensions"],
+                        narrative="Evidence checked against the brief.", safety=review(data)["safety"])
+            if "focus" not in data:
+                form["verdict"] = "rejected"
+                form["findings"]["F1"] = dict(impact="Missing approver", status="blocking",
+                                               evidence="requirements.md")
+                form["questions"]["F1"] = dict(question="Who approves?", recommended="Line manager",
+                                                alternative="Finance", rationale="Knows business purpose")
+            else:
+                self.assertIn("Line manager", data["focus"]["changes"]["handoff.md"])
+                self.assertEqual(set(data["focus"]), {"changes", "findings"})
+                self.assertEqual(form["findings"]["F1"]["impact"], "Missing approver")
+                form["findings"]["F1"].update(status="verified", evidence="handoff.md")
+            return form
+
+        self.assertIn("Approved", self.trial(agent, "OBSERVED", "RETURN", "Clarify", "A",
+                                             "OBSERVED", "READ", "SIGN"))
+        self.assertEqual(len(set(sessions)), 2)
+        self.assertIn("Approved", self.trial(self.fail))

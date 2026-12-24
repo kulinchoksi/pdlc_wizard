@@ -7,7 +7,7 @@ import subprocess
 import sys
 import tempfile
 
-from . import b1, b2, decode, digest, fields, present, read, require, review_gate
+from . import b1, b2, bmad_bridge, decode, digest, fields, present, read, require, review_gate
 
 ROOT = b1.ROOT / "_bmad-output/r2"
 COMMON = ("completeness", "consistency", "testability", "traceability")
@@ -99,12 +99,13 @@ def assess(folder, context, documents, history, pin, report, reviewer, producer)
 def propose(context):
     folder = Path(tempfile.mkdtemp(prefix="pdlc-r2-"))
     print("Proposal recovery folder", folder)
-    b1.save(folder / "AGENTS.md", PROMPT.encode())
+    instructions = (bmad_bridge.persona("analyst") + "\n" + PROMPT).encode()
+    b1.save(folder / "AGENTS.md", instructions)
     b1.save(folder / "context.json", context)
     binary = b1.prepare_session("Propose per AGENTS.md")
     subprocess.run([binary], cwd=folder, check=True,
                    env=dict(os.environ, OPENCODE_DISABLE_AUTOUPDATE="1"))
-    require(read(folder, "AGENTS.md") == PROMPT.encode()
+    require(read(folder, "AGENTS.md") == instructions
             and decode(read(folder, "context.json") or b"") == context, "Proposal inputs changed")
     raw = read(folder, "proposal.json")
     require(raw, "OpenCode did not produce a nonempty proposal.json")
