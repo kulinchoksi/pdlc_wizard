@@ -4,6 +4,35 @@
 15 active owner minutes, with at most one revision. Use a fresh ID. Leave
 `leave1`, the old wizard evidence and B2 untouched.
 
+## Read an existing S4 case offline (P1 and P2)
+
+1. In the original Windows checkout, double-click `Review.cmd` or run
+   `.\Review.cmd`. If several cases exist, choose the saved ID. During a
+   Wizard decision you can also type `VIEW` and return to the same prompt.
+2. Check the case and owner status at the top. **Latest** means the most
+   recent saved draft. The rubric version and review round are separate.
+   A challenge can produce a second review of the same draft.
+3. Start with **Changes** for added, removed and updated passages in both
+   documents. Expand long comparisons as needed. Counts refer to changed
+   blocks of lines. Moved text may appear as a removal and an addition.
+4. **Findings** puts blockers first. Evidence links jump to the section when
+   a finding ID identifies one section, otherwise to the cited document.
+   Read the latest **Requirements** and **Handoff** directly. **History**
+   keeps the brief, owner responses and earlier versions available.
+
+This is a read-only snapshot. Reopen it with `Review.cmd` after changes.
+No server, model, new review, or approval is involved. The original
+`_bmad-output/r2` and `_bmad-output/wizard-s` case folders must be intact.
+The viewer replays the local journal and rubric checks. It displays the
+recorded decision without certifying the exported files. Keep the generated
+HTML under the ignored `_bmad-output/wizard-s/views` private. It includes
+earlier content. If the browser does not open automatically, open the
+printed path in a browser that permits local HTML.
+
+The viewer handles common Markdown headings, tables, bullets, code and bold
+text. Complex Markdown can appear literally. External links, remote assets,
+scripts and embedded HTML are disabled. Original Markdown remains authoritative.
+
 ## Run once
 
 Use the existing checkout, Python 3.11+, uv, installed BMad and interactive

@@ -1,0 +1,38 @@
+* { box-sizing:border-box }
+html { scroll-padding-top:5rem }
+body { margin:0; background:#f2f5f7; color:#203347; font:17px/1.6 "Segoe UI",system-ui,sans-serif; overflow-wrap:anywhere }
+header { background:#132e43; padding:2rem max(5vw, (100% - 60rem)/2); color:#ccdee9; font-size:.9rem }
+header b { color:#76edd3 }
+h1 { color:white; font-size:clamp(1.55rem,4vw,2.2rem); margin:.5rem 0 }
+h1,h2,h3,h4,h5,h6 { line-height:1.28; letter-spacing:-.02em }
+h2 { margin:.25rem 0 1rem; font-size:1.55rem }
+h3,h4,h5,h6 { font-size:1.15rem; margin:1.6rem 0 .6rem }
+p { margin:.6rem 0 }
+a,summary { color:#006859; font-weight:600; text-underline-offset:.22em; cursor:pointer }
+nav { position:sticky; top:0; z-index:1; display:flex; flex-wrap:wrap; justify-content:center; background:white; border-bottom:1px solid #ccd8df; padding:.5rem }
+nav a { text-decoration:none; padding:.45rem .9rem; font-size:.95rem }
+nav a:hover,summary:hover,:target:not(header) { background:#eefff9 }
+section:target { background:white; border-color:#15847a }
+main { max-width:62rem; margin:1.5rem auto 5rem; padding:0 1rem }
+section { padding:clamp(1rem,4vw,2.25rem); background:white; border:1px solid #d9e2e8; border-radius:14px; margin:1rem 0 }
+.stats { display:flex; flex-wrap:wrap; gap:1rem 3rem; font-weight:650; font-size:1.2rem; padding-bottom:1rem; margin-bottom:1rem; border-bottom:1px solid #d9e2e8 }
+small { display:block; color:#50657a; text-transform:uppercase; font-size:.75rem; font-weight:700; letter-spacing:.09em }
+article,details { padding:1rem 0; border-top:1px solid #d9e2e8 }
+.toc a { display:block; margin:.4rem 0 }
+.item { padding-left:1.3rem; text-indent:-1rem }
+code,pre { font: .92em/1.55 Consolas,monospace; background:#eef3f6; border-radius:4px; padding:.1rem .25rem }
+pre,.alert { white-space:pre-wrap; overflow-wrap:anywhere; padding:1rem; margin:.65rem 0 }
+.minus { background:#fff0ed; color:#872e21 }
+.plus { background:#e3f8ef; color:#095743 }
+.alert { background:#fff5db; color:#7b4606 }
+.table { overflow:auto }
+table { border-collapse:collapse; width:100%; font-size:.95rem }
+td,th { text-align:left; vertical-align:top; padding:.65rem; border:1px solid #ccd8df; min-width:8rem }
+th { background:#ecf2f5 }
+@media(max-width:780px) {
+  html { scroll-padding-top:7rem }
+  nav a { padding:.2rem .45rem; font-size:.85rem }
+  body { font-size:16px }
+  main { padding:0 .5rem }
+}
+@media print { nav { display:none } section { border:0 } .table { overflow:visible } }

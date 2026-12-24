@@ -137,3 +137,17 @@ verified. Personal transcripts and trial files remain outside Git.
 **Decision.** Ready for S4 only. Live reviewer quality, adherence to the
 focused scope, owner effort and usability remain open. Stop after S4 for a
 separate investment decision.
+
+## S4 feedback and P1–P2 scope
+
+The owner reported 30 active minutes and 7/10 each for usability, Requirements
+quality and context consistency, with a recommendation to continue. The
+15-minute and 8/10 targets remain unmet. The owner highlighted PowerShell
+readability and difficulty locating the current draft and changed passages.
+
+P1–P2 add an offline reading view and focused comparison for saved S4 cases.
+BMad's document view at Close does not replay Wizard checkpoints or compare
+successive drafts during review. The local viewer therefore reuses the
+existing journal and assessment checks outside managed BMad paths. No new
+role, model call, approval action or gate rule is introduced. Improvement
+in actual reading time remains unmeasured.

@@ -114,7 +114,9 @@ def launch(role, packet):
 
 class Journal:
     """Append-only local evidence. Always recheck the rubric and files after interactions."""
-    def __init__(self, folder, rubric, context, pin):
+    def __init__(self, folder, rubric, context, pin, *, read_only=False):
+        self.read_only = read_only
+        self.events = []
         self.folder = folder
         self.rubric = rubric
         self.context = context
@@ -139,6 +141,8 @@ class Journal:
         else:
             require(self.index == len(self.before), "Missing step or unexpected trial files")
             self.check()
+            if self.read_only:
+                raise Pause
             try:
                 value = create()
             finally:
@@ -147,6 +151,8 @@ class Journal:
             b1.save(path, item)
             self.before[path.name] = state.fingerprint(json.dumps(item).encode())
             self.check()
+        if self.read_only:
+            self.events.append((name, inputs, item["value"]))
         self.index += 1
         self.head = item["checksum"]
         return item["value"]
@@ -204,7 +210,7 @@ def clarify(questions, index, choices):
         return dict(choice=choice, answer=answer, reason=reason, question=q["question"], owner=b1.OWNER)
 
 
-def decide(report, issues, docs, bundle, last):
+def decide(report, issues, docs, bundle, last, case):
     print(f"{report['total']/100:g}/100 | {report['verdict']} |",
           len(report.get("questions", {})), "clarifications")
     print(plain(report["summary"])[:300])
@@ -218,14 +224,17 @@ def decide(report, issues, docs, bundle, last):
     risk = report.get("risk")
     if risk:
         print("Residual risk", plain(risk))
-    options = ["DETAILS", "READ", "REJECT"]
+    options = ["VIEW", "DETAILS", "READ", "REJECT"]
     if not last:
         options += ["RETURN", "CHALLENGE"]
     if not issues:
         options.append(("ACCEPT-RISK " if risk or assessment.followups(report) else "APPROVE ") + bundle[:10])
     while True:
         command = ask(" / ".join(options) + " / Enter to pause")
-        if command == "DETAILS":
+        if command == "VIEW":
+            from .viewer import open_case
+            open_case(case)
+        elif command == "DETAILS":
             if "narrative" in report:
                 print(plain(report["narrative"]))
                 for name, score in report["scores"].items():
@@ -254,7 +263,7 @@ def run(log):
     for cycle in range(2):
         last = cycle == 1
         if not challenge:
-            task = dict(context=log.context, sources=sources, previous=previous, feedback=feedback,
+            task = dict(context=log.context, sources=sources.copy(), previous=previous, feedback=feedback,
                         rubric=r2.latest(log.rubric, log.context)["criteria"])
             draft = log.step("draft", task, lambda: launch("draft", task))
             require(draft != previous, "Unchanged remediation. Escalate to owner.")
@@ -286,12 +295,14 @@ def run(log):
             b1.confirm("OBSERVED")
             return dict(fresh=True, reviewer=reviewer, owner=b1.OWNER)
 
-        if log.index == len(log.before):
+        if not log.read_only and log.index == len(log.before):
             print(f"Round {cycle+1} | Confirm fresh independent reviewer with only listed inputs.")
         proof = log.step("observed", raw, observe)
         require(proof == dict(fresh=True, reviewer=reviewer, owner=b1.OWNER), "Missing observation")
         bundle = log.head
         if last and issues:
+            if log.read_only:
+                break
             print(f"{report['total']/100:g}/100 |", plain(report["summary"]), plain(issues))
             for key, finding in report["findings"].items():
                 if finding["status"] in assessment.BLOCKING + ("open",):
@@ -305,7 +316,7 @@ def run(log):
                         report.get("narrative", report["summary"])).encode())
             print("Unapproved snapshot for owner review", held)
             break
-        event = log.step("decision", bundle, lambda: decide(report, issues, docs, bundle, last))
+        event = log.step("decision", bundle, lambda: decide(report, issues, docs, bundle, last, log.context["case"]))
         fields(event, "action reason owner bundle", "owner decision")
         action = event["action"]
         require(event["bundle"] == bundle and event["owner"] == b1.OWNER, "Stale decision")
@@ -317,6 +328,8 @@ def run(log):
                     and (not risk or present(event["reason"])), "Approval blocked")
             log.check()
             require(log.index == len(log.before), "Unexpected evidence after approval")
+            if log.read_only:
+                return "Approved synthetic Requirements only"
             export = log.folder.parent / ("approved-" + bundle)
             require(export.resolve() == export, "Linked export")
             export.mkdir(exist_ok=True)

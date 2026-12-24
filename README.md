@@ -2,6 +2,7 @@
 
 A customized BMad v7.2.1 installation that turns rough product ideas into validated, build-ready specifications.
 
+Open a saved S4 trial with `.\Review.cmd` for offline reading and revision comparison.
 For the synthetic Requirements trial, run `.\Wizard.cmd` from PowerShell.
 See the [Windows guide](pdlc/guides/wizard.md) for manual role changes,
 review evidence and limits. The full lifecycle remains a product goal.
