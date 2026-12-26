@@ -73,9 +73,7 @@ def snapshot(folder):
     return {p.name: state.fingerprint(read(folder, p.name) or b"") for p in folder.iterdir()}
 
 
-def launch(role, packet):
-    """Manual session in a fresh directory with only its own task and public inputs."""
-    folder = Path(tempfile.mkdtemp(prefix="pdlc-wizard-"))
+def prepare(folder, role, packet):
     if role == "review":
         guidance = bmad_bridge.review(folder)
         b1.save(folder / "form.json", assessment.form(packet))
@@ -88,22 +86,35 @@ def launch(role, packet):
              "No shell, external access, other sessions, delegation or owner actions.\n")
     b1.save(folder / "AGENTS.md", (rules + task).encode())
     b1.save(folder / "packet.json", packet)
+    return outputs
+
+
+def review_output(files):
+    form = decode(files["report.json"])
+    require(isinstance(form, dict) and "version" in form and "narrative" not in form,
+            "Use the supplied decision form. Preserve both review files.")
+    return dict(form, narrative=files["review.md"].decode("utf-8-sig"))
+
+
+def launch(role, packet):
+    """Manual session in a fresh directory with only its own task and public inputs."""
+    folder = Path(tempfile.mkdtemp(prefix="pdlc-wizard-"))
+    outputs = prepare(folder, role, packet)
     before = snapshot(folder)
     print("Session files", folder)
     print("BMad resources", "John · PRD template" if role == "draft" else "Independent review · edge-case lens")
     print(role.upper(), "| inputs", ", ".join(sorted(before)), "| write", ", ".join(outputs))
     binary = b1.prepare_session("Work per AGENTS.md")
     subprocess.run([binary], cwd=folder, check=True, env=dict(os.environ, OPENCODE_DISABLE_AUTOUPDATE="1"))
+    unexpected = {p.name for p in folder.iterdir()} - set(before) - set(outputs)
+    require(not unexpected, f"Unexpected session files {sorted(unexpected)}. Preserve {folder}")
     after = snapshot(folder)
     require(set(after) == set(before).union(outputs) and all(after[k] == v for k, v in before.items()),
             f"Unexpected session files or changed inputs. Inspect {folder}")
     files = {key: read(folder, key) for key in outputs}
     require(all(files.values()), "Empty agent output")
     if role == "review":
-        form = decode(files["report.json"])
-        require(isinstance(form, dict) and "version" in form and "narrative" not in form,
-                "Use the supplied decision form. Preserve both review files.")
-        return dict(form, narrative=files["review.md"].decode("utf-8-sig"))
+        return review_output(files)
     try:
         summary = bmad_bridge.lint(folder / "requirements.md")
         if summary["total"]:

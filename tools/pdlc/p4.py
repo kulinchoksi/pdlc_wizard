@@ -4,6 +4,9 @@ import os
 import re
 import subprocess
 import sys
+from pathlib import Path
+
+from . import recovery
 
 from . import b1, b2, b2_trial, native, r2, state, viewer, wizard, digest, read, require
 from .owner import Cancelled
@@ -168,7 +171,7 @@ class NativeJournal(wizard.Journal):
         return {**self.intake["documents"], **super().documents(draft, sources)}
 
 
-def main(view=False):
+def main(view=False, recover=None):
     require(sys.stdin.isatty() and sys.stdout.isatty(), "Owner terminal required")
     print("P4 · Synthetic B1 only | Discovery → John → independent review → owner")
     data, watched = intake(b1.CASE)
@@ -179,20 +182,26 @@ def main(view=False):
     brief = " ".join(data["documents"]["sources/idea.md"].split())
     require(r2.line(brief), "B1 idea must fit the R2 brief")
     context = dict(case=CASE, phase="Requirements", brief=brief)
-    if not view and not folder.exists():
+    if not view and recover is None and not folder.exists():
         rubric.mkdir(parents=True, exist_ok=True)
         b1.preserve(rubric / "context.json", context)
         if not r2.latest(rubric, context):
             print("Mary · review and freeze the Requirements rubric only")
-            r2.main(new_case=CASE)
+            discovery = dict(decisions=data["documents"]["_pdlc/input/decision.md"],
+                             obligations=data["approved"]["obligations"])
+            if "authority" in data:
+                discovery["DEC-3"] = data["documents"]["DEC-3"]
+            r2.main(new_case=CASE, discovery=discovery)
     record = r2.latest(rubric, context)
     require(record, "Freeze the P4 rubric first")
-    if view:
+    if view or recover is not None:
         require(folder.is_dir(), "No P4 journal yet")
     else:
         folder.mkdir(parents=True, exist_ok=True)
-    log = NativeJournal(folder, rubric, context, digest(record), data, watched, read_only=view)
-    if view:
+    log = NativeJournal(folder, rubric, context, digest(record), data, watched, read_only=view or recover is not None)
+    if recover is not None:
+        recovery.recover(log, recover)
+    elif view:
         saved, version = viewer.replay_log(log, record["version"])
         viewer.open_snapshot(saved, version)
     else:
@@ -203,8 +212,11 @@ def main(view=False):
 
 if __name__ == "__main__":
     try:
-        require(sys.argv[1:] in ([], ["VIEW"]), "Use P4.cmd or P4.cmd VIEW")
-        main(bool(sys.argv[1:]))
+        if len(sys.argv) == 3 and sys.argv[1] == "RECOVER":
+            main(recover=Path(sys.argv[2]).absolute())
+        else:
+            require(sys.argv[1:] in ([], ["VIEW"]), "Use P4.cmd [VIEW | RECOVER FOLDER]")
+            main(bool(sys.argv[1:]))
     except (wizard.Pause, Cancelled, KeyboardInterrupt, EOFError):
         print("Paused. Reopen P4.cmd.")
     except (ValueError, OSError, KeyError, state.Denied, subprocess.SubprocessError) as error:
