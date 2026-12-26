@@ -86,6 +86,14 @@ Reject unsupported selection or closure, missing mandatory obligations, unresolv
 prerequisites, or contradictory choices. No web research. Score the evaluation's
 quality separately from candidate ratings. Write only report.json and review.md.
 """
+        if packet.get("context", {}).get("phase") == "Design":
+            task = task.replace("synthetic Requirements", "synthetic Design").replace("the PM", "Winston")
+            task += """Review design.md against handoff.md and owner answers. Reject a changed
+selection, lost obligations, unresolved mandatory decisions, token-only coverage,
+or missing safety treatment. Trace each ID to design decisions and observable
+checks. Inspect interfaces, data flows, permissions, failures, retry behavior,
+recovery, money, privacy, accessibility and user states. Do not require later work.
+"""
         outputs = ("report.json", "review.md")
     else:
         task = bmad_bridge.planning(folder) + "\n" + DRAFT
@@ -399,7 +407,7 @@ def run(log):
             b1.preserve(export / "decision.json", dict(event=event, rubric=log.pin,
                         review=raw, packet=request, observation=proof,
                         evidence=log.folder.name, round=cycle+1))
-            if log.context["phase"] == "Options":
+            if log.context["phase"] in ("Options", "Design"):
                 b1.preserve(export / "outcome.json", dict(outcome=log.outcome, bundle=bundle,
                             upstream=log.source["authority"], synthetic=True, downstream_authorized=False))
             print("Approved files", export)

@@ -48,7 +48,9 @@ def verify(folder, request):
             require(files[path.name] == path.read_bytes(), "Stale or altered " + path.name)
     copy = "none"
     if "req.txt" in files:
-        copy = verify_copy(files["req.txt"], request["documents"]["evaluation.md" if "evaluation.md" in request["documents"] else "requirements.md"])
+        docs = request["documents"]
+        name = next(key for key in ("design.md", "evaluation.md", "requirements.md") if key in docs)
+        copy = verify_copy(files["req.txt"], docs[name])
     raw = wizard.review_output(files)
     report = assessment.normalize(raw)
     issues = assessment.check(request, report, request["reviewer"])

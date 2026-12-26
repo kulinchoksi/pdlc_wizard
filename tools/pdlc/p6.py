@@ -55,17 +55,16 @@ def facilities():
     return dict(authority=PIN, obligations={}, documents={"requirements.md": text})
 
 
-def evaluation_template():
+def evaluation_template(template="tech-evaluation", agent="bmad-agent-architect"):
     """Use the installed architect's merged template including project extensions."""
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "template.md"
         skills = bmad_bridge.SKILLS
-        agent = "bmad-agent-architect"
         rows = bmad_bridge.resolve("list_templates.py", "--root", skills,
             "--libraries-of", skills / "bmad-facilitate", "--libraries-of", skills / agent,
-            "--agent", agent, "--template", "tech-evaluation", "--merge", path)["templates"]
-        require(len(rows) == 1 and rows[0]["id"] == "tech-evaluation" and not rows[0]["order_problems"],
-                "Check installed tech-evaluation template")
+            "--agent", agent, "--template", template, "--merge", path)["templates"]
+        require(len(rows) == 1 and rows[0]["id"] == template and not rows[0]["order_problems"],
+                f"Check installed {template} template")
         return path.read_text(encoding="utf-8")
 
 
@@ -182,11 +181,15 @@ Explain any no-build closure. No automatic choice. No later phase is authorized.
 
 ## Merged template
 {spec}"""
+    winston(folder, prompt, "evaluation.md")
+
+
+def winston(folder, prompt, filename):
     path = folder / ("winston-" + digest(prompt)[:16] + ".md")
     b1.preserve(path, prompt.encode())
     print("Fresh project session · Type this prompt, then exit when complete.")
     print("Use bmad-agent-architect (Winston). Follow", path.relative_to(b1.ROOT).as_posix())
-    command = wizard.ask("OPEN / IMPORT existing evaluation.md / Enter to pause")
+    command = wizard.ask(f"OPEN / IMPORT existing {filename} / Enter to pause")
     if command == "OPEN":
         subprocess.run([b1.session_binary()], cwd=b1.ROOT, check=True,
                        env=dict(os.environ, OPENCODE_DISABLE_AUTOUPDATE="1"))
@@ -256,8 +259,7 @@ class OptionsJournal(wizard.Journal):
                 "\n\n" + "\n\n".join(self.source["documents"].values()))
 
 
-def main(case, mode="", session=None):
-    require(sys.stdin.isatty() and sys.stdout.isatty(), "Owner terminal required")
+def intake(case):
     require(case in ("P4", "FACILITIES"), "Choose P4 or FACILITIES")
     if case == "P4":
         source, prior = requirements()
@@ -265,6 +267,12 @@ def main(case, mode="", session=None):
     else:
         source, prior = facilities(), None
         brief = "Meeting room readiness. Simulated approved Requirements fixture only."
+    return source, prior, brief
+
+
+def main(case, mode="", session=None):
+    require(sys.stdin.isatty() and sys.stdout.isatty(), "Owner terminal required")
+    source, prior, brief = intake(case)
     print("P6 · Synthetic Options ·", brief)
     eligible(source)
     key = "p6" + case.lower()
@@ -273,18 +281,23 @@ def main(case, mode="", session=None):
     policy = r2.ROOT / ("case-" + key)
     require(folder.resolve() == folder and policy.resolve() == policy, "Linked Options workspace")
     context = dict(case=key, phase="Options", brief=brief)
+    return trial(folder, policy, context, mode, session, rubric, OptionsJournal, source, prior)
+
+
+def trial(folder, policy, context, mode, session, criteria, journal, source, prior):
     if not mode and not folder.exists():
         policy.mkdir(parents=True, exist_ok=True)
         b1.preserve(policy / "context.json", context)
         if not r2.latest(policy, context):
-            print("Review quality rubric only. Separate candidate ranking:", WEIGHTS)
-            r2.edit(policy, context, rubric(), None)
+            if context["phase"] == "Options":
+                print("Review quality rubric only. Separate candidate ranking:", WEIGHTS)
+            r2.edit(policy, context, criteria(), None)
     record = r2.latest(policy, context)
-    require(record, "Freeze the Options rubric first")
+    require(record, "Freeze the rubric first")
     if not mode:
         folder.mkdir(parents=True, exist_ok=True)
-    require(folder.is_dir(), "No saved Options journal")
-    log = OptionsJournal(folder, policy, context, digest(record), source, prior, read_only=bool(mode))
+    require(folder.is_dir(), "No saved journal")
+    log = journal(folder, policy, context, digest(record), source, prior, read_only=bool(mode))
     if mode == "VIEW":
         viewer.open_snapshot(*viewer.replay_log(log, record["version"]))
     elif mode == "RECOVER":

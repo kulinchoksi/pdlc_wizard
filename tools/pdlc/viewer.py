@@ -125,8 +125,10 @@ def page(log, rubric_version):
     case = escape(log.context["case"])
     state = status(current, len(rounds) == 2)
     options = log.context["phase"] == "Options"
-    phase = "Options" if options else "Requirements"
+    phase = log.context["phase"]
     files = {"evaluation.md": "Evaluation", "handoff.md": "Handoff"} if options else FILES
+    if phase == "Design":
+        files = {"design.md": "Design", "handoff.md": "Handoff"}
     first = next(iter(files))[:-3]
     if answers and answers[-1][1]["choice"] == "DEFER":
         state = "Paused · owner clarification deferred"
@@ -185,6 +187,10 @@ def page(log, rubric_version):
         notice = "Recheck with P6.cmd " + log.context["case"][2:].upper() + " VIEW"
         summary = (f"<p><b>Winston · {escape(log.outcome)}</b> · Synthetic only</p>"
                    f"<p>Candidate ranking · {escape(log.ranking)}</p>"
+                   f"<p>{inline(log.context['brief'])}</p>" + summary)
+    if phase == "Design":
+        notice = "Recheck with P7.cmd " + log.context["case"][2:].upper() + " VIEW"
+        summary = (f"<p>Winston · {escape(log.outcome)} · No later phase authorized</p>"
                    f"<p>{inline(log.context['brief'])}</p>" + summary)
     if hasattr(log, "intake"):
         source = log.intake["approved"]["discovery_bundle"][:12]

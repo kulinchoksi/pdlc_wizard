@@ -50,10 +50,11 @@ def check(packet, report, reviewer, producer="john"):
     else:
         result = decision(packet, report)
         blocking = BLOCKING
-    if packet.get("context", {}).get("phase") == "Options":
+    phase = packet.get("context", {}).get("phase")
+    if phase in ("Options", "Design"):
         producer = "winston"
     issues = review_gate.evaluate(result, candidate=packet["candidate"], reviewer=reviewer,
-                                  excluded=(producer, b1.OWNER, "proposer"),
+                                  excluded=(producer, b1.OWNER, "proposer") + (("sally",) if phase == "Design" else ()),
                                   threshold=packet["policy"]["threshold"])
     questions = report.get("questions", {})
     require(isinstance(questions, dict) and len(questions) <= 5, "Invalid question batch")

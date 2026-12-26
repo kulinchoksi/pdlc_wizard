@@ -172,7 +172,9 @@ def collect(log, actions, questions, bundle):
     </style>""", 1)
 
     def page(error):
-        scope = "Requirements" if log.context["phase"] != "Options" else "Options · " + saved.outcome
+        scope = log.context["phase"]
+        if scope in ("Options", "Design"):
+            scope += " · " + saved.outcome
         panel = form(actions, questions, error, scope)
         if error:
             return html.replace("<main>", "<main>" + panel, 1)
