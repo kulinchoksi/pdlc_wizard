@@ -50,6 +50,7 @@ Compare the existing desk process and alternatives.
 Reuse cost unknown. Paper sheets remain the fallback.
 ## Recommendation
 Choice: {choice}
+{"Disposition: close" if choice == "no-build" else ""}
 Reason: Preserve paper fallback and verify monthly.
 """
 
@@ -186,3 +187,53 @@ class Options(unittest.TestCase):
             with patch("builtins.input", answer("IMPORT")), patch.object(wizard, "launch", self.fail):
                 recovery.recover(self.log().reader(), session)
             self.assertIn("Select reuse", self.run_case("OBSERVED", "SIGN", agent=self.fail))
+
+    def test_facilities_import(self):
+        # Supplied Windows tables and recommendation with scaffolding for omitted sections.
+        from pathlib import Path
+        text = Path(__file__).with_name("facilities-evaluation.md").read_text(encoding="utf8")
+        self.assertEqual(p6.recommendation(text), ("no-build", {
+            "build": 150, "buy": None, "reuse": 240, "process": 390, "no-build": 460}))
+        raw = text.replace("\n", "\r\n").encode("utf-8-sig")
+        self.path.write_bytes(raw)
+
+        def stop_before_review(role, packet):
+            self.assertEqual(role, "review")
+            self.assertEqual(packet["documents"]["evaluation.md"].encode(), raw)
+            self.assertIn("initiative remains open", packet["documents"]["handoff.md"])
+            raise wizard.Pause
+
+        with patch.object(p6.b1, "session_binary", self.fail), self.assertRaises(wizard.Pause):
+            self.run_case("IMPORT", agent=stop_before_review)
+        self.assertEqual(self.path.read_bytes(), raw)
+        self.assertFalse(list(self.folder.glob("approved-*")))
+        self.assertIn("initiative remains open", self.run_case("OBSERVED", "SIGN"))
+        html = p6.viewer.page(*p6.viewer.replay_log(self.log().reader(), 1))
+        self.assertIn("initiative remains open", html)
+        self.assertNotIn("Close without a build", html)
+        export = next(self.folder.glob("approved-*"))
+        outcome = p6.json.loads((export / "outcome.json").read_text())
+        self.assertFalse(outcome["downstream_authorized"])
+        self.assertIn("monitoring", outcome["outcome"])
+        self.assertEqual(self.path.read_bytes(), raw)
+
+    def test_ambiguous_import(self):
+        text = document("no-build")
+        header = next(line for line in text.splitlines() if line.startswith("| Path"))
+        for bad in (text.replace("tech-evaluation", "prd"), text.replace("---\n", "", 1),
+                    text.replace(header, header + "\n" + header),
+                    text.replace("Fit | Safety", "Safety | Fit"),
+                    text.replace("Disposition: close", "Disposition: close\nDisposition: monitor"),
+                    text.replace("Disposition: close", "Disposition: maybe"),
+                    text.replace("Choice: no-build", "Choice: reuse"),
+                    text.replace("## Candidates", "## Unknown"),
+                    text.replace("| build | exclude", "| build | compare")):
+            with self.subTest(bad=bad), self.assertRaises(Invalid):
+                p6.recommendation(bad)
+
+    def test_closure_requires_visible_recommendation_disposition(self):
+        text = document("no-build").replace("Disposition: close", "")
+        for variant in (text, text.replace("status: draft", "Disposition: close"),
+                        text + "<!-- Disposition: close -->", text + "Disposition: monitor"):
+            self.assertIn("initiative remains open", p6.evaluate_options(variant)[2])
+        self.assertEqual(p6.evaluate_options(text + "Disposition: close")[2], "Close without a build")

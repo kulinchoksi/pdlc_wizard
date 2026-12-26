@@ -79,23 +79,52 @@ def rubric():
         ("safety", 15, "Evidence recovery, money, privacy and access for the proposed outcome."))}
 
 
-def recommendation(text):
-    """Verify the decision envelope. A reviewer judges the comparative evidence."""
-    header, sep, body = text.removeprefix("\ufeff").replace("\r\n", "\n").partition("\n---\n")
-    require(sep and header.startswith("---\n") and
-            re.findall(r"^template: *(.*)$", header, re.M) == ["tech-evaluation"],
-            "Expected native template: tech-evaluation")
+def comparison_rows(section):
+    """Only the comparison table supplies candidate scores."""
+    lines = section.splitlines()
+
+    def cells(line):
+        return [v.strip() for v in line.strip().strip("|").split("|")]
+
+    tables = []
+    for i, line in enumerate(lines):
+        header = [v.lower() for v in cells(line)]
+        if header[:2] == ["path", "status"]:
+            require(header[2:6] == ["fit", "safety", "cost", "reversibility"]
+                    and len(header) == 7 and header[-1] in ("evidence", "evidence or exclusion reason"),
+                    "Check comparison column headings")
+            tables.append(i)
+    require(len(tables) == 1, "Expected one Path / Status comparison table")
+    start = tables[0] + 1
+    divider = cells(lines[start]) if start < len(lines) else []
+    require(len(divider) == 7 and all(re.fullmatch(":?-{3,}:?", v) for v in divider),
+            "Missing comparison table divider")
+    for line in lines[start+1:]:
+        if "|" not in line:
+            break
+        yield cells(line)
+
+
+def evaluate_options(text):
+    """Verify the decision envelope without altering the submitted Markdown."""
+    body = text.removeprefix("\ufeff").replace("\r\n", "\n").lstrip()
+    if body.startswith("---"):
+        header, sep, body = body.partition("\n---\n")
+        require(sep and header.startswith("---\n") and
+                re.findall(r"^template: *(.*)$", header, re.M) == ["tech-evaluation"],
+                "Expected native template: tech-evaluation")
+    else:
+        require(body.startswith("# ") and not re.search(r"^template:", body, re.M | re.I),
+                "Expected a titled evaluation or native template: tech-evaluation")
     sections = native.sections(native.visible(body))
     for title in ("Decision scope and disqualifiers", "Candidates", "Evaluation matrix",
                   "TCO and lock-in", "Recommendation"):
         require(sections.get(title), "Missing " + title)
     matrix = {}
-    for line in sections["Evaluation matrix"].splitlines():
-        cells = [v.strip() for v in line.strip().strip("|").split("|")]
+    for cells in comparison_rows(sections["Evaluation matrix"]):
         key = cells[0].lower()
-        if key not in OPTIONS:
-            continue
-        require(key not in matrix and len(cells) == 7 and cells[-1], "Check matrix row " + key)
+        require(key in OPTIONS and key not in matrix and len(cells) == 7 and cells[-1],
+                "Check matrix row " + key)
         if cells[1].lower() == "exclude":
             matrix[key] = None
         else:
@@ -110,7 +139,21 @@ def recommendation(text):
     section = sections["Recommendation"]
     require(re.search(r"^Choice: *" + choice + r" *$", section, re.M | re.I)
             and re.search(r"^Reason: *\S.+", section, re.M), "Give Choice and Reason in Recommendation")
-    return choice, matrix
+    dispositions = re.findall(r"^Disposition: *(.*)$", native.visible(body), re.M | re.I)
+    if dispositions:
+        require(choice == "no-build" and dispositions in (["monitor"], ["close"])
+                and re.search(r"^Disposition: *(monitor|close)$", section, re.M | re.I),
+                "Give one no-build disposition in Recommendation")
+    outcome = "Select " + choice
+    if choice == "no-build":
+        outcome = ("Close without a build" if dispositions == ["close"] else
+                   "Keep current process with monitoring (initiative remains open)")
+    return choice, matrix, outcome
+
+
+def recommendation(text):
+    """Keep the original two-value diagnostic interface."""
+    return evaluate_options(text)[:2]
 
 
 def author(folder, task, source):
@@ -131,6 +174,7 @@ Assess all four safety dimensions. State verification, fallback and revisit trig
 In Recommendation write two plain lines, replacing the placeholders:
 Choice: <one exact path key>
 Reason: <justification including trade-offs and any departure from ranking>
+For no-build only, add one line: Disposition: monitor or Disposition: close.
 Explain any no-build closure. No automatic choice. No later phase is authorized.
 
 ## Source and review context
@@ -183,16 +227,23 @@ class OptionsJournal(wizard.Journal):
             raw = read(self.folder.parent, "evaluation.md")
             require(raw, "Missing evaluation.md")
             text = raw.decode("utf-8")
-            recommendation(text)
             require(text != task["previous"].get("evaluation.md"), "Unchanged revision")
             self.expected = raw
-            return {"evaluation.md": text, "handoff.md": self.handoff()}
+            _, _, outcome = evaluate_options(text)
+            return {"evaluation.md": text, "handoff.md": self.handoff() +
+                    "\n\nProposed Options decision · " + outcome}
 
         draft = self.step("draft", task, capture)
-        require(draft["handoff.md"] == self.handoff(), "Changed upstream handoff")
         self.expected = draft["evaluation.md"].encode()
-        choice, matrix = recommendation(draft["evaluation.md"])
-        self.outcome = ("Close without a build" if choice == "no-build" else "Select " + choice)
+        choice, matrix, self.outcome = evaluate_options(draft["evaluation.md"])
+        if draft["handoff.md"] == self.handoff():
+            # Original P6 journals bound no-build to closure. Never silently
+            # reinterpret that approval as a monitoring decision.
+            if choice == "no-build":
+                self.outcome = "Close without a build"
+        else:
+            require(draft["handoff.md"] == self.handoff() + "\n\nProposed Options decision · " +
+                    self.outcome, "Changed upstream handoff")
         ranked = sorted(matrix.items(), key=lambda item: item[1] or 0, reverse=True)
         self.ranking = " · ".join(f"{k} {v/100:g}/5" if v else f"{k} excluded" for k, v in ranked)
         return draft
