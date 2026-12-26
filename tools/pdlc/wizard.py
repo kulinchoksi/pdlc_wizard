@@ -94,6 +94,15 @@ or missing safety treatment. Trace each ID to design decisions and observable
 checks. Inspect interfaces, data flows, permissions, failures, retry behavior,
 recovery, money, privacy, accessibility and user states. Do not require later work.
 """
+        if packet.get("context", {}).get("phase") == "Planning":
+            task = task.replace("synthetic Requirements", "synthetic Planning").replace("the PM", "Sofia")
+            task += """Assess the proposed plan, never authorize work. Compare tickets.toml and
+plan.md to handoff.md. Reject lost scope, nominal-only ID coverage, missing checks,
+unresolved delivery sequencing, or any bypass of mandatory holds. Verify F-6
+lost response after deduplication, resolution and retry, F-1, interface owners,
+all remaining obligations, and OBL-1. Check vertical slices and test feasibility.
+A plan can pass while implementation remains on HOLD. Never mark a hold cleared.
+"""
         outputs = ("report.json", "review.md")
     else:
         task = bmad_bridge.planning(folder) + "\n" + DRAFT
@@ -284,6 +293,8 @@ def decide(report, issues, docs, bundle, last, log):
     if log.context["phase"] == "Options":
         print("Proposed decision ·", log.outcome, "| Synthetic only")
         print("Candidate ranking ·", log.ranking)
+    if log.context["phase"] == "Planning":
+        print("Record plan only ·", log.outcome)
     actions = available(issues, last, risk or assessment.followups(report), bundle)
     options = ["BROWSER", "VIEW", "DETAILS", "READ", *actions]
     while True:
@@ -407,9 +418,11 @@ def run(log):
             b1.preserve(export / "decision.json", dict(event=event, rubric=log.pin,
                         review=raw, packet=request, observation=proof,
                         evidence=log.folder.name, round=cycle+1))
-            if log.context["phase"] in ("Options", "Design"):
+            if log.context["phase"] in ("Options", "Design", "Planning"):
                 b1.preserve(export / "outcome.json", dict(outcome=log.outcome, bundle=bundle,
                             upstream=log.source["authority"], synthetic=True, downstream_authorized=False))
+            if log.context["phase"] == "Planning":
+                b1.preserve(export / "readiness.json", log.readiness(bundle, followups))
             print("Approved files", export)
             return log.approved_message()
         require(action in ("RETURN", "CHALLENGE") and not last, "Invalid decision")

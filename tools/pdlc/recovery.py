@@ -49,7 +49,7 @@ def verify(folder, request):
     copy = "none"
     if "req.txt" in files:
         docs = request["documents"]
-        name = next(key for key in ("design.md", "evaluation.md", "requirements.md") if key in docs)
+        name = next(key for key in ("plan.md", "design.md", "evaluation.md", "requirements.md") if key in docs)
         copy = verify_copy(files["req.txt"], docs[name])
     raw = wizard.review_output(files)
     report = assessment.normalize(raw)

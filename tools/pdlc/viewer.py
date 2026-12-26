@@ -129,6 +129,9 @@ def page(log, rubric_version):
     files = {"evaluation.md": "Evaluation", "handoff.md": "Handoff"} if options else FILES
     if phase == "Design":
         files = {"design.md": "Design", "handoff.md": "Handoff"}
+    if phase == "Planning":
+        files = {"plan.md": "Plan", "handoff.md": "Handoff"}
+        state = "Plan only · " + state
     first = next(iter(files))[:-3]
     if answers and answers[-1][1]["choice"] == "DEFER":
         state = "Paused · owner clarification deferred"
@@ -192,6 +195,9 @@ def page(log, rubric_version):
         notice = "Recheck with P7.cmd " + log.context["case"][2:].upper() + " VIEW"
         summary = (f"<p>Winston · {escape(log.outcome)} · No later phase authorized</p>"
                    f"<p>{inline(log.context['brief'])}</p>" + summary)
+    if phase == "Planning":
+        notice = "Recheck with P8.cmd VIEW"
+        summary = f"<p class='alert'>Sofia · {escape(log.outcome)} · No execution authorized</p>" + summary
     if hasattr(log, "intake"):
         source = log.intake["approved"]["discovery_bundle"][:12]
         notice = "Recheck with P4.cmd VIEW after changes"

@@ -53,6 +53,8 @@ def check(packet, report, reviewer, producer="john"):
     phase = packet.get("context", {}).get("phase")
     if phase in ("Options", "Design"):
         producer = "winston"
+    if phase == "Planning":
+        producer = "sofia"
     issues = review_gate.evaluate(result, candidate=packet["candidate"], reviewer=reviewer,
                                   excluded=(producer, b1.OWNER, "proposer") + (("sally",) if phase == "Design" else ()),
                                   threshold=packet["policy"]["threshold"])

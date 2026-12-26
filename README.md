@@ -3,6 +3,7 @@
 A customized BMad v7.2.1 installation that turns rough product ideas into validated, build-ready specifications.
 
 Open a saved S4 trial with `.\Review.cmd` for offline reading and revision comparison.
+For the stockroom planning and readiness trial, see [P8](pdlc/guides/p8.md).
 For the synthetic Solution Design trial, see [P7](pdlc/guides/p7.md).
 For the synthetic Options decision, see [P6](pdlc/guides/p6.md).
 For the approved B1 Discovery to native PRD trial, see [P4](pdlc/guides/p4.md).
