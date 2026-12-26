@@ -78,6 +78,14 @@ def prepare(folder, role, packet):
         guidance = bmad_bridge.review(folder)
         b1.save(folder / "form.json", assessment.form(packet))
         task = guidance + "\n" + REVIEW
+        if packet.get("context", {}).get("phase") == "Options":
+            task = task.replace("synthetic Requirements", "synthetic Options").replace("the PM", "Winston")
+            task += """Review evaluation.md against handoff.md and owner answers. Check all five
+paths, disqualifiers, evidence, unknown costs, weighted ranking, lock-in and rationale.
+Reject unsupported selection or closure, missing mandatory obligations, unresolved
+prerequisites, or contradictory choices. No web research. Score the evaluation's
+quality separately from candidate ratings. Write only report.json and review.md.
+"""
         outputs = ("report.json", "review.md")
     else:
         task = bmad_bridge.planning(folder) + "\n" + DRAFT
@@ -143,6 +151,9 @@ class Journal:
         require(snapshot(self.folder) == self.before, "Evidence changed during session")
         require(digest(r2.latest(self.rubric, self.context)) == self.pin, "Rubric changed")
 
+    def approved_message(self):
+        return "Approved synthetic Requirements only"
+
     def draft(self, task):
         draft = self.step("draft", task, lambda: launch("draft", task))
         require(draft != task["previous"], "Unchanged remediation. Escalate to owner.")
@@ -184,7 +195,7 @@ class Journal:
 
 def draft_gaps(task, draft):
     # Native imports already validate approved path references instead of S-tags.
-    if "discovery" in task:
+    if "discovery" in task or "upstream" in task:
         return []
     return trace_gaps(task["sources"], draft)
 
@@ -262,6 +273,9 @@ def decide(report, issues, docs, bundle, last, log):
     risk = report.get("risk")
     if risk:
         print("Residual risk", plain(risk))
+    if log.context["phase"] == "Options":
+        print("Proposed decision ·", log.outcome, "| Synthetic only")
+        print("Candidate ranking ·", log.ranking)
     actions = available(issues, last, risk or assessment.followups(report), bundle)
     options = ["BROWSER", "VIEW", "DETAILS", "READ", *actions]
     while True:
@@ -339,6 +353,7 @@ def run(log):
         require(proof == dict(fresh=True, reviewer=reviewer, owner=b1.OWNER), "Missing observation")
         bundle = log.head
         if last and issues:
+            log.check()
             if log.read_only:
                 break
             print(f"{report['total']/100:g}/100 |", plain(report["summary"]), plain(issues))
@@ -367,7 +382,7 @@ def run(log):
             log.check()
             require(log.index == len(log.before), "Unexpected evidence after approval")
             if log.read_only:
-                return "Approved synthetic Requirements only"
+                return log.approved_message()
             export = log.folder.parent / ("approved-" + bundle)
             require(export.resolve() == export, "Linked export")
             export.mkdir(exist_ok=True)
@@ -384,8 +399,11 @@ def run(log):
             b1.preserve(export / "decision.json", dict(event=event, rubric=log.pin,
                         review=raw, packet=request, observation=proof,
                         evidence=log.folder.name, round=cycle+1))
+            if log.context["phase"] == "Options":
+                b1.preserve(export / "outcome.json", dict(outcome=log.outcome, bundle=bundle,
+                            upstream=log.source["authority"], synthetic=True, downstream_authorized=False))
             print("Approved files", export)
-            return "Approved synthetic Requirements only"
+            return log.approved_message()
         require(action in ("RETURN", "CHALLENGE") and not last, "Invalid decision")
         history = {key: item["impact"] for key, item in report["findings"].items()}
         challenge = event["reason"] if action == "CHALLENGE" else None

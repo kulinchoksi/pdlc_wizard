@@ -48,7 +48,7 @@ def verify(folder, request):
             require(files[path.name] == path.read_bytes(), "Stale or altered " + path.name)
     copy = "none"
     if "req.txt" in files:
-        copy = verify_copy(files["req.txt"], request["documents"]["requirements.md"])
+        copy = verify_copy(files["req.txt"], request["documents"]["evaluation.md" if "evaluation.md" in request["documents"] else "requirements.md"])
     raw = wizard.review_output(files)
     report = assessment.normalize(raw)
     issues = assessment.check(request, report, request["reviewer"])
@@ -74,7 +74,7 @@ def recover(log, folder):
     log.check()
     files, raw, copy = verify(folder, request)
     print("Confirm a fresh reviewer used only authorized inputs, no producer chat or external help.")
-    print("Any req.txt is an extra output. Confirm it was only a local PRD copy. If unsure, pause.")
+    print("Any req.txt is an extra output. Confirm it was only a local document copy. If unsure, pause.")
     b1.confirm("IMPORT")
     require(files == evidence(folder), "Session changed during confirmation")
     log.check()
@@ -86,4 +86,4 @@ def recover(log, folder):
         log.step("review", request, lambda: raw)
     finally:
         log.read_only = True
-    print("Review imported only. Run P4.cmd to confirm observation and decide.")
+    print("Review imported only. Resume the same case to confirm observation and decide.")

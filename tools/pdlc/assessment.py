@@ -50,6 +50,8 @@ def check(packet, report, reviewer, producer="john"):
     else:
         result = decision(packet, report)
         blocking = BLOCKING
+    if packet.get("context", {}).get("phase") == "Options":
+        producer = "winston"
     issues = review_gate.evaluate(result, candidate=packet["candidate"], reviewer=reviewer,
                                   excluded=(producer, b1.OWNER, "proposer"),
                                   threshold=packet["policy"]["threshold"])

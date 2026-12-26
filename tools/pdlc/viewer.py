@@ -77,7 +77,7 @@ def status(current, last):
     return "Owner decision pending"
 
 
-def findings(report, docs, indices):
+def findings(report, docs, indices, files=FILES):
     rows = []
     order = ("critical", "blocking", "open", "deferrable", "advisory", "verified", "dismissed")
     def priority(pair):
@@ -87,13 +87,13 @@ def findings(report, docs, indices):
     for key, item in sorted(report["findings"].items(), key=priority):
         links = []
         for ref in b2.texts(item["evidence"]):
-            if ref in FILES:
+            if ref in files:
                 target = ref[:-3]
                 matches = {indices[ref][i] for i, line in enumerate(docs[ref].splitlines())
                            if re.search(r"(?<![\w-])" + re.escape(key) + r"(?![\w-])", line)}
                 if len(matches) == 1:
                     target = next(iter(matches))[0]
-                links.append(f'<a href="#{target}">{FILES[ref]}</a>')
+                links.append(f'<a href="#{target}">{files[ref]}</a>')
             else:
                 links.append(f'<a href="#history">{escape(ref)}</a>')
         detail = ""
@@ -124,11 +124,15 @@ def page(log, rubric_version):
     current, docs = rounds[-1], drafts[-1]
     case = escape(log.context["case"])
     state = status(current, len(rounds) == 2)
+    options = log.context["phase"] == "Options"
+    phase = "Options" if options else "Requirements"
+    files = {"evaluation.md": "Evaluation", "handoff.md": "Handoff"} if options else FILES
+    first = next(iter(files))[:-3]
     if answers and answers[-1][1]["choice"] == "DEFER":
         state = "Paused · owner clarification deferred"
     body, indices, diffs = [], {}, []
     count = 0
-    for name, label in FILES.items():
+    for name, label in files.items():
         prefix = name[:-3]
         content, indices[name] = document(docs[name], prefix)
         body.append(f'<section id="{prefix}"><small>Latest · v{len(drafts)}</small><h2>{label}</h2>{content}</section>')
@@ -154,7 +158,7 @@ def page(log, rubric_version):
     for key, answer in answers:
         history.append(f'<p><b>{escape(key)} · {inline(answer["question"])}</b><br>'
                        f'{inline(answer["answer"])} · {inline(answer["reason"])}</p>')
-    for name, label in FILES.items():
+    for name, label in files.items():
         if len(drafts) > 1:
             history.append(f'<details><summary>Superseded · {label} v1</summary>'
                            + document(drafts[0][name], "old-" + name[:-3])[0] + "</details>")
@@ -170,13 +174,18 @@ def page(log, rubric_version):
         pending = len(items) - resolved
         summary += (f'<p><a href="#findings">{pending} outstanding · {resolved} resolved</a>'
                     f' · {len(report.get("questions", {}))} clarification questions</p>')
-        details = (findings(report, docs, indices)
+        details = (findings(report, docs, indices, files)
                    + '<details><summary>Full review, safety and scores</summary>'
                    + assessment_text(report, "review") + "</details>")
     blockers = current.get("issues", current["gaps"])
     if blockers:
         summary += '<p class="alert">' + escape(" · ".join(blockers)) + "</p>"
     notice = "Reopen Review.cmd after changes"
+    if options:
+        notice = "Recheck with P6.cmd " + log.context["case"][2:].upper() + " VIEW"
+        summary = (f"<p><b>Winston · {escape(log.outcome)}</b> · Synthetic only</p>"
+                   f"<p>Candidate ranking · {escape(log.ranking)}</p>"
+                   f"<p>{inline(log.context['brief'])}</p>" + summary)
     if hasattr(log, "intake"):
         source = log.intake["approved"]["discovery_bundle"][:12]
         notice = "Recheck with P4.cmd VIEW after changes"
@@ -190,16 +199,16 @@ def page(log, rubric_version):
 <html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{case} · Requirements · v{len(drafts)}</title><style>{css}</style></head>
-<body><header id="summary"><b>PDLC Wizard</b> / Synthetic Requirements / {case}
+<title>{case} · {phase} · v{len(drafts)}</title><style>{css}</style></head>
+<body><header id="summary"><b>PDLC Wizard</b> / Synthetic {phase} / {case}
 <h1>{state}</h1>Read-only snapshot · {log.head[:10]} · {notice}</header>
 <nav><a href="#summary">Summary</a><a href="#changes">Changes ({count})</a>
-<a href="#findings">Findings</a><a href="#requirements">Requirements</a>
+<a href="#findings">Findings</a><a href="#{first}">{files[first+".md"]}</a>
 <a href="#handoff">Handoff</a><a href="#history">History</a></nav>
 <main><section><div class="stats"><div><small>Latest draft</small>v{len(drafts)}</div>
 <div><small>Review · round {len(rounds)}</small>{score}</div>
 <div><small>Rubric</small>v{rubric_version}</div></div>{summary}
-<a href="#{'changes' if count else 'findings' if report else 'requirements'}">Start reading →</a>
+<a href="#{'changes' if count else 'findings' if report else first}">Start reading →</a>
 </section><section id="changes"><h2>Changes since previous draft</h2>{"".join(diffs)}</section>
 <section id="findings"><h2>Findings</h2>{details}</section>{"".join(body)}
 <section id="history"><h2>History</h2>{"".join(history)}</section></main></body></html>"""

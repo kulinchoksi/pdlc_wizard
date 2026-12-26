@@ -51,9 +51,9 @@ def parse(data, actions, questions, bundle):
     return dict(action=verb, reason=reason, bundle=bundle, owner=b1.OWNER), answers
 
 
-def form(actions, questions, error):
+def form(actions, questions, error, scope="Requirements"):
     out = ['<section id="decision"><h2>Owner decision</h2>',
-           '<p>Only synthetic Requirements are in scope. Choose Pause to leave this step unsaved.</p>']
+           f'<p>Synthetic {escape(scope)} only. Choose Pause to leave this step unsaved.</p>']
     if error:
         out.append(f'<p role="alert" class="alert">{escape(error)}. Go back in your browser to correct the form.</p>')
     out.append('<form method="post" autocomplete="off">')
@@ -172,7 +172,8 @@ def collect(log, actions, questions, bundle):
     </style>""", 1)
 
     def page(error):
-        panel = form(actions, questions, error)
+        scope = "Requirements" if log.context["phase"] != "Options" else "Options · " + saved.outcome
+        panel = form(actions, questions, error, scope)
         if error:
             return html.replace("<main>", "<main>" + panel, 1)
         return html.replace('<section id="changes">', panel + '<section id="changes">', 1)
