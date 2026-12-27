@@ -24,18 +24,48 @@ def ids(text):
     return set(ID.findall(native.visible(text)))
 
 
+# Ignore only explicit historical mentions, never the ID elsewhere in the register.
+HISTORICAL = re.compile(
+    r"\bOBL-\d+\s*(?:\||:)\s*removed\b[^|\n;]*\bper owner direction\b"
+    r"|\bno separate OBL-\d+ (?:business )?obligation is retained\b", re.I)
+
+
+def table_cells(line):
+    return [v.strip().strip("*`") for v in line.strip().strip("|").split("|")]
+
+
 def obligations(text, known):
     """Only owner-approved declarations introduce obligations. References cannot close them."""
     found = {}
     visible = native.visible(text)
+    header = None
+    bordered = False
+    previous = []
     for line in visible.splitlines():
-        cells = [v.strip().strip("*`") for v in line.strip().strip("|").split("|")]
+        cells = table_cells(line)
+        border = line.lstrip().startswith("|")
+        if len(cells) == 3 and all(re.fullmatch(r":?-{3,}:?", c) for c in cells):
+            header = previous if len(previous) == 3 else None
+            bordered = border
+        elif len(cells) != 3 or border != bordered:
+            header = None
+        previous = cells
         if len(cells) == 3 and DUTY.fullmatch(cells[0]):
             key, owner, action = cells
+            # Reconciliation tables describe evidence and status. Their IDs still
+            # require a declaration. Standalone rows and owner tables bind duties.
+            owner_column = header and re.search(r"\b(owner|assignee|responsible)\b", header[1], re.I)
+            status_column = header and re.search(r"\b(status|reconciliation|disposition)\b", header[2], re.I)
+            # A table may have a custom heading or no heading in an excerpt.
+            status_note = (border
+                           and re.match(r"[^*|]*\bopen\.\*\*", action, re.I)
+                           and "**Boundary:" in action)
+            if not owner_column and (status_column or status_note):
+                continue
             require(owner and action and key not in found, "Check obligation " + key)
             found[key] = dict(owner=owner, action=action)
             require(key not in known or found[key] == known[key], "Do not redefine " + key)
-    missing = set(DUTY.findall(visible)) - found.keys() - known.keys()
+    missing = set(DUTY.findall(HISTORICAL.sub("", visible))) - found.keys() - known.keys()
     require(not missing, "Declare ID | owner | required evidence for " + ", ".join(sorted(missing)))
     return found
 

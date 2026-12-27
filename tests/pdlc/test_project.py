@@ -268,3 +268,50 @@ class Workflow(unittest.TestCase):
         records, logs = p.replay(self.base)
         self.assertIn("every morning", records[0]["text"])
         self.assertEqual(len({v for k, _, v in logs[0].events if k == "session"}), 2)
+
+
+class ObligationCompatibility(unittest.TestCase):
+    def test_lending_extract(self):
+        # Synthetic lines from the Windows Discovery run, including wrapped table rows.
+        document = """| OBL-8 | Removed as a separate business obligation per owner direction; governance carry-forward is preserved |
+| OBL-1 | Current process: shared Excel maintained by three staff | **Partially evidenced; narrowed and open.** Exact apps unknown. **Boundary: before Options** |
+| OBL-5 | No backup, restore or rollback evidence supplied | **Open.** Restore-test evidence. **Boundary: before real data** |
+
+OBL-1 | Equipment desk lead | Confirm available apps.
+OBL-5 | IT/records owner | Restore-test evidence.
+
+No separate OBL-8 business obligation is retained.
+OBL-8: removed per owner direction; obligation-register governance retained."""
+        expected = {"OBL-1": dict(owner="Equipment desk lead", action="Confirm available apps."),
+                    "OBL-5": dict(owner="IT/records owner", action="Restore-test evidence.")}
+        self.assertEqual(p.lifecycle.obligations(document, {}), expected)
+        with self.assertRaisesRegex(Invalid, "OBL-8"):
+            p.lifecycle.obligations(document + "\nOBL-8 remains mandatory", {})
+
+    def test_status_table_requires_authority(self):
+        status = """| ID | Evidence | Status |
+| --- | --- | --- |
+| OBL-2 | No rehearsal supplied | Open |
+"""
+        with self.assertRaisesRegex(Invalid, "OBL-2"):
+            p.lifecycle.obligations(status, {})
+        known = {"OBL-2": dict(owner="IT", action="Test restore")}
+        self.assertEqual(p.lifecycle.obligations(status, known), {})
+        self.assertEqual(p.lifecycle.obligations(status + "OBL-2 | IT | Test restore", {}), known)
+        declaration = """| ID | Owner | Required evidence |
+| --- | --- | --- |
+| OBL-2 | IT | Test restore |
+"""
+        self.assertEqual(p.lifecycle.obligations(status + declaration, {}), known)
+        for conflict in ("OBL-2 | Legal | Sign off", "| OBL-2 | IT | Other proof |",
+                         "OBL-2 | | Test restore"):
+            with self.subTest(conflict=conflict), self.assertRaisesRegex(Invalid, "OBL-2"):
+                p.lifecycle.obligations(declaration + "\n" + conflict, {})
+        with self.assertRaisesRegex(Invalid, "redefine"):
+            p.lifecycle.obligations("OBL-2 | Legal | Sign off", known)
+
+    def test_removal_cannot_clear_approved_obligation(self):
+        known = {"OBL-8": dict(owner="IT", action="Test restore")}
+        rows = p.lifecycle.obligations("OBL-8: removed per owner direction", known)
+        self.assertEqual(p.register([dict(duties=known, verified={}),
+                                     dict(duties=rows, verified={})], []), known)
