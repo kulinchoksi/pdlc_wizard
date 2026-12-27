@@ -71,7 +71,7 @@ def inventory(source):
     return sorted(ids)
 
 
-def validate(text, source):
+def validate(text, source, *, required=None):
     body = text.removeprefix("\ufeff").replace("\r\n", "\n").lstrip()
     if body.startswith("---"):
         header, sep, body = body.partition("\n---\n")
@@ -92,7 +92,10 @@ def validate(text, source):
     content = "\n".join(value for title, value in sections.items()
                         if title.casefold() != "table of contents")
     content = re.sub(r"^#.*$", "", content, flags=re.M)
-    missing = set(inventory(source)) - set(ID.findall(content))
+    if required is None:
+        missing = set(inventory(source)) - set(ID.findall(content))
+    else:
+        missing = {k for k in required if not re.search(r"(?<![\w.-])" + re.escape(k) + r"(?![\w-]|\.\d)", content)}
     require(not missing, "Missing design references " + ", ".join(sorted(missing)))
     posture = sections["Operational and security posture"]
     for name in SAFETY:

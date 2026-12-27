@@ -51,6 +51,15 @@ def check(packet, report, reviewer, producer="john"):
         result = decision(packet, report)
         blocking = BLOCKING
     phase = packet.get("context", {}).get("phase")
+    if packet.get("context", {}).get("unified"):
+        require(report.get("version") == 2, "Use current review form")
+        if phase == "Discovery":
+            producer = "mary"
+        for key in packet["context"]["evidence"]:
+            item = report["findings"].get(key, {})
+            if (item.get("status") != "verified" or not present(item.get("reason"))
+                    or "handoff.md" not in b2.texts(item.get("evidence", ""))):
+                result["blockers"].append("Unverified resolution " + key)
     if phase in ("Options", "Design"):
         producer = "winston"
     if phase == "Planning":

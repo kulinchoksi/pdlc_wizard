@@ -173,7 +173,9 @@ def collect(log, actions, questions, bundle):
 
     def page(error):
         scope = log.context["phase"]
-        if scope in ("Options", "Design", "Planning"):
+        if log.context.get("unified"):
+            scope += " · " + saved.summary(next((v for k, _, v in reversed(saved.events) if k == "review"), None))
+        elif scope in ("Options", "Design", "Planning"):
             scope += " · " + saved.outcome
         panel = form(actions, questions, error, scope)
         if error:

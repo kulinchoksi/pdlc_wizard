@@ -129,6 +129,8 @@ def page(log, rubric_version):
     files = {"evaluation.md": "Evaluation", "handoff.md": "Handoff"} if options else FILES
     if phase == "Design":
         files = {"design.md": "Design", "handoff.md": "Handoff"}
+    if phase == "Discovery":
+        files = {"opportunity.md": "Opportunity", "handoff.md": "Handoff"}
     if phase == "Planning":
         files = {"plan.md": "Plan", "handoff.md": "Handoff"}
         state = "Plan only · " + state
@@ -198,6 +200,9 @@ def page(log, rubric_version):
     if phase == "Planning":
         notice = "Recheck with P8.cmd VIEW"
         summary = f"<p class='alert'>Sofia · {escape(log.outcome)} · No execution authorized</p>" + summary
+    if log.context.get("unified"):
+        notice = "Recheck with PDLC.cmd " + case + " VIEW " + phase
+        summary = f"<p><b>{escape(log.summary(report))}</b></p>" + summary
     if hasattr(log, "intake"):
         source = log.intake["approved"]["discovery_bundle"][:12]
         notice = "Recheck with P4.cmd VIEW after changes"

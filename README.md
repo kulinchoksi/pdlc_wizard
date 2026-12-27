@@ -2,6 +2,12 @@
 
 A customized BMad v7.2.1 installation that turns rough product ideas into validated, build-ready specifications.
 
+Start or resume a **synthetic project** with `.\PDLC.cmd`. The [Windows pilot guide](pdlc/guides/project.md)
+covers Discovery through Planning, independent review and the final readiness check.
+No implementation or rollout is authorized.
+
+## Earlier trials
+
 Open a saved S4 trial with `.\Review.cmd` for offline reading and revision comparison.
 For the stockroom planning and readiness trial, see [P8](pdlc/guides/p8.md).
 For the synthetic Solution Design trial, see [P7](pdlc/guides/p7.md).
