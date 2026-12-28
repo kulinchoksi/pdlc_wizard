@@ -12,6 +12,7 @@ The historical scripted pilots are separate and remain available for regression.
 | [Sofia team checks](../../_bmad/custom/bmad-agent-po.toml) | Append Ticket, Set and Tree checks through workflow.checks. Native trace sees declared IDs and cannot infer omitted source needs or same-ID semantic drift. | Render VALIDATE with the installed renderer. Verify native checks remain and project checks appear once each. |
 | [Handoff](../native/handoff.md) | Reuse Sally's templates and TEA risk, coverage and non-functional guidance. Match depth to risk and distinguish readiness from execution. | Merge all three UX templates, inspect checklist headings and confirm output scope. |
 | [Desk](../native/desk.md) and [Stockroom](../fixtures/stockroom.md) | Synthetic inputs. Stockroom simulates upstream approval for Design only. | Keep owner decisions separate from fixtures. |
+| [Knowledge guidance](../native/knowledge.md) and [Stockroom topics](../../_bmad/custom/knowledge/) | Native team topics and knowledge.py search. Read the original OKF Markdown and primary evidence because previews omit lifecycle and source metadata. Reviewers check only cited inputs. | Check all five roles, source revisions, stale results and the [Desktop trial](u6-knowledge.md). |
 
 The team override renders whenever Sofia is loaded in this project. Its
 instructions apply only to synthetic PDLC initiative paths. This scope is
@@ -27,6 +28,7 @@ Use the full suite before release.
 
 ```text
 python -B -m unittest discover -s tests/pdlc -p test_native_first.py -v
+python -B -m unittest discover -s tests/pdlc -p test_knowledge.py -v
 python -B -m unittest discover -s tests/pdlc -v
 ```
 

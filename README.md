@@ -19,6 +19,10 @@ Already approved Stockroom Planning? Run the [read-only U8–U9 check](pdlc/guid
 with `Sofia PDLC stockroom readiness`. See the [customization register](pdlc/guides/customizations.md)
 for native extensions and upgrade checks.
 
+For the [OpenCode Desktop knowledge trial](pdlc/guides/u6-knowledge.md), use
+the existing Stockroom checkout. The PDLC menu reuses BMad team topics and
+cites the original synthetic sources. No additional service is required.
+
 ## Earlier trials
 
 The previous [scripted workflow](pdlc/guides/project.md) and its evidence are

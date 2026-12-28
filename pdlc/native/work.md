@@ -9,7 +9,10 @@ from silence or treat an unanswered recommendation as a decision.
 
 Accept a role, menu code, initiative and phase, e.g. `Winston PDLC stockroom Design`.
 Read `pdlc/native/status.md` and `pdlc/native/rubric.md` before responding,
-including consultations. From Requirements onward, and for readiness, apply
+including consultations. Follow `pdlc/native/knowledge.md` before domain
+questions or drafting and on resumption. Reuse verified answers and cite
+their sources. Keep status and readiness read-only.
+From Requirements onward, and for readiness, apply
 `pdlc/native/handoff.md`. For `Sofia PDLC <name> readiness` inspect the
 existing plan and evidence read-only. Follow the Planning handoff section,
 report missing inputs as holds and stop. Never run a writing workflow,

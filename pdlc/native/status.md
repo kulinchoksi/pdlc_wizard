@@ -9,6 +9,8 @@ initiative, phase documents and review reports as the only records.
    reports in this initiative's `reviews/` even if Notes lacks the latest
    link. Match the actual scope, upstream decisions, phase, round and revision.
    File times and template versions alone cannot identify a reviewed draft.
+   For cited domain rules recheck source revisions per `pdlc/native/knowledge.md`.
+   Distinguish a changed source from a material change to the rule it supports.
 2. The **dated owner decision in the matching review** governs. Native final
    status, a proposed decision record, a score, HTML or a recommendation
    alone cannot grant approval. Read the latest applicable owner answer and
