@@ -117,6 +117,8 @@ HTML view when supported. A native final document still needs owner review.
   concurrency, recovery, failure tests and rollback. Mark dependencies that
   cannot be verified in the sandbox. Use the handoff criteria
   to decide whether Sally's **ux-quick** or a broader UX pass is warranted.
+  For multiple architecture views, an explicit Structurizr request or an
+  existing model, follow `pdlc/native/architecture.md` before facilitation.
   Keep one Design review covering relevant companions.
 - **Planning · Sofia**. Use native SPEC to reconcile approved documents and
   TICKETS to propose a vertical split. Confirm before writing locally. Use

@@ -10,6 +10,10 @@ Tracked: container documents, `tickets/tickets.toml`, story files and plans, dec
 records, retrospectives, `deferred-work.md`, review evidence, `backlog/`, `.archive/`,
 `sources/`, `notes/` and `test-artifacts/` report Markdown.
 
+For the optional native architecture companion, track only the reviewed
+`initiative-native-*/structurizr/workspace.dsl`. Run viewers on disposable
+copies outside the checkout. Keep generated layouts, logs and settings local.
+
 Ignored: `raw/` source materials (including `raw/` folders inside containers),
 `.eval-results/`, `test-artifacts/**/evals/`, `test-artifacts/evaluate/`,
 `test-artifacts/teaching-progress/`, `test-artifacts/tea-academy/`,

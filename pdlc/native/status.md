@@ -10,6 +10,8 @@ initiative, phase documents and review reports as the only records.
    link. Match the actual scope, upstream decisions, phase, round and revision.
    File times and template versions alone cannot identify a reviewed draft.
    For cited domain rules recheck source revisions per `pdlc/native/knowledge.md`.
+   For a cited architecture companion recheck its revision and meaning
+   per `pdlc/native/architecture.md` before relying on an approval.
    Distinguish a changed source from a material change to the rule it supports.
 2. The **dated owner decision in the matching review** governs. Native final
    status, a proposed decision record, a score, HTML or a recommendation

@@ -95,6 +95,9 @@ _bmad-output/test-artifacts/evaluate/
 _bmad-output/test-artifacts/teaching-progress/
 _bmad-output/test-artifacts/tea-academy/
 _bmad-output/**/structurizr/export/
+# Native pilot keeps a single model. Local viewer state stays disposable.
+_bmad-output/initiative-native-*/structurizr/*
+!_bmad-output/initiative-native-*/structurizr/workspace.dsl
 
 # PDLC transaction files. Only the completed record is canonical.
 _bmad-output/initiative-*/_pdlc/.lock

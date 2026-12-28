@@ -13,6 +13,7 @@ The historical scripted pilots are separate and remain available for regression.
 | [Handoff](../native/handoff.md) | Reuse Sally's templates and TEA risk, coverage and non-functional guidance. Match depth to risk and distinguish readiness from execution. | Merge all three UX templates, inspect checklist headings and confirm output scope. |
 | [Desk](../native/desk.md) and [Stockroom](../fixtures/stockroom.md) | Synthetic inputs. Stockroom simulates upstream approval for Design only. | Keep owner decisions separate from fixtures. |
 | [Knowledge guidance](../native/knowledge.md) and [Stockroom topics](../../_bmad/custom/knowledge/) | Native team topics and knowledge.py search. Read the original OKF Markdown and primary evidence because previews omit lifecycle and source metadata. Reviewers check only cited inputs. | Check all five roles, source revisions, stale results and the [Desktop trial](u6-knowledge.md). |
+| [Architecture guidance](../native/architecture.md) and [synthetic model](../fixtures/stockroom/structurizr/workspace.dsl) | Opt-in Winston step before facilitation. The native template limits outputs, so the DSL is a linked source. Native ticket context checks paths only. Keep view keys, model revision and semantic comparison in existing handoffs. | Verify trace with changed and missing models, inspect both views and rerun the [Podman trial](u7-architecture.md) before changing the image pin. |
 
 The team override renders whenever Sofia is loaded in this project. Its
 instructions apply only to synthetic PDLC initiative paths. This scope is
@@ -29,6 +30,7 @@ Use the full suite before release.
 ```text
 python -B -m unittest discover -s tests/pdlc -p test_native_first.py -v
 python -B -m unittest discover -s tests/pdlc -p test_knowledge.py -v
+python -B -m unittest discover -s tests/pdlc -p test_architecture.py -v
 python -B -m unittest discover -s tests/pdlc -v
 ```
 

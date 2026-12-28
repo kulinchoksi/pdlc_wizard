@@ -23,6 +23,10 @@ For the [OpenCode Desktop knowledge trial](pdlc/guides/u6-knowledge.md), use
 the existing Stockroom checkout. The PDLC menu reuses BMad team topics and
 cites the original synthetic sources. No additional service is required.
 
+For designs needing several views, Winston can add an [optional Structurizr
+model](pdlc/guides/u7-architecture.md). Keep Mermaid for simpler changes.
+The local viewer is independent of OpenCode Desktop.
+
 ## Earlier trials
 
 The previous [scripted workflow](pdlc/guides/project.md) and its evidence are

@@ -55,6 +55,9 @@ an owner, checkpoint and required evidence. Never defer away a current blocker.
 
 ## Planning handoff
 
+For a cited architecture model apply `pdlc/native/architecture.md` to the
+affected stories and their review. Skip this for Mermaid-only work.
+
 Sofia checks native ticket status, dependencies and trace at initiative and
 epic levels. Use the installed tickets.py with explicit container paths.
 Inspect actual story criteria, missing context, parked scope, dependency
