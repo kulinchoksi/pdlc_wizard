@@ -10,6 +10,8 @@ from tools.pdlc import Invalid, b1, project as p, wizard
 
 def reviewer(role, packet):
     result = test_p6.Options.agent(role, packet)
+    if "coverage" in result:
+        result["coverage"] = ["CAP-1", "INV-1"]
     result["narrative"] = "Simulated independent assessment"
     for item in result["safety"].values():
         item["evidence"] = "handoff.md"
@@ -94,11 +96,13 @@ class Workflow(unittest.TestCase):
         Checkpoint.setUp(self)
         self.base = p.create("courier", "Reduce missed parcel registrations", {"policy.md": "Clerk only"})
 
-    def step(self, phase, text=None, agent=reviewer, actions=("OBSERVED", "SIGN")):
+    def step(self, phase, text=None, agent=reviewer, actions=("OBSERVED", "SIGN"), route="reuse"):
         def produce(log, task, previous):
             self.assertEqual(log.phase, phase)
             self.assertIn("Clerk only", previous)
             (log.folder.parent / log.name).write_bytes((text or OUTPUT[phase]).encode())
+        if phase == "Options":
+            actions = (route, *actions)
         with patch.object(p.lifecycle, "author", produce), patch.object(wizard, "launch", agent), \
                 patch("builtins.input", answer("FREEZE", "SIGN", *actions)):
             p.command(self.base, "NEXT")
@@ -111,6 +115,93 @@ class Workflow(unittest.TestCase):
 
     def status(self):
         return p.status(self.base)[0]
+
+    def test_old_return_imports_revision_without_restarting(self):
+        # Record pre-G1 journal entries with the original rendering contract.
+        old = "OBL-1 | Desk | Supply inventory"
+        with patch.object(p.Phase, "render", lambda log, text, previous, route: log.legacy(text, previous)):
+            self.step("Discovery", "# Lending\n" + old)
+            def initial(log, task, previous):
+                if task["previous"]:
+                    raise wizard.Pause
+                (log.folder.parent / log.name).write_bytes(("# PRD\nCAP-1 Loan equipment\n" + old).encode())
+            with patch.object(p.lifecycle, "author", initial), patch.object(wizard, "launch", reviewer), \
+                    patch("builtins.input", answer("FREEZE", "SIGN", "OBSERVED", "RETURN", "Clarify")), \
+                    self.assertRaises(wizard.Pause):
+                p.command(self.base, "NEXT")
+        folder = self.base / "Requirements"
+        saved = {f: f.read_bytes() for f in self.base.rglob("*.json")}
+        revised = "CAP-1 Loan equipment. OBL-9 and OBL-10 were prior-draft follow-ups only."
+        (folder / "requirements.md").write_bytes(revised.encode())
+        with patch("builtins.input", answer("IMPORT", "OBSERVED", "SIGN")), \
+                patch.object(b1, "session_binary", self.fail), \
+                patch.object(wizard, "launch", side_effect=reviewer) as launch:
+            p.command(self.base, "NEXT")
+        launch.assert_called_once()
+        role, packet = launch.call_args.args
+        self.assertEqual(role, "review")
+        self.assertIn("focus", packet)
+        self.assertEqual(packet["documents"]["requirements.md"], revised)
+        self.assertEqual(self.status()["next_phase"], "Options")
+        self.assertEqual(set(self.status()["obligations"]), {"OBL-1"})
+        for f, data in saved.items():
+            self.assertEqual(f.read_bytes(), data)
+
+    def test_prose_never_registers_or_closes(self):
+        text = """| OBL-1 | Excel | Open |
+OBL-1 | Desk | Verify inventory
+OBL-8 previously removed. OBL-9 and OBL-10 never adopted."""
+        with patch.object(p.lifecycle, "obligations", self.fail), patch.object(p.lifecycle, "ids", self.fail):
+            self.step("Discovery", text)
+            self.assertEqual(self.status()["obligations"], {})
+            self.step("Requirements", text)
+            self.assertEqual(self.status()["next_phase"], "Options")
+
+    def test_checkpoint_needs_resolution(self):
+        def defer(role, packet):
+            data = reviewer(role, packet)
+            data["findings"]["F1"] = dict(status="deferrable", impact="Confirm scope", before="Requirements",
+                                           owner="Desk", due="2030-01-01", evidence="handoff.md")
+            return data
+        self.step("Discovery", agent=defer, actions=("OBSERVED", "SIGN", "Resolve before Requirements"))
+        with patch.object(wizard, "launch", self.fail), self.assertRaisesRegex(Invalid, "Discovery-F1"):
+            p.command(self.base, "NEXT")
+        p.change(self.base, "Requirements", "Owner evidence", evidence={"Discovery-F1": "Desk confirmed scope"})
+        self.step("Requirements", agent=resolved)
+        self.assertFalse(self.status()["obligations"])
+
+    def test_score_override(self):
+        def low(role, packet):
+            result = reviewer(role, packet)
+            result["scores"] = dict.fromkeys(result["scores"], 1000)
+            issues = p.assessment.check(packet, p.assessment.normalize(result), packet["reviewer"])
+            self.assertTrue(p.assessment.score_only(packet, issues))
+            for failure in ["safety", "reject", "blocker"]:
+                import copy
+                bad = copy.deepcopy(result)
+                if failure == "safety":
+                    bad["safety"]["privacy"]["verdict"] = "fail"
+                elif failure == "reject":
+                    bad["verdict"] = "rejected"
+                else:
+                    bad["findings"]["F1"] = dict(status="critical", impact="Unsafe", evidence="handoff.md")
+                blocked = p.assessment.check(packet, p.assessment.normalize(bad), packet["reviewer"])
+                self.assertFalse(p.assessment.score_only(packet, blocked))
+            return result
+        with self.assertRaises(wizard.Pause):
+            self.step("Discovery", agent=low, actions=("OBSERVED", ""))
+        from tools.pdlc import owner
+        def submit(page, parse, check):
+            import re
+            html = page("")
+            token = re.search("OVERRIDE [0-9a-f]{10}", html)[0]
+            with self.assertRaises(Invalid):
+                parse(dict(action=token, confirmation=token))
+            return parse(dict(action=token, confirmation=token, reason="Limited synthetic exploration"))
+        with patch.object(owner, "exchange", submit), patch("builtins.input", answer("BROWSER")):
+            p.command(self.base, "NEXT")
+        self.assertEqual(self.status()["phases"][0]["decision"], "OVERRIDE")
+        self.assertEqual(self.status()["phases"][0]["score"], 6000)
 
     def test_ready_and_reopen(self):
         self.through()
@@ -134,7 +225,9 @@ class Workflow(unittest.TestCase):
         self.assertEqual(self.status()["next_phase"], "Options")
 
     def test_hold_then_verified(self):
-        self.step("Discovery", OUTPUT["Discovery"] + "\nOBL-1 | Office | Confirm duty roster")
+        p.change(self.base, "Discovery", "Require confirmation",
+                 add={"OBL-1": dict(owner="Office", action="Confirm duty roster")})
+        self.step("Discovery")
         for phase in p.PHASES[1:]:
             self.step(phase)
         self.assertEqual(self.status()["status"], "HOLD")
@@ -159,7 +252,7 @@ class Workflow(unittest.TestCase):
 
     def test_no_build(self):
         self.through("Requirements")
-        self.step("Options", test_p6.document("no-build"))
+        self.step("Options", "Stay with the current process.", route="close")
         self.assertEqual(self.status()["status"], "CLOSED")
         self.assertFalse((self.base/"Design").exists())
         with self.assertRaises(Invalid):
@@ -177,8 +270,8 @@ class Workflow(unittest.TestCase):
         with self.assertRaises(Invalid):
             p.lifecycle.obligations("OBL-2 incomplete", {})
         self.through("Options")
-        with self.assertRaises(Invalid):
-            self.step("Design", DESIGN.replace("INV-1", "INV-10"))
+        self.step("Design", "Free-form design with a reference to historical INV-10.")
+        self.assertEqual(self.status()["next_phase"], "Planning")
 
     def test_safety_and_separation(self):
         def unsafe(role, packet):
@@ -236,8 +329,8 @@ class Workflow(unittest.TestCase):
 
     def test_planning_cannot_add_unregistered_hold(self):
         self.through("Design")
-        with self.assertRaisesRegex(Invalid, "Register new planning obligations"):
-            self.step("Planning", PLAN.replace("Protect parcel data", "Protect parcel data OBL-8"))
+        self.step("Planning", PLAN.replace("Protect parcel data", "Protect parcel data OBL-8"))
+        self.assertEqual(self.status()["obligations"], {})
 
     def test_consult_and_reuse_with_new_review(self):
         self.through("Discovery")

@@ -94,6 +94,16 @@ def trace(required, text):
         require(report["clean"] and set(report["declared_ids"]) == required, "Incomplete native trace")
 
 
+def ticket_ids(text):
+    ids = set()
+    for row in tomllib.loads(text.removeprefix("\ufeff")).get("entry", []):
+        require(isinstance(row, dict) and isinstance(row.get("covers"), list), "Expected story covers")
+        for key in row["covers"]:
+            require(isinstance(key, str) and ID.fullmatch(key), "Invalid story reference")
+            ids.add(key)
+    return ids
+
+
 def plan(required, text):
     tree = tomllib.loads(text.removeprefix("\ufeff"))
     rows = tree.get("entry")
@@ -130,22 +140,15 @@ Challenge the proposed solution. Distinguish assumptions from established facts.
         "Requirements": """Use stable CAP-1, CAP-2 etc IDs for mandatory capabilities, INV-1
 for constraints, OKR-1 for targets. Use EARS where applicable with one shall per sentence. Retain all Discovery IDs. Map each to sources and measurable acceptance checks.""",
         "Options": f"""Compare build, buy, reuse, process and no-build using common evidence.
-Keep native headings. Under Evaluation matrix use exactly one comparison table:
-| Path | Status | Fit | Safety | Cost | Reversibility | Evidence or exclusion reason |
-One row per path using those five exact lowercase keys. Status compare with integers
-1 to 5 or exclude with dashes and reason. {p6.WEIGHTS} Unknown cost is not zero.
-Under Recommendation use plain lines Choice: <key> and Reason: <trade-offs>.
-For no-build include Disposition: close or Disposition: monitor. For process give
-a monitored process recommendation. Never select an excluded path.""",
-        "Design": f"""Keep native headings. Include one standalone plain line
-Selection: {selection}
-Map each required ID to design and measurable checks. Under Operational and security
-posture cover recovery, money, privacy and access by name. Apply ux-quick inline
+Explain the ranking and exclusions. {p6.WEIGHTS} Unknown cost is not zero.
+Recommend one eligible path. For no-build state whether to monitor or close.""",
+        "Design": f"""Respect the approved selection {selection}.
+Map required IDs to design and measurable checks. Apply ux-quick inline
 where relevant. Include contracts, failure paths and rollback.""",
         "Planning": """Write only native TOML [[entry]] stories. Each has integer id, type
 "story", title, description, verify (observable acceptance), test (specific test
 string), covers (array of exact approved IDs), after (array of earlier integer IDs
-or []), risk. Use only the listed required IDs in covers. Include them all across
+or []), risk. Use the approved PRD IDs (listed below when available). Include them all across
 the stories. No status, unknown, leaf files or implementation. Sequence small
 vertical slices and include failure cases and controls."""
     }[phase] + "\nRequired IDs: " + ", ".join(sorted(required))
@@ -170,9 +173,8 @@ Read the handoff before questioning. Reuse decisions and cite evidence. Ask only
 essential questions, up to five per batch with recommended choices and free text.
 Accept shorthand such as 1B 2A. Record answers, superseded decisions and assumptions. Use only supplied facts.
 Assess recovery, money, privacy and access, including justified inapplicability.
-In Markdown declare new mandatory follow-ups in standalone rows
-OBL-1 | owner | required evidence
-using unique numbers. In Planning, flag new mandatory holds to the owner for registration. Never claim closure. Preserve existing obligations.
+Describe mandatory follow-ups, evidence and timing clearly. Historical references
+do not register or close obligations. Preserve the supplied register. Never claim closure.
 {instructions(log.phase, log.required, log.selection)}
 
 ## Task and revision feedback

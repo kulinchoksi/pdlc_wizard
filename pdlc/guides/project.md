@@ -4,6 +4,15 @@ Use the existing trial checkout with Python 3.11+, uv with cached BMad dependenc
 and a configured OpenCode model approved for synthetic data. Keep one owner terminal
 open per project. No setup update is required. Previous trial folders stay separate.
 
+## Resume a returned Requirements draft
+
+If the old Wizard stopped on historical OBL references after John wrote the
+revision, keep the file and the journal in place. In the same checkout run
+`.\PDLC.cmd lending NEXT`. At the **producer** prompt enter `IMPORT` to read
+the existing requirements.md. At **REVIEW** use `OPEN` for a fresh reviewer.
+Continue at step 5 below. This uses the remaining review round. If the phase
+or prompt differs, pause and inspect `.\PDLC.cmd lending STATUS`.
+
 ## One bounded pilot
 
 Allow **75 active owner minutes total**. Stop on a technical blocker, a second
@@ -29,15 +38,24 @@ where you stopped. Do not troubleshoot during the pilot.
    criteria for this phase. No separate rubric model call is required.
 4. Choose `OPEN` and use the printed BMad role prompt in the new project session.
    Answer essential questions. Exit after the document is written. The Wizard
-   supplies earlier approved work automatically.
+   supplies earlier approved work automatically. In Options, enter the path
+   Winston recommended before review. Use build, buy, reuse, process, monitor
+   or close. The last two mean no-build. Check the displayed choice against
+   the evaluation before signing.
 5. At **REVIEW**, choose `OPEN` again. Use a fresh session and type
    `Work per AGENTS.md`. Exit after both reports are written. Confirm `OBSERVED`
    only if the reviewer used just the listed inputs and had no producer chat.
    The review uses the installed BMad edge-case lens and the Wizard decision form.
+   Check the list of mandatory Requirements IDs before signing. The reviewer
+   supplies the list and the Wizard checks native ticket coverage against it.
 6. Choose `BROWSER`. Review the latest draft, findings, handoff and proposed
    decision. Approve only if justified. State the reason when accepting risk.
    A score of 80/100 or more still requires an accepted verdict, passing safety
    checks or justified exclusions, and no critical or blocking finding.
+   For new synthetic reviews only, if the score is the sole failing check,
+   the owner can explicitly choose `OVERRIDE` with the displayed code and a
+   written reason. The original grade remains recorded. Rejection, failed
+   safety, missing evidence or a blocker prevents override.
    Use `RETURN` or `CHALLENGE` at most once per phase. A challenge uses the
    same second review allowance. Use a fresh reviewer again.
 7. Repeat from `NEXT` until the terminal decision. Check `STATUS`. Record active
@@ -77,10 +95,27 @@ are copied into the original project record. Later external edits are ignored.
 HOLD and RESOLVE start a new version at the current phase, or the last approved
 phase for a terminal outcome. Use NEXT after confirmation. REUSE, when offered,
 copies a prior approved draft for fresh review. IMPORT reads an existing file
-in the current phase folder. Neither action grants approval. Keep each mandatory
-Markdown declaration on its own line as `OBL-1 | owner | required evidence`.
-Deferrable findings also enter the register. Promote any mandatory advisory
-with HOLD before relying on readiness.
+in the current phase folder. Neither action grants approval.
+
+## What controls the gate
+
+The reviewer checks the meaning of BMad documents, including missing requirements,
+the selected option, trade-offs and safety. New Markdown is passed intact to
+review. Its wording cannot open or close an obligation. Old journal entries
+replay under their original rules to preserve the exact approved handoff.
+
+The Wizard binds the register and proposed route in `gate.json` to the review
+packet, frozen rubric and draft. New mandatory follow-ups belong in structured
+deferrable findings with an owner and due date. Check these before approving.
+Use HOLD to register an additional mandatory item. Choose a required phase or
+leave it blank for final readiness. For an existing duty use RESOLVE with proof.
+A phase checkpoint requires evidence before NEXT and independent verification
+plus owner approval to clear it. A due date alone never clears a hold.
+Advisories stay advisory. A historical reference never cancels a registered duty.
+
+For a pre-consolidation PRD without a structured ID list, native checks cover
+the ticket tree's own declared links. The reviewer and owner must check the
+full scope against that PRD. No software execution is authorized.
 
 For an interrupted review with complete saved outputs, pause and use
 `.\PDLC.cmd lending RECOVER "C:\path to the printed review folder"` from PowerShell.

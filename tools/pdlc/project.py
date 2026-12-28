@@ -10,7 +10,7 @@ from . import (assessment, b1, decode, digest, lifecycle, p6, p7, present, r2, r
 from .owner import Cancelled
 
 ROOT = b1.ROOT / "_bmad-output/projects"
-PHASES = ("Discovery", "Requirements", "Options", "Design", "Planning")
+PHASES = assessment.PHASES
 FILES = dict(zip(PHASES, ("opportunity.md", "requirements.md", "evaluation.md",
                           "design.md", "tickets.toml")))
 
@@ -163,8 +163,7 @@ class Phase(wizard.Journal):
             if event["prior"]:
                 self.prior_draft = event["prior"]["text"]
                 break
-        self.required = set().union(*(lifecycle.ids(r["text"]) for r in records
-                                     if r["phase"] in ("Discovery", "Requirements", "Design")))
+        self.required = {key for record in records for key in record.get("coverage", [])}
         self.selection = next((r["choice"] for r in records if r["phase"] == "Options"), None)
         self.choice = None
         self.expected = None
@@ -206,15 +205,53 @@ class Phase(wizard.Journal):
             text = raw.decode("utf8")
             require(text != task["previous"].get(self.name), "Unchanged revision")
             self.expected = raw
-            return self.render(text, previous)
+            route = None
+            if self.phase == "Options":
+                route = wizard.ask("Proposed path for review · build / buy / reuse / process / monitor / close").lower()
+            return self.render(text, previous, route)
 
         draft = self.step("draft", task, capture)
         if self.expected is None:
-            require(draft == self.render(draft[self.name], previous), "Changed handoff")
+            if "gate.json" in draft:
+                route = decode(draft["gate.json"].encode())["route"]
+                expected = self.render(draft[self.name], previous, route)
+            else:
+                expected = self.legacy(draft[self.name], previous)
+            require(draft == expected, "Changed handoff")
         self.expected = draft[self.name].encode()
         return draft
 
-    def render(self, text, previous):
+    def render(self, text, previous, route):
+        """Bind the decision inputs to this draft without interpreting its prose."""
+        self.duties = {}
+        require(present(text.lstrip("\ufeff")), "Empty phase document")
+        if self.phase == "Options":
+            require(route in ("build", "buy", "reuse", "process", "monitor", "close"),
+                    "Choose an explicit path for independent review")
+            self.choice = "no-build" if route in ("close", "monitor") else route
+            self.outcome = {"close": "Close without a build",
+                            "monitor": "Keep current process with monitoring (initiative remains open)"
+                            }.get(route, "Select " + route)
+            self.ranking = "See the reviewed evaluation"
+        else:
+            require(route is None, "Unexpected path")
+        gate = dict(version=1, route=route, obligations=self.open)
+        draft = {self.name: text, "handoff.md": previous,
+                 "gate.json": json.dumps(gate, sort_keys=True, ensure_ascii=False)}
+        if self.phase == "Design":
+            self.outcome = "Design · " + self.selection
+        if self.phase == "Planning":
+            # Earlier PRDs had no structured inventory. Native trace can still
+            # check ticket structure. The reviewer checks against the full PRD.
+            if not self.required:
+                self.required = lifecycle.ticket_ids(text)
+            draft["plan.md"] = lifecycle.plan(self.required, text)
+        return draft
+
+    def legacy(self, text, previous):
+        """Reconstruct already journaled pre-G1 drafts byte-for-byte only."""
+        self.required = set().union(*(lifecycle.ids(r["text"]) for r in self.records
+                                     if r["phase"] in ("Discovery", "Requirements", "Design")))
         draft = {self.name: text, "handoff.md": previous}
         self.duties = {}
         if self.phase != "Planning":
@@ -247,6 +284,8 @@ class Phase(wizard.Journal):
                 name = f"{self.folder.parent.name}-{key}"
             require(name not in self.open and name not in duties, "Ambiguous follow-up ID")
             duties[name] = dict(owner=item["owner"], action=item["impact"], due=item["due"])
+            if "before" in item:
+                duties[name]["before"] = item["before"]
         return duties
 
     def summary(self, report):
@@ -263,6 +302,8 @@ class Phase(wizard.Journal):
             status = f"If approved · {proposal} · " + status
         if self.context["evidence"]:
             status += " · Review closure of " + ", ".join(self.context["evidence"])
+        if report and report.get("coverage"):
+            status += " · Required IDs · " + ", ".join(report["coverage"])
         return f"{self.outcome} · {status}"
 
     def approved_message(self):
@@ -272,12 +313,13 @@ class Phase(wizard.Journal):
         if not self.events or self.events[-1][0] != "decision":
             return None
         last = {k: v for k, _, v in self.events}
-        if last["decision"]["action"] not in ("APPROVE", "ACCEPT-RISK"):
+        if last["decision"]["action"] not in ("APPROVE", "ACCEPT-RISK", "OVERRIDE"):
             return None
         report = assessment.normalize(last["review"])
         duties = self.duties.copy()
         duties.update(self.followups(report))
-        return dict(phase=self.phase, head=self.head, text=last["draft"][self.name],
+        return dict(**({"coverage": report["coverage"]} if "coverage" in report else {}),
+                    phase=self.phase, head=self.head, text=last["draft"][self.name],
                     choice=self.choice, outcome=self.outcome, duties=duties, verified=self.context["evidence"],
                     prior={k: self.open[k] for k in self.context["evidence"]},
                     rubric=self.pin, score=report["total"], safety=report["safety"],
@@ -302,6 +344,9 @@ def stage(base, phase, records, parents, start=False):
     context = dict(case=data["case"], phase=phase, brief=data["idea"].replace("|", "/"),
                    upstream=digest([data, records, events]), evidence=evidence, unified=True)
     if start:
+        pending = [key for key, duty in register(records, events).items()
+                   if duty.get("before") == phase and key not in evidence]
+        require(not pending, "Use RESOLVE before " + phase + " for " + ", ".join(pending))
         policy.mkdir(parents=True, exist_ok=True)
         b1.preserve(policy / "context.json", context)
         if not r2.latest(policy, context):
@@ -355,7 +400,8 @@ def status(base):
     print(f"\n{key} · {result} ·", " → ".join(r["phase"] for r in records) or "No approvals yet")
     if duties:
         for name, row in duties.items():
-            print(wizard.plain(f"{name} · {row['owner']} · {row['action']} {row.get('due','')}"))
+            checkpoint = row.get("before", "readiness")
+            print(wizard.plain(f"{name} · before {checkpoint} · {row['owner']} · {row['action']} {row.get('due','')}"))
     if stops:
         print(stops[0], "Stop for owner reassessment.")
     elif current:
@@ -448,6 +494,10 @@ def command(base, action, arg=""):
             key = wizard.ask("New OBL-number")
             add[key] = dict(owner=wizard.ask("Responsible owner"),
                             action=wizard.ask("Action and required proof, including finding reference"))
+            checkpoint = input("Required before phase approval (Enter for final readiness) > ").strip().title()
+            if checkpoint:
+                require(checkpoint in PHASES[PHASES.index(phase):], "Choose current or later phase")
+                add[key]["before"] = checkpoint
         if action == "RESOLVE":
             require(receipt["obligations"], "No outstanding obligations")
             key = wizard.ask("Obligation ID as displayed")

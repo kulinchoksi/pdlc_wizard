@@ -2,19 +2,34 @@
 from datetime import date
 import difflib
 
-from . import SAFETY, b1, b2, fields, present, require, review_gate
+from . import SAFETY, decode, b1, b2, fields, present, require, review_gate
 
 BLOCKING = ("critical", "blocking")
 CLOSED = ("verified", "dismissed")
 
 
+PHASES = ("Discovery", "Requirements", "Options", "Design", "Planning")
+
+
+def structured(packet):
+    return packet.get("context", {}).get("unified") and "gate.json" in packet["documents"]
+
+
+def score_only(packet, issues):
+    """Only an otherwise accepted, safe, observed review can be overridden."""
+    return bool(structured(packet) and len(issues) == 1 and issues[0].startswith("below_threshold "))
+
+
 def form(packet):
     """No passing defaults. The reviewer supplies each judgement explicitly."""
-    return dict(version=2, candidate=packet["candidate"], context=packet["reviewer"],
+    result = dict(version=2, candidate=packet["candidate"], context=packet["reviewer"],
                 verdict=None, scores=dict.fromkeys(packet["policy"]["dimensions"]),
                 safety={k: dict(verdict=None, evidence=None, justification=None) for k in SAFETY},
                 findings={k: dict(impact=v, status=None, evidence=None)
                           for k, v in packet["history"].items()}, questions={})
+    if structured(packet) and packet["context"]["phase"] == "Requirements":
+        result["coverage"] = []
+    return result
 
 
 def normalize(raw):
@@ -29,7 +44,7 @@ def normalize(raw):
     if "version" in view:
         require(type(view["version"]) is int and view["version"] == 2, "Unknown review version")
         fields(view, "version candidate context verdict scores safety findings narrative",
-               "review form", "questions risk")
+               "review form", "questions risk coverage")
         require(present(view["narrative"]), "Missing review text")
         require(isinstance(view["scores"], dict)
                 and all(type(x) is int for x in view["scores"].values()), "Incomplete scoring")
@@ -60,6 +75,20 @@ def check(packet, report, reviewer, producer="john"):
             if (item.get("status") != "verified" or not present(item.get("reason"))
                     or "handoff.md" not in b2.texts(item.get("evidence", ""))):
                 result["blockers"].append("Unverified resolution " + key)
+    if structured(packet):
+        register = decode(packet["documents"]["gate.json"].encode())["obligations"]
+        for key, duty in register.items():
+            if duty.get("before") == phase and key not in packet["context"]["evidence"]:
+                result["blockers"].append("Evidence required before approval " + key)
+        if phase == "Requirements":
+            from .lifecycle import ID
+            ids = report.get("coverage", [])
+            require(isinstance(ids, list) and all(isinstance(i, str) and ID.fullmatch(i) for i in ids)
+                    and len(ids) == len(set(ids)), "Invalid coverage inventory")
+            if not ids:
+                result["blockers"].append("Missing mandatory coverage inventory")
+    if not structured(packet) or phase != "Requirements":
+        require("coverage" not in report, "Unexpected coverage")
     if phase in ("Options", "Design"):
         producer = "winston"
     if phase == "Planning":
@@ -99,7 +128,11 @@ def decision(packet, report):
     require(isinstance(inventory, dict) and packet["history"].keys() <= inventory.keys(),
             "Incomplete finding inventory")
     for key, item in inventory.items():
-        fields(item, "impact status evidence", key, "owner due reason")
+        fields(item, "impact status evidence", key, "owner due reason before")
+        if "before" in item:
+            require(structured(packet) and item["status"] == "deferrable" and
+                    item["before"] in PHASES[PHASES.index(packet["context"]["phase"])+1:],
+                    "Use a later phase checkpoint on " + key)
         require(present(key) and present(item["impact"]) and supported(item),
                 f"Unsupported finding {key}")
         if key in packet["history"]:

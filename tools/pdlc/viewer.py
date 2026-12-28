@@ -50,7 +50,7 @@ def timeline(events):
         elif step == "review":
             report = assessment.normalize(value)
             issues = assessment.check(inputs, report, inputs["reviewer"])
-            rounds[-1].update(report=report, issues=issues)
+            rounds[-1].update(report=report, issues=issues, override=assessment.score_only(inputs, issues))
         elif step == "observed":
             rounds[-1]["observed"] = True
         elif step == "decision":
@@ -64,7 +64,7 @@ def status(current, last):
     action = current.get("decision", {}).get("action")
     if action:
         return {"APPROVE": "Owner approved", "ACCEPT-RISK": "Owner approved with risk",
-                "REJECT": "Owner rejected", "CHALLENGE": "Reassessment pending",
+                "OVERRIDE": "Owner approved below threshold", "REJECT": "Owner rejected", "CHALLENGE": "Reassessment pending",
                 "RETURN": "Revision pending"}[action]
     if current["gaps"]:
         return "On hold · missing source links"
@@ -72,6 +72,8 @@ def status(current, last):
         return "Review pending"
     if not current.get("observed"):
         return "Reviewer observation pending"
+    if current.get("override"):
+        return "Below threshold · owner override requires a reason"
     if current["issues"]:
         return "On hold · escalate to owner" if last else "On hold · changes needed"
     return "Owner decision pending"
@@ -98,6 +100,8 @@ def findings(report, docs, indices, files=FILES):
                 links.append(f'<a href="#history">{escape(ref)}</a>')
         detail = ""
         if item["status"] == "deferrable":
+            if "before" in item:
+                detail += f'<p>Required before {escape(item["before"])} approval</p>'
             detail += f'<p>Follow up · {escape(item["owner"])} by {escape(item["due"])}</p>'
         if item.get("reason"):
             detail += "<p>" + inline(str(item["reason"])) + "</p>"

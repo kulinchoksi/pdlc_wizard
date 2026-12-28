@@ -34,7 +34,7 @@ def parse(data, actions, questions, bundle):
         return None
     require(action in actions, "Unavailable decision")
     verb = action.split()[0]
-    if verb in ("APPROVE", "ACCEPT-RISK"):
+    if verb in ("APPROVE", "ACCEPT-RISK", "OVERRIDE"):
         require(field("confirmation") == action, "Type the exact approval phrase")
     reason = "" if verb in ("APPROVE", "ANSWERS") else field("reason")
     answers = []
