@@ -1,0 +1,11 @@
+# Append to Sofia's native VALIDATE sections. No global workflow replacement.
+[workflow.checks]
+ticket = [
+  "Only under _bmad-output/initiative-native-*/ in this PDLC pilot, check observable failure and recovery outcomes against the approved design. Distinguish planned checks from executed evidence. For UI changes check applicable loading, empty, denial, error and retry states and accessible feedback."
+]
+set = [
+  "Only under _bmad-output/initiative-native-*/ in this PDLC pilot, challenge lost responses, retries after intervening state changes, concurrent requests, boundary values and service outages where relevant. Name the missing test and consequence. Keep owned rollout checks separate from build prerequisites."
+]
+tree = [
+  "Only under _bmad-output/initiative-native-*/ in this PDLC pilot, independently enumerate mandatory outcomes and constraints from approved sources before comparing declared IDs. Flag omissions even on clean trace. Flag changes to settled choices without explicit owner direction for owner resolution, never automatic repair."
+]

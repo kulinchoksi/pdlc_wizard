@@ -15,6 +15,10 @@ Already tested Discovery? [Start the short Stockroom Design trial with
 Winston](pdlc/guides/u3.md). Use `Winston PDLC stockroom status` in a fresh
 chat to check the latest decision without editing files.
 
+Already approved Stockroom Planning? Run the [read-only U8–U9 check](pdlc/guides/u8-u9.md)
+with `Sofia PDLC stockroom readiness`. See the [customization register](pdlc/guides/customizations.md)
+for native extensions and upgrade checks.
+
 ## Earlier trials
 
 The previous [scripted workflow](pdlc/guides/project.md) and its evidence are

@@ -9,13 +9,18 @@ from silence or treat an unanswered recommendation as a decision.
 
 Accept a role, menu code, initiative and phase, e.g. `Winston PDLC stockroom Design`.
 Read `pdlc/native/status.md` and `pdlc/native/rubric.md` before responding,
-including consultations. For `status` follow the read steps below, give a
+including consultations. From Requirements onward, and for readiness, apply
+`pdlc/native/handoff.md`. For `Sofia PDLC <name> readiness` inspect the
+existing plan and evidence read-only. Follow the Planning handoff section,
+report missing inputs as holds and stop. Never run a writing workflow,
+repair files, change tickets or solicit approval in this mode.
+For `status` follow the read steps below, give a
 read-only summary and stop. For `sync Notes` reconcile only existing owner
 decisions per the status guidance and stop without drafting or advancing.
 If the phase is omitted, suggest the next permitted action and wait.
 
 - Accept a short project name of lowercase letters and digits and one phase
-  or the status or sync request. Ask if unclear. Write only under
+  or a status, readiness or sync request. Ask if unclear. Write only under
   `_bmad-output/initiative-native-<name>/`
   in this checkout. Reject path fragments and links out of the project. Use
   explicit paths for native commands. If another initiative is active, do
@@ -25,7 +30,7 @@ If the phase is omitted, suggest the next permitted action and wait.
   `initiative-native-<name>.md` in that folder with native YAML frontmatter
   (`type: initiative`, title, sources), description and Notes. Leave the
   product choices open. Resume an existing folder without replacing it.
-  For status, sync or consultation never create an initiative. Consultation
+  For status, readiness, sync or consultation never create an initiative. Consultation
   is always read-only, including when the requested role is Winston.
 - **Stockroom Design training entry only**. For Winston with name `stockroom`
   and phase Design, use `pdlc/fixtures/stockroom.md` as the simulated upstream
@@ -49,6 +54,11 @@ If the phase is omitted, suggest the next permitted action and wait.
   commits or pushes. For this pilot even a yes to Sofia authorizes only local
   planning files. If a native action cannot honor that boundary, stop first.
 
+For existing Stockroom Planning or readiness, use the actual matching Design
+review and the same synthetic fixture as Design. Verify the F-6 scenario,
+OBL-1 and any later ratified decisions. Keep hypothetical changes separate.
+A missing source is a hold. Never reconstruct it from another pilot.
+
 ## Work with the owner
 
 Show the relevant standard in one sentence.
@@ -65,7 +75,11 @@ The owner may consult any role at any time. Before drafting a dependent phase
 check the preceding review and explicit owner decision for the current files
 (or the Stockroom Design training entry above).
 If missing, changed or disputed, offer consultation or return to that decision.
-Use Sofia's native REPLAN to identify affected work after a material change.
+For a change to an existing ticket tree use only the impact analysis in
+Sofia's native REPLAN before owner consent.
+Follow the change rules in `pdlc/native/status.md` before recording or applying
+any replacement. For an authorized revision, update affected sources first.
+Do not drop tickets or change active work during this pilot.
 Never inherit approval across a material change. Keep previous decisions and
 reviews as history. These are human checks, with no automatic enforcement.
 When resuming, distinguish a pending review, unanswered owner decision and
@@ -98,18 +112,19 @@ HTML view when supported. A native final document still needs owner review.
 - **Design · Winston · solution-design**. Honor the approved option. Link
   design choices to requirements, ownership, data, access, interfaces,
   concurrency, recovery, failure tests and rollback. Mark dependencies that
-  cannot be verified in the sandbox. For a single flow Sally can use
-  **ux-quick** as a Design companion. Include accessible states and retries.
+  cannot be verified in the sandbox. Use the handoff criteria
+  to decide whether Sally's **ux-quick** or a broader UX pass is warranted.
   Keep one Design review covering relevant companions.
 - **Planning · Sofia**. Use native SPEC to reconcile approved documents and
   TICKETS to propose a vertical split. Confirm before writing locally. Use
   the native initiative, epic and story levels appropriate to the work.
   Preserve IDs verbatim, acceptance, dependencies, failure tests and risks.
-  Run VALIDATE and native ticket status and trace on the relevant containers.
+  Run VALIDATE (including the project checks) and native ticket status
+  and trace on the relevant containers.
   Compare declared IDs with the approved PRD before relying on trace.
   Flag missing declarations even when trace is clean. Surface uncovered
   items and unrefined work. Distinguish a plausible plan
-  from readiness for delivery. Never start work.
+  from readiness for delivery. Include the three handoff conclusions. Never start work.
 
 ## Finish the turn
 

@@ -21,6 +21,32 @@ initiative, phase documents and review reports as the only records.
    to sync Notes, add only verified missing references as described below.
    Never recreate a missing decision from chat.
 
+## Before changing a settled choice
+
+Compare the new request with the latest explicit owner answers, including
+drafting choices in Notes. A stronger outcome does not imply permission
+to change the method, permissions or cost. For a possible reversal:
+
+1. Show **previous choice → proposed replacement**, reason, source and which
+   requirements, UX, interfaces, tests, tickets and reviews would change.
+   Offer keep, replace as proposed, defer or a custom alternative. Ask before
+   editing. In read-only mode report the impact only. An unanswered proposal
+   has no effect. If discovered in a draft, hold its approval.
+2. Require an explicit answer naming the change. A generic approval cannot
+   ratify a silent reversal. In an authorized drafting session preserve the
+   old entry and append a dated owner direction referencing it, with rationale,
+   scope and affected IDs. Mark it pending independent review. In a review
+   send an unconfirmed change back to its producer. Never fix the draft there.
+3. For a material change mark affected approvals stale in Notes and stop
+   relying on them immediately, even if the link update is missing. Preserve
+   historical reports. Route to the earliest affected phase and revalidate
+   dependent work in order through fresh reviews and explicit owner decisions.
+   Leave unrelated approvals intact. For editorial changes verify unchanged
+   meaning before carrying approval forward. If uncertain, pause.
+4. On resume check for newer evidence, unresolved proposals and changed
+   dependencies even when IDs and versions are unchanged. Do not ask again
+   for a replacement already explicitly ratified in a matching owner report.
+
 ## After an explicit decision
 
 Save the answer in the matching review first. Then append one dated line
