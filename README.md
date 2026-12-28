@@ -1,23 +1,33 @@
 # PDLC Wizard
 
-Use BMad specialists in OpenCode to investigate a need, compare alternatives
-and plan delivery. The [native Windows pilot](pdlc/guides/native.md) starts
-with a synthetic equipment desk and an interactive conversation with Mary.
+## Start here · project managers
+
+Open your prepared project folder in OpenCode Desktop. Start a fresh
+**Plan** chat. Type `/pdlc` and describe your idea or ask where you left off.
 
 ```text
-Use bmad-agent-analyst. PDLC desk Discovery. Stay interactive. No commits.
+/pdlc Resume Stockroom. What was approved and what can I do next?
 ```
 
-`PDLC` is this project's opt-in BMad menu item. The native pilot uses fresh
-human-directed reviews. It has no automatic gate or implementation authority.
+If the shortcut is unavailable, use `Use bmad-agent-analyst. PDLC guide.
+Read-only.` followed by your question. The [PM guide](pdlc/guides/pm.md)
+covers starting, resuming and deciding. Try the
+[20-minute independent use check](pdlc/guides/u10.md) with existing work.
+
+Synthetic data only. Owner decisions require an independent review in a
+fresh chat. No implementation, spending, deployment or publication.
+
+## Operator and practice references
+
+[Desktop preparation](pdlc/guides/operator.md) ·
+[Customization register](pdlc/guides/customizations.md)
 
 Already tested Discovery? [Start the short Stockroom Design trial with
 Winston](pdlc/guides/u3.md). Use `Winston PDLC stockroom status` in a fresh
 chat to check the latest decision without editing files.
 
 Already approved Stockroom Planning? Run the [read-only U8–U9 check](pdlc/guides/u8-u9.md)
-with `Sofia PDLC stockroom readiness`. See the [customization register](pdlc/guides/customizations.md)
-for native extensions and upgrade checks.
+with `Sofia PDLC stockroom readiness`.
 
 For the [OpenCode Desktop knowledge trial](pdlc/guides/u6-knowledge.md), use
 the existing Stockroom checkout. The PDLC menu reuses BMad team topics and
@@ -28,6 +38,9 @@ model](pdlc/guides/u7-architecture.md). Keep Mermaid for simpler changes.
 The local viewer is independent of OpenCode Desktop.
 
 ## Earlier trials
+
+The [original native Windows trial](pdlc/guides/native.md) records the Desk
+exercise. Use the PM guide above for current operation.
 
 The previous [scripted workflow](pdlc/guides/project.md) and its evidence are
 preserved for regression and inspection. Keep the lending pilot paused.
@@ -69,7 +82,7 @@ AGENTS.md           Repository instructions for AI agents
 - Python 3.11 or newer (provisioned by `uv`).
 - Git.
 
-## Using it
+## General BMad administration
 
 Address BMad directly in your agent session:
 
@@ -94,7 +107,8 @@ uv run _bmad/method/scripts/spec_lint.py "<path>"
 
 ## Customizing
 
-All customization lives in `_bmad/custom/` so updates never overwrite it:
+Keep BMad overrides under `_bmad/custom/`. Project instructions live in
+`pdlc/native/` and the optional Desktop shortcut in `.opencode/commands/`.
 
 | Surface | File |
 |---|---|

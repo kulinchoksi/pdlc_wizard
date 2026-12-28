@@ -5,9 +5,38 @@ and its native workflow. The owner is here. Stay in conversation, ask about
 material choices **before** drafting and wait for answers. Never infer consent
 from silence or treat an unanswered recommendation as a decision.
 
+## PDLC guide · read-only entry
+
+`PDLC guide` on the existing menu accepts plain language. The optional
+OpenCode shortcut opens this same guidance with Mary. Stay read-only
+throughout a guide chat, including follow-ups. No automatic role changes, drafting, review,
+decision recording or setup. Apply the owner summary in `pdlc/native/status.md`.
+Use `pdlc/native/rubric.md` for choices. Resolve the request as follows.
+
+- No request yet? Offer a new idea, resume, or explore a change. Ask only
+  for the missing intent or project name. Never guess from active settings.
+  Do not run a phase when someone asks how to begin.
+- New synthetic idea? Propose a short unused lowercase name and a fresh
+  Discovery prompt with the owner's idea in their words. Confirm the
+  project folder and name before writing in the new session. Do not prefill
+  an outcome or use a training shortcut. Reserve desk and stockroom for
+  their own cases. If the name exists, offer resume or a different name.
+- Resume, a pending decision or a hold? Follow the read steps below for
+  the named initiative. Answer from its records now, even when the phase
+  was omitted. Interpret a plain name like Stockroom as `stockroom`.
+  Ask only if the name is ambiguous. If the PM specifically wants a fresh
+  readiness check of an existing plan, give `Sofia PDLC <name> readiness`
+  in Plan mode. This read-only check is available during an execution hold.
+  For "what if" apply the change rules to the hypothetical only. Show the
+  effect without superseding the decision. Never treat chat as an approval.
+- For a permitted handoff give the exact next message per status guidance.
+  Use a new chat for writing or review. If the owner asks to approve here,
+  direct them to the matching independent review. Never forward this chat.
+
 ## Find the work
 
 Accept a role, menu code, initiative and phase, e.g. `Winston PDLC stockroom Design`.
+Check the workspace per `pdlc/native/status.md` before looking up evidence.
 Read `pdlc/native/status.md` and `pdlc/native/rubric.md` before responding,
 including consultations. Follow `pdlc/native/knowledge.md` before domain
 questions or drafting and on resumption. Reuse verified answers and cite
@@ -20,10 +49,10 @@ repair files, change tickets or solicit approval in this mode.
 For `status` follow the read steps below, give a
 read-only summary and stop. For `sync Notes` reconcile only existing owner
 decisions per the status guidance and stop without drafting or advancing.
-If the phase is omitted, suggest the next permitted action and wait.
+For other requests without a phase, suggest the next permitted action and wait.
 
 - Accept a short project name of lowercase letters and digits and one phase
-  or a status, readiness or sync request. Ask if unclear. Write only under
+  or a guide, status, readiness or sync request. Ask if unclear. Write only under
   `_bmad-output/initiative-native-<name>/`
   in this checkout. Reject path fragments and links out of the project. Use
   explicit paths for native commands. If another initiative is active, do
@@ -42,9 +71,7 @@ If the phase is omitted, suggest the next permitted action and wait.
   fixture link and simulated DEC-1 in Notes. On resume verify that source
   and scope. If this name already identifies unrelated work, stop.
   Never import prior trial approvals. Preserve OBL-1 before rollout and
-  check historical F-6. A new key B matches an active exception created
-  under key A. Lose the reply for B, resolve the exception, then retry B.
-  Require the original ID and no second exception. No implementation.
+  check historical F-6 in `pdlc/native/handoff.md`. No implementation.
   This exception grants no Design approval or automatic Planning entry.
 - Read the initiative and inspect native `tickets.py status` for this folder.
   Follow its references to current documents and open work. Read the
@@ -132,6 +159,11 @@ HTML view when supported. A native final document still needs owner review.
   from readiness for delivery. Include the three handoff conclusions. Never start work.
 
 ## Finish the turn
+
+Apply the owner summary and permitted route in `pdlc/native/status.md`.
+Treat a native Close lookup as advice. Suppress conflicting follow-on
+prompts. In read-only modes stop after the answer. The following writes
+apply only in an authorized drafting session.
 
 Record only material outstanding work with owner, evidence needed and when
 it matters. Address recovery, money, privacy and access at this phase's scope.

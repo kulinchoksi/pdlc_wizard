@@ -3,6 +3,33 @@
 Use this guidance in the PDLC menu and independent review. Keep the native
 initiative, phase documents and review reports as the only records.
 
+## Verify the workspace first
+
+Check the actual working directory, repository root and exact
+`_bmad-output/initiative-native-<name>/` folder directly. Accept only a
+lowercase alphanumeric name, no paths. Confirm the initiative document
+matches the requested work. Use only this checkout. Reject escaping links.
+A Git listing can omit local files. Never scan sibling folders for projects.
+
+For an expected project that is absent, unreadable or ambiguous, report
+what was checked, the working folder and what could not be verified.
+Do not declare that approvals never existed. Ask the PM to reopen the
+original project folder in Desktop and repeat their request in a fresh
+chat. Do not create a substitute, reconstruct records or change settings.
+If a tool fails, name the failed check and offer one safe recovery step.
+A missing project is never permission to start over.
+
+Use native ticket commands with explicit paths, for example from the verified
+root (substitute the verified absolute folder). The agent handles the command.
+
+```text
+uv run --offline _bmad/method/scripts/tickets.py --project-root . --no-workspace status "<absolute-initiative-folder>"
+```
+
+A different active initiative must never supply evidence. Do not switch it.
+Respect the work brief's write restriction. For a new idea or a generic
+help request skip existing project checks that do not apply.
+
 ## Read before advising or resuming
 
 1. Follow initiative Notes to the current phase documents. Check the relevant
@@ -24,6 +51,23 @@ initiative, phase documents and review reports as the only records.
    In consultation or read-only mode make no writes. For an explicit request
    to sync Notes, add only verified missing references as described below.
    Never recreate a missing decision from chat.
+
+## Owner summary
+
+Keep each routine reply within 150 words, including the handoff. Answer
+the question first. Give the project and phase, latest owner decision and
+scope, any hold, your recommendation and why, then one permitted next
+action. Name the owner of missing evidence when known. Ask only the
+decision needed now. Cite the controlling record with a local link or
+relative path. Use the choices in `pdlc/native/rubric.md`. Avoid tool logs,
+long tables and jargon. Offer detail on request. Keep full findings in the
+review. Never omit a material risk to meet the word limit.
+
+Distinguish observed evidence, proposed checks and assumptions. Say
+"planned, execution unverified" unless there is actual test evidence. A clean trace
+or ready ticket never proves behavior or authorizes implementation.
+If the native advisor suggests Build, the owner's limits still govern.
+OpenCode Build mode permits file edits and confers no project authority.
 
 ## Before changing a settled choice
 
@@ -67,14 +111,26 @@ a link. A review awaiting an answer stays pending.
 
 ## Route the owner
 
-Respect explicit stopping points. If the owner limits approval to this phase,
-report the hold and stop. Use native role names and the PDLC menu. Offer one short fresh-session prompt
-only when the action is permitted. Keep the same initiative name. Use
-`<role> PDLC <name> <phase>` for a specialist. For a hold give the first
-unmet prerequisite instead of a launch prompt.
+Respect explicit stopping points. For a hold give the first unmet
+prerequisite. Do not offer a launch prompt for a blocked step. A request
+for read-only advice can be answered without advancing.
 
+When a handoff is permitted, give one copyable prompt in a separate text
+block. Use `<role> PDLC <name> <phase>` for a specialist. Fill in the real
+role, same initiative name and phase. Say whether to stay in the review
+or start a fresh chat. In OpenCode use Plan for advice and Build only for permitted
+local writing. Never send a producer conversation to the reviewer.
+
+- Interrupted draft → resume with its specialist in a fresh chat from the
+  last saved work, preserving answers. A draft cannot go to approval.
 - Pending review → `Review <name> <phase> independently following pdlc/native/review.md.`
 - Awaiting decision → return to that independent review for the owner answer.
+  If the chat was lost, use the same review prompt in a fresh independent
+  chat to resume the saved report. Recheck eligibility and revision first.
+  Do not produce another report for the same revision.
+- Interrupted Notes update → preserve the recorded answer. Offer only
+  `<role> PDLC <name> sync Notes` for explicit repair of a verified missing
+  link. Never repeat the decision. If records conflict, pause for clarification.
 - Revise → original specialist and phase, referencing the saved findings.
 - Defer, Reject, exhausted revision or unresolved prerequisite → stop and
   state what would allow reconsideration.

@@ -1,11 +1,12 @@
 # Native PDLC customization register
 
-Scope is the current synthetic workflow. Baseline for U8–U9 is BMad 7.2.1
+Scope is the current synthetic workflow. Baseline for U10 is BMad 7.2.1
 and TEA 4.10.3. See the repository pin in [README](../../README.md).
 The historical scripted pilots are separate and remain available for regression.
 
 | Project file | Native mechanism and reason | Upgrade check |
 |---|---|---|
+| [Desktop shortcut](../../.opencode/commands/pdlc.md) | OpenCode [project command](https://opencode.ai/docs/commands/) opens the same read-only menu in Plan. No shell expansion, orchestration or separate state. | Check discovery, agent selection, argument handling and the [plain-text fallback](pm.md). |
 | [Team menu](../../_bmad/custom/rules.toml) | Append one PDLC entry to Mary, John, Winston, Sally and Sofia. Native role menus alone lack the project boundaries. | Resolve each menu once and compare shipped entries. |
 | [Work](../native/work.md) and [status](../native/status.md) | Use native Notes, sources, Finalize, REPLAN and tickets. A final document or ready ticket cannot show consent for a changed decision. | Replay a hypothetical reversal, stale approval and interrupted Notes sync. |
 | [Rubric](../native/rubric.md) and [review](../native/review.md) | Keep native review lenses and separate the human disposition, score and safety judgments. | Check lens resolution, exclusions, explicit ratification, score and owner boundaries. |
@@ -21,6 +22,29 @@ instructional. The menu, review policy and change holds do not enforce OS
 permissions, reviewer independence or hard transition locks. Keep standalone
 workflows intact. Do not use for confidential work.
 
+## Routing checkpoint · U10
+
+The installed BMad advisor uses the module digest. In 7.2.1 a ready story
+routes to `bmad-build`. A disposable replay returned story 1 from native
+`next` with both a pending review and a Planning-only approval. Keep BMad's
+specialists, ticket tools and review lenses. Use the existing PDLC menu for
+owner routing. It reads the actual decision before giving a handoff.
+The optional Desktop command only selects the guide. Native menu resolution
+and a ticket replay cannot establish live Desktop behavior. Repeat the
+[unaided check](u10.md) after changes.
+
+## Deferred work
+
+- Revisit stronger access isolation and provider controls before company
+  data or multi-user deployment. Keep enterprise use on hold.
+- Reconsider other execution hosts if a second environment is needed.
+  Retain the portable text prompt. Defer a custom portal and HTML improvements.
+- Revisit diagram spacing and agent-generated multi-service models if
+  complexity warrants it. Keep model validation separate from business review.
+- Keep deterministic enforcement deferred. Reassess only on demonstrated
+  failures that guidance and independent review cannot address safely.
+- A later end-to-end trial requires separate approval.
+
 ## Maintenance
 
 Before an approved upgrade run the compatibility suite below. Repeat after
@@ -31,6 +55,7 @@ Use the full suite before release.
 python -B -m unittest discover -s tests/pdlc -p test_native_first.py -v
 python -B -m unittest discover -s tests/pdlc -p test_knowledge.py -v
 python -B -m unittest discover -s tests/pdlc -p test_architecture.py -v
+python -B -m unittest discover -s tests/pdlc -p test_pm_guide.py -v
 python -B -m unittest discover -s tests/pdlc -v
 ```
 

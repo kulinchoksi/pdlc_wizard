@@ -1,0 +1,107 @@
+"""U10 compatibility probes. No agent responses or owner decisions are simulated."""
+import json
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import unittest
+
+from test_native_first import NATIVE, ROOT, SCRIPTS, TICKETS, resolve, run
+
+
+GUIDES = ROOT / "pdlc/guides"
+SHORTCUT = ROOT / ".opencode/commands/pdlc.md"
+
+
+def read(path):
+    return path.read_text(encoding="utf8")
+
+
+class PMGuide(unittest.TestCase):
+    def test_shortcut_and_plain_text_use_the_same_native_menu(self):
+        header, meta, body = read(SHORTCUT).split("---", 2)
+        self.assertFalse(header.strip())
+        self.assertIn("agent: plan", meta.splitlines())
+        self.assertEqual(body.count("$ARGUMENTS"), 1)
+        self.assertNotRegex(body, r"[!`@]")  # No shell or file interpolation
+        for text in (body, read(GUIDES / "pm.md"), read(ROOT / "README.md")):
+            self.assertIn("Use bmad-agent-analyst. PDLC guide. Read-only.", " ".join(text.split()))
+        agent = resolve("bmad-agent-analyst", "--key", "agent")["agent"]
+        action, = (item for item in agent["menu"] if item["code"] == "PDLC")
+        self.assertIn("PDLC guide is read-only", action["prompt"])
+        self.assertIn("pdlc/native/work.md", action["prompt"])
+        self.assertIn("pdlc/native/work.md", body)
+
+    def test_routing_checkpoint_replay(self):
+        # Re-evaluate the fallback if a future module changes its native route.
+        digest = run(SCRIPTS / "knowledge.py", "--project-root", ROOT, "--digest")
+        self.assertRegex(digest, r"Refined/ready stories exist .*bmad-build")
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            folder = project / "_bmad-output/initiative-native-stockroom"
+            (folder / "tickets").mkdir(parents=True)
+            (folder / (folder.name + ".md")).write_text(
+                "---\ntype: initiative\ntitle: Stockroom\n---\n## Notes\nSee review.\n",
+                encoding="utf8")
+            (folder / "tickets/tickets.toml").write_text(
+                '[[entry]]\nid = 1\ntype = "story"\ntitle = "Submit"\n'
+                'description = "Record exception"\nverify = "Retry returns original ID"\n',
+                encoding="utf8")
+            report = folder / "reviews/planning-r1.md"
+            report.parent.mkdir()
+            for state in ("Pending", "Revise", "Approved Planning only. Implementation on hold."):
+                with self.subTest(state=state):
+                    report.write_text(state, encoding="utf8")
+                    response = run(TICKETS, "--project-root", project, "--no-workspace",
+                                   "next", folder)
+                    self.assertEqual([t["id"] for t in json.loads(response)["ready_to_start"]], [1])
+                    self.assertEqual(read(report), state)
+
+    def test_explicit_checkout_cannot_borrow_neighbor_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            parent = Path(tmp)
+            right, wrong = parent / "original", parent / "second"
+            for project in (right, wrong):
+                (project / "_bmad").mkdir(parents=True)
+            relative = Path("_bmad-output/initiative-native-desk")
+            folder = right / relative
+            folder.mkdir(parents=True)
+            (folder / (folder.name + ".md")).write_text(
+                "---\ntype: initiative\ntitle: Desk\n---\n## Notes\nValidation pending.\n",
+                encoding="utf8")
+            before = {p: p.read_bytes() for p in parent.rglob("*") if p.is_file()}
+            for project in (wrong, right):
+                result = subprocess.run(
+                    ["uv", "run", "--offline", TICKETS, "--project-root", project,
+                     "--no-workspace", "status", project / relative],
+                    cwd=project, capture_output=True, encoding="utf8", timeout=30)
+                if project == wrong:
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("not a folder", result.stdout + result.stderr)
+                    self.assertFalse((wrong / relative).exists())
+                else:
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(json.loads(result.stdout)["container_type"], "initiative")
+            self.assertEqual(before, {p: p.read_bytes() for p in parent.rglob("*") if p.is_file()})
+
+    def test_recovery_and_independence_instructions(self):
+        # Text regressions complement the unaided Desktop exercise.
+        for name, expected in {
+            "work": ["throughout a guide chat", "Never forward this chat", "what if"],
+            "status": ["150 words", "planned, execution unverified", "Interrupted draft",
+                       "Interrupted Notes update", "fresh independent chat",
+                       "Never scan sibling", "Planning ends here"],
+            "review": ["fresh session", "workspace check first", "Never infer consent"],
+        }.items():
+            guidance = " ".join(read(NATIVE / (name + ".md")).split())
+            for phrase in expected:
+                self.assertIn(phrase, guidance, name)
+
+    def test_pm_material_has_no_shell_steps_and_links_resolve(self):
+        for name in ("pm.md", "u10.md"):
+            content = read(GUIDES / name)
+            self.assertNotRegex(content, r"(?i)```(powershell|bash|sh)|\b(uv run|git pull|podman run)\b")
+            for link in re.findall(r"\]\(([^)]+)\)", content):
+                self.assertTrue((GUIDES / link).is_file(), link)
+        self.assertIn("F-6", read(NATIVE / "handoff.md"))
+        self.assertIn("handoff.md#stockroom-retry-f-6", read(NATIVE / "architecture.md"))

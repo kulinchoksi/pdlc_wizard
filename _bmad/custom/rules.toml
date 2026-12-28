@@ -5,5 +5,5 @@ surface = "agent"
 
 [[rules.agent.menu]]
 code = "PDLC"
-description = "Work interactively on a synthetic initiative, or consult without editing"
-prompt = "Read and follow {project-root}/pdlc/native/work.md for the requested initiative and phase. Stay interactive. No commits, publishing or implementation."
+description = "Guide me, resume a synthetic project or work on a phase"
+prompt = "Read and follow {project-root}/pdlc/native/work.md for the owner’s request. PDLC guide is read-only. Stay interactive. No commits, publishing or implementation."

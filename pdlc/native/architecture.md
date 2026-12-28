@@ -65,4 +65,8 @@ If no model was selected, skip these checks entirely.
 
 For the owner's isolated practice exercise only, read the explicitly named
 synthetic fixture in place of a Design companion. Compare it with the cited
-fixture source. No approval, Notes update or new project review.
+fixture source. The `api -> store` label F-6 references the historical
+[Stockroom retry case](handoff.md#stockroom-retry-f-6) for CAP-2. Respect
+the exercise input limits. If only the two fixtures are allowed, identify
+F-6 as external to the fixture without importing other evidence. No
+approval, Notes update or new project review.

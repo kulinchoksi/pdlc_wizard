@@ -7,13 +7,16 @@ uses local synthetic evidence only. No external research, source changes, person
 commits, pushes, publication, implementation or custom gate commands.
 
 1. Read `pdlc/native/status.md`, `pdlc/native/rubric.md` and `pdlc/native/handoff.md`.
+   Apply the workspace check first. Use the owner summary for every routine
+   reply. Stay in this review for a pending decision. Do not launch any
+   specialist or switch projects.
    Find the corresponding initiative file under
    `_bmad-output/initiative-native-<name>/`. From Notes identify the exact
    phase documents, agreed criteria, approved upstream decisions and cited
    synthetic sources. Read applicable upstream owner decisions in reviews/.
    Only for Stockroom training (`stockroom` Design or Planning), verify the simulated
    reuse selection directly against `pdlc/fixtures/stockroom.md`. Check OBL-1
-   and the historical F-6 lost-response retry after resolution. This fixture
+   and the historical F-6 case in the handoff guidance. This fixture
    cannot approve Design or Planning. For Planning check the actual Design
    approval as well. Verify key B still returns the original ID after a
    lost deduplication reply and resolution.

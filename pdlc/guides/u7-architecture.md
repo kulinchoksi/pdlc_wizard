@@ -31,31 +31,38 @@ approvals untouched.
 The model illustrates one option for trusted quantity verification, an
 isolated schema and an audit outbox. The fixture alone does not mandate
 these design choices. It prohibits inventory writes and payments.
+The schema label F-6 cites the [historical CAP-2 retry case](../native/handoff.md#stockroom-retry-f-6)
+from the earlier Planning exercise.
 
 ### 1. Operator checkpoint · 5 minutes
 
-From the project root in PowerShell, compare both revisions with the table.
+In PowerShell from the project root, use the named rootless connection
+from the Windows trial. Substitute your own rootless name if different.
+This leaves the default connection and other apps unchanged. Compare
+both revisions with the table.
 Review the DSL as text first. Stop on any mismatch or unexpected directive.
 Do not run arbitrary DSL, even for validation. It can reference external
 resources or execute code.
 
 ```powershell
+podman system connection list
+$connection = 'podman-machine-default'
 git hash-object -- pdlc/fixtures/stockroom.md
 git hash-object -- pdlc/fixtures/stockroom/structurizr/workspace.dsl
-podman info --format '{{.Host.Security.Rootless}}'
+podman --connection $connection info --format '{{.Host.Security.Rootless}}'
 $image = 'docker.io/structurizr/structurizr@sha256:8aebde645a7cc8d3b9e1e774cd6d75a84ce45d74ae70eb783876182fe7db31a2'
-podman image exists $image
+podman --connection $connection image exists $image
 $LASTEXITCODE
 ```
 
 Continue with rootless `true` and image status `0`. Status `1` means the
 pinned official 2026.10.26 image is absent. Obtain setup approval before
-a separate `podman pull $image`, then repeat the checks.
+a separate `podman --connection $connection pull $image`, then repeat the checks.
 The following commands never pull. UID 0 inside this rootless container maps
 to the unprivileged Podman user. Do not elevate privileges or mount the repo.
 
 ```powershell
-$rootless = podman info --format '{{.Host.Security.Rootless}}'
+$rootless = podman --connection $connection info --format '{{.Host.Security.Rootless}}'
 if ($LASTEXITCODE -ne 0 -or $rootless -ne 'true') { throw 'Rootless Podman required' }
 $stage = Join-Path $env:TEMP ("stockroom-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $stage -ErrorAction Stop | Out-Null
@@ -64,9 +71,9 @@ Copy-Item 'pdlc/fixtures/stockroom/structurizr/workspace.dsl' $stage -ErrorActio
   'structurizr.network.urls.allowed=^$') | Set-Content (Join-Path $stage 'structurizr.properties') -Encoding Ascii
 $flags = @('--rm','--pull=never','--user','0:0','--cap-drop=ALL','--security-opt=no-new-privileges')
 $mount = "${stage}:/usr/local/structurizr"
-podman run @flags --network none -v "${mount}:ro" $image validate -workspace workspace.dsl
+podman --connection $connection run @flags --network none -v "${mount}:ro" $image validate -workspace workspace.dsl
 if ($LASTEXITCODE -ne 0) { throw 'Stop and check validation output' }
-podman run @flags --network none -v "${mount}:ro" $image inspect -workspace workspace.dsl
+podman --connection $connection run @flags --network none -v "${mount}:ro" $image inspect -workspace workspace.dsl
 ```
 
 Expect validation exit 0. Inspection reports **two errors** for missing
@@ -78,10 +85,10 @@ finding or runtime error. No blanket waiver applies to new models.
 ### 2. Browser check · 3 minutes
 
 ```powershell
-podman run @flags -p 127.0.0.1:18081:8080 -v $mount $image local
+podman --connection $connection run @flags -p 127.0.0.1:18081:8080 -v $mount $image local
 ```
 
-Open [the local viewer](http://127.0.0.1:18081) on that computer.
+Allow 30–60 seconds for startup. Open [the local viewer](http://127.0.0.1:18081) on that computer.
 Open **Diagrams** and select **StockroomContext**. Double-click **Stock
 console** to reach **StockroomContainers**. Find the inventory read and
 the exception schema. Press **Space**, type **Context** and press **Enter**

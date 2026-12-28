@@ -26,6 +26,16 @@ smallest correction. Hold the affected decision on unsupported commitments,
 contradictions or missing mandatory checks. Distinguish safe later work with
 an owner, checkpoint and required evidence. Never defer away a current blocker.
 
+## Stockroom retry F-6
+
+Stockroom only. The [fixture](../fixtures/stockroom.md) defines CAP-2.
+F-6 is the [historical retry exercise](../guides/p8.md) used to challenge
+that capability. It is a test scenario, not a new approval. Key A creates
+an exception. Key B for the same active discrepancy matches it. Lose B's
+reply, resolve the exception and retry B. Require the original ID, no
+second exception and no duplicate audit event. Check the actual approved
+Design and Planning decisions before claiming coverage.
+
 ## Design and Planning depth
 
 - No user-facing change → skip UX work. For one familiar flow, reuse the
