@@ -11,6 +11,10 @@ Use bmad-agent-analyst. PDLC desk Discovery. Stay interactive. No commits.
 `PDLC` is this project's opt-in BMad menu item. The native pilot uses fresh
 human-directed reviews. It has no automatic gate or implementation authority.
 
+Already tested Discovery? [Start the short Stockroom Design trial with
+Winston](pdlc/guides/u3.md). Use `Winston PDLC stockroom status` in a fresh
+chat to check the latest decision without editing files.
+
 ## Earlier trials
 
 The previous [scripted workflow](pdlc/guides/project.md) and its evidence are

@@ -7,8 +7,16 @@ from silence or treat an unanswered recommendation as a decision.
 
 ## Find the work
 
+Accept a role, menu code, initiative and phase, e.g. `Winston PDLC stockroom Design`.
+Read `pdlc/native/status.md` and `pdlc/native/rubric.md` before responding,
+including consultations. For `status` follow the read steps below, give a
+read-only summary and stop. For `sync Notes` reconcile only existing owner
+decisions per the status guidance and stop without drafting or advancing.
+If the phase is omitted, suggest the next permitted action and wait.
+
 - Accept a short project name of lowercase letters and digits and one phase
-  below. Ask if unclear. Use only `_bmad-output/initiative-native-<name>/`
+  or the status or sync request. Ask if unclear. Write only under
+  `_bmad-output/initiative-native-<name>/`
   in this checkout. Reject path fragments and links out of the project. Use
   explicit paths for native commands. If another initiative is active, do
   not switch or write to it. Leave personal and shared settings untouched.
@@ -17,7 +25,19 @@ from silence or treat an unanswered recommendation as a decision.
   `initiative-native-<name>.md` in that folder with native YAML frontmatter
   (`type: initiative`, title, sources), description and Notes. Leave the
   product choices open. Resume an existing folder without replacing it.
-  For a consultation, read only and answer without writing.
+  For status, sync or consultation never create an initiative. Consultation
+  is always read-only, including when the requested role is Winston.
+- **Stockroom Design training entry only**. For Winston with name `stockroom`
+  and phase Design, use `pdlc/fixtures/stockroom.md` as the simulated upstream
+  decision instead of requiring new Discovery, Requirements or Options runs.
+  When drafting, create the same minimal initiative if absent. Record the
+  fixture link and simulated DEC-1 in Notes. On resume verify that source
+  and scope. If this name already identifies unrelated work, stop.
+  Never import prior trial approvals. Preserve OBL-1 before rollout and
+  check historical F-6. A new key B matches an active exception created
+  under key A. Lose the reply for B, resolve the exception, then retry B.
+  Require the original ID and no second exception. No implementation.
+  This exception grants no Design approval or automatic Planning entry.
 - Read the initiative and inspect native `tickets.py status` for this folder.
   Follow its references to current documents and open work. Read the
   applicable dated owner decisions in this initiative's reviews/ folder.
@@ -31,7 +51,7 @@ from silence or treat an unanswered recommendation as a decision.
 
 ## Work with the owner
 
-Read `pdlc/native/rubric.md` and show the relevant standard in one sentence.
+Show the relevant standard in one sentence.
 Use a previously agreed variation from Notes if present. Start with the next
 decision, what is already settled and any material uncertainty. Offer a
 recommendation with a reason and meaningful alternatives. Ask at most five
@@ -42,7 +62,8 @@ Notes with source, rationale and any superseded decision. Clearly distinguish
 simulated observations, assumptions and proposals.
 
 The owner may consult any role at any time. Before drafting a dependent phase
-check the preceding review and explicit owner decision for the current files.
+check the preceding review and explicit owner decision for the current files
+(or the Stockroom Design training entry above).
 If missing, changed or disputed, offer consultation or return to that decision.
 Use Sofia's native REPLAN to identify affected work after a material change.
 Never inherit approval across a material change. Keep previous decisions and
@@ -98,10 +119,8 @@ Use existing Notes and native references. Do not manufacture a second PRD,
 a machine-readable review packet or a separate obligation register.
 
 In Notes link the exact phase files and companions to review and the relevant
-upstream decisions. Give the owner a short change summary and one copyable
-fresh-session instruction with the actual name and phase substituted:
-
-`Review <name> <phase> independently following pdlc/native/review.md.`
+upstream decisions. Give a short change summary and the independent review
+prompt from `pdlc/native/status.md` with the actual name and phase substituted.
 
 Stop. Never perform the independent assessment in the author session.
 On a requested revision read the owner reason and findings, use native Update

@@ -93,11 +93,58 @@ class NativeFirst(unittest.TestCase):
             self.assertIn("**" + dimension + "**", rubric)
         for phase in ("Discovery", "Requirements", "Options", "Design", "Planning"):
             self.assertIn("| " + phase + " |", rubric)
-        for name in ("work.md", "review.md", "desk.md", "rubric.md"):
+        for name in ("work.md", "review.md", "desk.md", "rubric.md", "status.md"):
             body = (NATIVE / name).read_text(encoding="utf8")
             self.assertNotRegex(body, r"(?i)tools\.pdlc|\.cmd\b|report\.json|packet\.json")
-            for link in re.findall(r"pdlc/native/[a-z-]+\.md", body):
+            for link in re.findall(r"pdlc/(?:native|fixtures)/[a-z-]+\.md", body):
                 self.assertTrue((ROOT / link).is_file(), link)
+
+    def test_shared_owner_guidance(self):
+        for path in ("work.md", "review.md"):
+            guide = (NATIVE / path).read_text(encoding="utf8")
+            for ref in ("native/status.md", "native/rubric.md", "fixtures/stockroom.md"):
+                self.assertIn("pdlc/" + ref, guide)
+            for hold in ("OBL-1", "F-6"):
+                self.assertIn(hold, guide)
+        rubric = " ".join((NATIVE / "rubric.md").read_text(encoding="utf8").split())
+        for phrase in ("native interactive question tool", "custom answer",
+                       "lettered options", "Never preselect approval"):
+            self.assertIn(phrase, rubric)
+        status = " ".join((NATIVE / "status.md").read_text(encoding="utf8").split())
+        for phrase in ("matching review first", "relative Markdown link",
+                       "Skip an identical decision", "read-only mode make no writes",
+                       "stop before Design", "Planning ends here"):
+            self.assertIn(phrase, status)
+
+    def test_stockroom_decision_link_preserves_native_status(self):
+        # A native final run can exist before the owner answers. Exercise
+        # the same tree with a missing Notes reference and then a linked one.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "initiative-native-stockroom"
+            folder = root / "solution-design-stockroom"
+            folder.mkdir(parents=True)
+            initiative = root / (root.name + ".md")
+            initiative.write_text("---\ntype: initiative\ntitle: Stockroom\n---\n"
+                                  "## Notes\n- Simulated reuse DEC-1. OBL-1 open.\n", encoding="utf8")
+            draft = folder / (folder.name + ".md")
+            draft.write_text("---\ntemplate: solution-design\nstatus: final\n---\n"
+                             "# Design\nF-6 pending verification.\n", encoding="utf8")
+            def status():
+                return json.loads(run(TICKETS, "--no-workspace", "status", root))
+
+            before = status()
+            self.assertEqual(before["unadopted_runs"][0]["status"], "final")
+            report = root / "reviews/design-r2.md"
+            report.parent.mkdir()
+            report.write_text("Synthetic owner approved Design only. OBL-1 open.", encoding="utf8")
+            self.assertEqual(status(), before)
+            protected = {p: p.read_bytes() for p in (draft, report)}
+            with initiative.open("a", encoding="utf8") as out:
+                out.write("- 2026-12-28 [Design round 2 v2](reviews/design-r2.md) "
+                          "approved for planning only. OBL-1 open.\n")
+            self.assertEqual(status(), before)
+            self.assertEqual(before["tickets"], [])
+            self.assertEqual(protected, {p: p.read_bytes() for p in protected})
 
     def test_ticket_trace_exposes_missing_need(self):
         with tempfile.TemporaryDirectory() as tmp:

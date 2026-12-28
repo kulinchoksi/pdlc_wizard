@@ -33,3 +33,12 @@ Recommend approval only at **80/100 or higher**, with current evidence,
 no material blocker, all four safety checks satisfied or justified as
 inapplicable. Advancement requires independent acceptance and an explicit
 owner decision. The pilot has no automated enforcement.
+
+## Presenting choices during consultation, drafting and review
+
+For multiple-choice questions, prefer the host's native interactive question
+tool when available. Offer only eligible choices and allow a custom answer.
+When evidence supports a recommendation, label it and briefly explain why.
+If the tool is unavailable or cannot express the choices, use numbered
+questions with lettered options in chat. Never preselect approval. Leave
+cancelled, skipped or unanswered questions undecided.
