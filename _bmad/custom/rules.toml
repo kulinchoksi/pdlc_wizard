@@ -1,0 +1,9 @@
+[[rules]]
+id = "pdlc-native"
+match = ["bmad-agent-analyst", "bmad-agent-pm", "bmad-agent-architect", "bmad-agent-ux-designer", "bmad-agent-po"]
+surface = "agent"
+
+[[rules.agent.menu]]
+code = "PDLC"
+description = "Work interactively on a synthetic initiative, or consult without editing"
+prompt = "Read and follow {project-root}/pdlc/native/work.md for the requested initiative and phase. Stay interactive. No commits, publishing or implementation."

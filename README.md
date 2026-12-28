@@ -1,12 +1,20 @@
 # PDLC Wizard
 
-A customized BMad v7.2.1 installation that turns rough product ideas into validated, build-ready specifications.
+Use BMad specialists in OpenCode to investigate a need, compare alternatives
+and plan delivery. The [native Windows pilot](pdlc/guides/native.md) starts
+with a synthetic equipment desk and an interactive conversation with Mary.
 
-Start or resume a **synthetic project** with `.\PDLC.cmd`. The [Windows pilot guide](pdlc/guides/project.md)
-covers Discovery through Planning, independent review and the final readiness check.
-No implementation or rollout is authorized.
+```text
+Use bmad-agent-analyst. PDLC desk Discovery. Stay interactive. No commits.
+```
+
+`PDLC` is this project's opt-in BMad menu item. The native pilot uses fresh
+human-directed reviews. It has no automatic gate or implementation authority.
 
 ## Earlier trials
+
+The previous [scripted workflow](pdlc/guides/project.md) and its evidence are
+preserved for regression and inspection. Keep the lending pilot paused.
 
 Open a saved S4 trial with `.\Review.cmd` for offline reading and revision comparison.
 For the stockroom planning and readiness trial, see [P8](pdlc/guides/p8.md).
