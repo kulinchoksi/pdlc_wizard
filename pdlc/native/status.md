@@ -58,10 +58,44 @@ Keep each routine reply within 150 words, including the handoff. Answer
 the question first. Give the project and phase, latest owner decision and
 scope, any hold, your recommendation and why, then one permitted next
 action. Name the owner of missing evidence when known. Ask only the
-decision needed now. Cite the controlling record with a local link or
-relative path. Use the choices in `pdlc/native/rubric.md`. Avoid tool logs,
-long tables and jargon. Offer detail on request. Keep full findings in the
-review. Never omit a material risk to meet the word limit.
+decision needed now. Use the choices in `pdlc/native/rubric.md`. Keep full
+findings in the review. Never omit a material risk to meet the word limit.
+
+### Make the decision understandable without opening a file
+
+Use plain business language across the guide, specialist chats, questions,
+handoffs and independent review summaries. Keep the role's voice.
+
+- Say who does what, what could go wrong and what the owner can decide.
+  Spell out each prerequisite and who must confirm it when known. Translate
+  stages into short sentences with conditions, timing and stopping points.
+  Avoid chains of arrows, stage numbers, tool output and lists of codes.
+- Omit internal IDs by default. Keep exact IDs, revisions and technical
+  detail in the underlying records and native findings. If the owner asks
+  for codes or needs one to find evidence, pair each with its meaning and
+  source. Put the meaning first, followed by the exact code in parentheses.
+  Explain necessary technical terms on first use.
+- If a change has two plausible meanings, describe the consequence of
+  each briefly and ask which was intended. Check the direction of the
+  effect before replying. If a safeguard disappears, say which errors
+  could now go undetected and explain why. Do not infer cancellation,
+  authorization or invalidated approvals from a hypothetical question.
+
+### Make the evidence easy to open
+
+Link the dated owner decision for approval claims and the specific rule
+or outstanding question for obligations. Use descriptive clickable links
+in the host's format, such as “What you approved” or “Who can see borrower
+records”. Group claims sharing a source. Never use a bare code as a label.
+Reopen the authorized local file and verify the passage before linking.
+Use a section link only when the heading and host support it. Never guess
+a path or fabricate an anchor.
+
+If a link cannot open, give the project-relative file and exact heading
+or searchable phrase. Offer to show the short relevant passage in chat.
+On a source request, map each requested point to its evidence. If evidence
+is missing, say what remains unverified and follow the existing hold rules.
+Never broaden access to find a citation.
 
 Distinguish observed evidence, proposed checks and assumptions. Say
 "planned, execution unverified" unless there is actual test evidence. A clean trace

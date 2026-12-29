@@ -33,6 +33,18 @@ The optional Desktop command only selects the guide. Native menu resolution
 and a ticket replay cannot establish live Desktop behavior. Repeat the
 [unaided check](u10.md) after changes.
 
+## PM communication · U10.7
+
+[Native advisor guidance](../../.agents/skills/bmad/references/help.md) and
+[Sofia's workflow](../../.agents/skills/bmad-agent-po/workflow.md) already
+use plain descriptions and clickable references. The guide and independent
+review do not both run through those workflows. The [owner summary](../native/status.md#owner-summary)
+applies their convention across PDLC sessions. The Desktop shortcut reinforces
+it. Knowledge citations, question labels and review chat follow the same
+rule. Keep each specialist's own voice and the original evidence intact.
+No persona overrides or installed-file edits. After an upgrade repeat the
+[three PM checks](u10.md#communication-check-u107) including a link follow-up.
+
 ## Deferred work
 
 - Revisit stronger access isolation and provider controls before company

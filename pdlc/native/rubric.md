@@ -37,7 +37,10 @@ owner decision. The pilot has no automated enforcement.
 ## Presenting choices during consultation, drafting and review
 
 For multiple-choice questions, prefer the host's native interactive question
-tool when available. Offer only eligible choices and allow a custom answer.
+tool when available. Write the question and each option in plain language
+so the owner can choose without looking up a code. Put supporting links
+in nearby chat if the tool shows only text. Offer only eligible choices
+and allow a custom answer.
 When evidence supports a recommendation, label it and briefly explain why.
 If the tool is unavailable or cannot express the choices, use numbered
 questions with lettered options in chat. Never preselect approval. Leave

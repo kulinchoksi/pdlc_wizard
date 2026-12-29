@@ -56,9 +56,11 @@ winner by rank, file time or popularity. Continue unaffected work. Apply
 ## Cite once and reuse
 
 For material claims give the topic, original file, source revision and rule
-ID beside the claim or in existing references. A short revision is fine in
-chat. Keep a full revision in the durable citation. Include the reference
-in the normal handoff. Skip settled questions. Cite the owner's review
+ID beside the claim or in existing references. Keep the full revision in
+the durable citation. In routine chat link those references by meaning per
+`pdlc/native/status.md`. When the owner requests technical evidence, give
+the requested IDs and revisions with plain explanations. Include the
+reference in the normal handoff. Skip settled questions. Cite the owner's review
 separately for choices beyond the source. Never backfill earlier approvals.
 
 ## Independent review

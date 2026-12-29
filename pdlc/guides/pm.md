@@ -19,9 +19,13 @@ If the shortcut is missing, start your question with this plain text.
 Use bmad-agent-analyst. PDLC guide. Read-only.
 ```
 
-You should get a short answer with the current decision, its evidence,
-the reason for the recommendation and one next action. Ask for detail
-if you disagree. A recommendation leaves the choice yours.
+You should get a short answer explaining what you approved, what could go
+wrong and what to do next. A recommendation leaves the choice yours.
+
+Select a link such as **What you approved** to inspect the original decision.
+If it fails, ask “Show me the passage about who can see borrower records.”
+For technical detail, ask “Show the reference codes for each point, what
+they mean and where to find them.”
 
 ## Follow one step at a time
 

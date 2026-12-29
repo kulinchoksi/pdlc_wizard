@@ -105,3 +105,41 @@ class PMGuide(unittest.TestCase):
                 self.assertTrue((GUIDES / link).is_file(), link)
         self.assertIn("F-6", read(NATIVE / "handoff.md"))
         self.assertIn("handoff.md#stockroom-retry-f-6", read(NATIVE / "architecture.md"))
+
+    def test_owner_summary_reaches_specialists_and_separate_review(self):
+        # Project prompts share the presentation rules without changing personas.
+        for role in ("analyst", "pm", "architect", "ux-designer", "po"):
+            with self.subTest(role=role):
+                menu = resolve("bmad-agent-" + role, "--key", "agent")["agent"]["menu"]
+                action, = (item for item in menu if item["code"] == "PDLC")
+                self.assertIn("pdlc/native/work.md", action["prompt"])
+        for path in (SHORTCUT, NATIVE / "work.md", NATIVE / "review.md"):
+            text = " ".join(read(path).split())
+            self.assertIn("owner summary", text)
+            self.assertIn("pdlc/native/status.md", text)
+        summary = " ".join(read(NATIVE / "status.md").split("## Owner summary")[1]
+                           .split("## Before changing")[0].split())
+        for phrase in ("Omit internal IDs by default", "Keep exact IDs", "each prerequisite",
+                       "direction of the effect", "descriptive clickable links",
+                       "verify the passage", "searchable phrase"):
+            self.assertIn(phrase, summary)
+        self.assertIn("preserve native findings verbatim", read(NATIVE / "review.md"))
+
+    def test_owner_examples_and_sources(self):
+        # Check the published examples only. Live responses need the Desktop trial.
+        trial = read(GUIDES / "u10.md").split("## Communication check U10.7")[1]
+        for question in ("What if we stopped checking inventory in Stockroom?",
+                         "Resume Desk. What did I approve and what is still on hold?",
+                         "Review stockroom Planning independently"):
+            self.assertIn(question, trial)
+        examples = trial.split("</summary>")[1].split("Pass when")[0]
+        self.assertNotRegex(examples, r"\b(?:[A-Z]+\d*-\d+|Gate \d+)\b|→")
+        answers = examples.strip().split("\n- ")
+        self.assertEqual(len(answers), 3)
+        for answer in answers:
+            self.assertLessEqual(len(answer.split()), 150)
+        self.assertIn("outdated or altered quantities slip through", " ".join(answers[0].split()))
+        self.assertIn("Neither exercise may begin", answers[1])
+        label, path = re.search(r"\[([^\]]+)\]\(([^)]+)\)", answers[2]).groups()
+        self.assertIn("changing stock", label)
+        self.assertIn("shall never change inventory", read(GUIDES / path))

@@ -91,6 +91,8 @@ A missing source is a hold. Never reconstruct it from another pilot.
 
 ## Work with the owner
 
+Use the owner summary in `pdlc/native/status.md` on every turn, including
+follow-ups. Explain decisions and open questions in everyday language.
 Show the relevant standard in one sentence.
 Use a previously agreed variation from Notes if present. Start with the next
 decision, what is already settled and any material uncertainty. Offer a
