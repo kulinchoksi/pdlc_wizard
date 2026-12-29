@@ -33,8 +33,11 @@ commits, pushes, publication, implementation or custom gate commands.
    For a read-only audit, use the owner summary to explain the practical
    risk, smallest correction and evidence in chat without saving a report,
    soliciting approval or updating Notes. For a new hypothetical, answer
-   only that question against the current evidence. Keep the recorded
-   decision unchanged. Skip steps 4–6.
+   only that question against the current evidence. Identify the confirmed
+   rule, the assumed change and what could happen under which conditions.
+   Cite evidence for any claimed trigger. Where the trigger is unknown,
+   describe the risk conditionally. Keep the recorded decision unchanged.
+   Skip steps 4–6.
    A revision includes its upstream decision basis. For revalidation after
    an upstream change, check the revised basis first and use a new round
    even if the downstream text is identical. Keep prior decisions intact.

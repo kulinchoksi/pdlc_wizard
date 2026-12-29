@@ -42,6 +42,10 @@ review do not both run through those workflows. The [owner summary](../native/st
 applies their convention across PDLC sessions. The Desktop shortcut reinforces
 it. Knowledge citations, question labels and review chat follow the same
 rule. Keep each specialist's own voice and the original evidence intact.
+For follow-ups the same summary separates current prerequisites from
+later obligations and confirmed rules from possible consequences. Before
+suggesting a phase, the guide uses [Sofia's native impact assessment](../../.agents/skills/bmad-agent-po/references/replan.md)
+to check earlier decisions. A clarification grants no permission to edit.
 No persona overrides or installed-file edits. After an upgrade repeat the
 [three PM checks](u10.md#communication-check-u107) including a link follow-up.
 

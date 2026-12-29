@@ -125,6 +125,24 @@ class PMGuide(unittest.TestCase):
             self.assertIn(phrase, summary)
         self.assertIn("preserve native findings verbatim", read(NATIVE / "review.md"))
 
+    def test_change_follow_up_uses_native_impact_before_routing(self):
+        # Both the guide and the register should point to the installed workflow.
+        register = read(GUIDES / "customizations.md")
+        guidance = " ".join(read(NATIVE / "status.md").split())
+        route = guidance.split("## Route the owner")[1]
+        reference = r"\]\(([^)]+/replan\.md)\)"
+        path, = re.findall(reference, route)
+        registered, = re.findall(reference, register)
+        self.assertTrue((GUIDES / registered).samefile(NATIVE / path))
+        replan = read(NATIVE / path)
+        self.assertLess(replan.index("Upstream companions need updating first"),
+                        replan.index("Update requirements"))
+        for phrase in ("earliest affected decision", "native REPLAN", "Design before Planning",
+                       "upstream commitments still hold", "conditional route only"):
+            self.assertIn(phrase, route)
+        self.assertIn("Selecting a meaning only clarifies the question", guidance)
+        self.assertIn("Route the owner", read(NATIVE / "work.md"))
+
     def test_owner_examples_and_sources(self):
         # Check the published examples only. Live responses need the Desktop trial.
         trial = read(GUIDES / "u10.md").split("## Communication check U10.7")[1]
@@ -133,13 +151,20 @@ class PMGuide(unittest.TestCase):
                          "Review stockroom Planning independently"):
             self.assertIn(question, trial)
         examples = trial.split("</summary>")[1].split("Pass when")[0]
-        self.assertNotRegex(examples, r"\b(?:[A-Z]+\d*-\d+|Gate \d+)\b|→")
-        answers = examples.strip().split("\n- ")
+        self.assertNotRegex(examples, r"\b(?:[A-Z]+\d*-\d+|Gate \d+|trusted-read|"
+                                      r"done-when|deduplication|read-path|latency target)\b|→")
+        answers = [" ".join(item.split()) for item in examples.strip().split("\n- ")]
         self.assertEqual(len(answers), 3)
         for answer in answers:
             self.assertLessEqual(len(answer.split()), 150)
-        self.assertIn("outdated or altered quantities slip through", " ".join(answers[0].split()))
+        self.assertIn("outdated or altered quantities slip through", answers[0])
+        self.assertIn("due before rollout", answers[0])
+        self.assertIn("who independently checks permissions", answers[1])
+        self.assertIn("explicit owner permission", answers[1])
         self.assertIn("Neither exercise may begin", answers[1])
+        self.assertIn("Write access alone does not prove", answers[2])
+        self.assertIn("the assumed change", read(NATIVE / "review.md"))
+        self.assertIn("source and code for each open question in Desk", trial)
         label, path = re.search(r"\[([^\]]+)\]\(([^)]+)\)", answers[2]).groups()
         self.assertIn("changing stock", label)
         self.assertIn("shall never change inventory", read(GUIDES / path))

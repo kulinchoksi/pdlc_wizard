@@ -28,7 +28,9 @@ Use `pdlc/native/rubric.md` for choices. Resolve the request as follows.
   readiness check of an existing plan, give `Sofia PDLC <name> readiness`
   in Plan mode. This read-only check is available during an execution hold.
   For "what if" apply the change rules to the hypothetical only. Show the
-  effect without superseding the decision. Never treat chat as an approval.
+  effect without superseding the decision. On clarification, apply
+  “Route the owner” in `pdlc/native/status.md` before suggesting a next
+  phase. Never treat chat as an approval.
 - For a permitted handoff give the exact next message per status guidance.
   Use a new chat for writing or review. If the owner asks to approve here,
   direct them to the matching independent review. Never forward this chat.
