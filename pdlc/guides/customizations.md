@@ -49,6 +49,23 @@ to check earlier decisions. A clarification grants no permission to edit.
 No persona overrides or installed-file edits. After an upgrade repeat the
 [three PM checks](u10.md#communication-check-u107) including a link follow-up.
 
+## Knowledge maintenance · U10.8
+
+[Onboarding](operator.md#native-project-context) uses the installed
+[bmad-project-context](../../.agents/skills/bmad-project-context/SKILL.md).
+Native search reads team topics but does not reconcile approvals with
+their sources. [Maintenance](../native/maintenance.md) adds that comparison
+to the existing menu on resume, with a separate confirmed local topic
+edit. [Selective lookup](../native/knowledge.md) and [model reconciliation](../native/architecture.md#reconcile-a-changed-decision)
+separate proposals, approved intent, inspected code and observed results.
+No new runtime, background sync, index or core changes.
+
+After upgrades, check the native audit, a fresh topic lookup and a
+changed source between preview and confirmation. Verify proposals remain
+outside search, an unchanged topic is skipped and reviewers cannot edit
+knowledge. Test a changed interface against its earlier model and confirm
+the guide routes it to Design without modifying the DSL.
+
 ## Deferred work
 
 - Revisit stronger access isolation and provider controls before company

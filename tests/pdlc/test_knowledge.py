@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 import unittest
 
-from test_native_first import NATIVE, ROLES, ROOT, SCRIPTS, SKILLS, run
+from test_native_first import NATIVE, ROLES, ROOT, SCRIPTS, SKILLS, resolve, run
 
 
 TOPICS = ROOT / "_bmad/custom/knowledge"
@@ -107,3 +107,79 @@ class StockroomKnowledge(unittest.TestCase):
                        "Skip settled questions", "Never pick a winner by rank",
                        "only approved local files", "source revision"):
             self.assertIn(phrase, rules)
+
+
+class KnowledgeMaintenance(unittest.TestCase):
+    def test_native_project_context_and_maintenance_routes(self):
+        workflow = resolve("bmad-project-context", "--key", "workflow")["workflow"]
+        self.assertIn("activation_steps_prepend", workflow)
+        operator = (ROOT / "pdlc/guides/operator.md").read_text(encoding="utf8")
+        self.assertIn("bmad-project-context to audit", operator)
+        self.assertIn("No setup or edits", operator)
+        for name in ("work", "status", "review"):
+            text = (NATIVE / (name + ".md")).read_text(encoding="utf8")
+            self.assertIn("pdlc/native/maintenance.md", text)
+            if name != "review":
+                self.assertIn("Mary PDLC <name> knowledge", text)
+            else:
+                self.assertIn("without searching the library", text)
+
+    def test_claim_and_edit_boundaries(self):
+        # Instruction checks only. Consent and judgment need a live session.
+        maintenance = " ".join((NATIVE / "maintenance.md").read_text(encoding="utf8").split())
+        for label in ("Proposed idea", "Proposed implementation", "Approved plan",
+                      "Implemented in code", "Verified behavior"):
+            self.assertIn("| " + label + " |", maintenance)
+        steps = ["Show the exact proposed change", "Wait for explicit domain owner confirmation",
+                 "recheck the decision, sources and target", "save only the confirmed local",
+                 "Reopen the file"]
+        positions = [maintenance.index(step) for step in steps]
+        self.assertEqual(positions, sorted(positions))
+        for guard in ("Skip identical content", "A passing test cannot prove deployment",
+                      "a new proposal for confirmation", "No deletion, commit, push or publication"):
+            self.assertIn(guard, maintenance)
+        for name in ("knowledge", "architecture"):
+            text = (NATIVE / (name + ".md")).read_text(encoding="utf8")
+            self.assertIn("maintenance.md#distinguish-intent-from-reality", text)
+
+    def test_fresh_lookup_after_scoped_topic_update(self):
+        # Exercise the installed reader in separate processes on disposable data.
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            folder = project / TOPICS.relative_to(ROOT)
+            folder.mkdir(parents=True)
+            decision = project / "decision.md"
+            evidence = project / "observed.md"
+            decision.write_text("Approved plan: prevent duplicate reports.", encoding="utf8")
+            evidence.write_text("Synthetic run: two reports after retry.", encoding="utf8")
+            other = folder / "other.md"
+            other.write_bytes((TOPICS / "stockroom-controls.md").read_bytes())
+            topic = folder / "retry.md"
+            topic.write_text(
+                "---\ntype: Policy\ntitle: Retry\ntags: [retryprobe78]\n"
+                "pdlc_scope: retry\nstatus: stable\nstale_after: 2099-01-01T00:00:00Z\n"
+                "sources:\n  - id: decision\n    resource: ../../../decision.md\n"
+                f"    git_blob: {blob(decision)}\n---\n"
+                "Approved plan: prevent duplicate reports.\n", encoding="utf8")
+            before = {p: p.read_bytes() for p in (other, decision, evidence, topic)}
+            search = ("--search", "retryprobe78")
+            read = ("--topic", "custom/retry")
+            self.assertIn("custom/retry", knowledge(project, *search))
+            self.assertNotIn("Verified behavior", knowledge(project, *read))
+            self.assertEqual(before, {p: p.read_bytes() for p in before})
+
+            # A fixture replacement stands in for a separately authorized edit.
+            revised = topic.read_text(encoding="utf8").replace(
+                "---\nApproved plan",
+                "  - id: run\n    resource: ../../../observed.md\n"
+                f"    git_blob: {blob(evidence)}\n---\nApproved plan")
+            topic.write_text(revised + "Verified behavior: two reports after retry in the "
+                             "synthetic run.\n", encoding="utf8")
+            self.assertEqual(knowledge(project, *search).count("[topic] `custom/retry`"), 1)
+            fresh = knowledge(project, *read)
+            self.assertIn("Approved plan: prevent duplicate reports", fresh)
+            self.assertIn("Verified behavior: two reports after retry", fresh)
+            for path in (other, decision, evidence):
+                self.assertEqual(before[path], path.read_bytes())
+            for path in (decision, evidence):
+                self.assertIn("git_blob: " + blob(path), revised)

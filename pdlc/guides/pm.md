@@ -27,6 +27,18 @@ If it fails, ask “Show me the passage about who can see borrower records.”
 For technical detail, ask “Show the reference codes for each point, what
 they mean and where to find them.”
 
+## Keep shared knowledge current
+
+On resume the guide can point out changes worth sharing. Ask “Which rules
+are approved, which are suggestions, and what does the existing software
+actually do?” Ask for the evidence behind any difference.
+
+To update a shared reference, open a fresh Build chat with the exact
+message the guide gives you, such as `Mary PDLC desk knowledge` for Desk.
+Check the proposed wording, sources and date to review it again. Only the
+domain owner should confirm the specific edit. Declining leaves it unchanged.
+Architecture changes go through Winston and Design review separately.
+
 ## Follow one step at a time
 
 1. **Ask or resume.** Stay in Plan to explore. When the project is on

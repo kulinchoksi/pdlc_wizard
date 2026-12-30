@@ -158,6 +158,12 @@ succeeded and stop. On resume, reconcile just the missing entry in a permitted
 write session. Never repeat the review or solicit the same approval to repair
 a link. A review awaiting an answer stays pending.
 
+After an approval, flag any reusable change or model conflict evident in
+the reviewed material per `pdlc/native/maintenance.md`. A reviewer stays
+within the original evidence and two write targets. Never launch a
+specialist or store a proposal in the review. Leave wider comparison for
+the next resume. An optional maintenance suggestion never overrides a hold.
+
 ## Route the owner
 
 For a proposed change, check the earliest affected decision before suggesting
@@ -180,6 +186,9 @@ role, same initiative name and phase. Say whether to stay in the review
 or start a fresh chat. In OpenCode use Plan for advice and Build only for permitted
 local writing. Never send a producer conversation to the reviewer.
 
+- Requested knowledge maintenance after approval → offer a fresh
+  `Mary PDLC <name> knowledge` chat to preview the change. Only a separate
+  confirmation there can authorize a topic edit. This does not advance a phase.
 - Interrupted draft → resume with its specialist in a fresh chat from the
   last saved work, preserving answers. A draft cannot go to approval.
 - Pending review → `Review <name> <phase> independently following pdlc/native/review.md.`

@@ -56,6 +56,10 @@ no files change. Report time and any missing or unverified evidence.
 
 ## Maintaining the library
 
+For approval-driven changes use the [dedicated maintenance session](../native/maintenance.md)
+and keep proposals in chat. Topic status describes the reference itself.
+Label the evidence for each claim separately.
+
 Use [OKF v0.2](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)
 concept documents in the native BMad team topic folder. Keep a flat set of
 current Markdown files. Use a unique descriptive slug and domain tags.

@@ -7,6 +7,26 @@ governance](../../AGENTS.md). No new dependencies or external services are
 required. Keep project access scoped, use synthetic data and leave sharing
 off. A fresh chat separates conversations, without enforcing file isolation.
 
+## Native project context
+
+When onboarding a repository or after its conventions change, start a
+separate Plan chat in the verified checkout. Use this prompt.
+
+```text
+Use bmad-project-context to audit the current repository instructions.
+Read only. Report stale guidance and cite evidence. No setup or edits.
+```
+
+For an existing managed block use refresh only in a separately approved
+session. For existing unmanaged instructions use adopt, or setup for a
+new repository without instructions. Review every proposed write and keep
+permanent governance outside the managed block. If setup is missing,
+stop for operator approval. Keep project instructions short and store
+domain references in the [team library](u6-knowledge.md#maintaining-the-library).
+An audit cannot certify an implementation or approve a phase.
+
+## Verify the pilot checkout
+
 1. Confirm the actual project directory, branch and expected revision.
    Preserve local and untracked evidence. The Desk and Stockroom exercises
    require their existing Windows initiative files and review reports.

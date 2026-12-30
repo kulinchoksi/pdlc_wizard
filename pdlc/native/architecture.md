@@ -35,6 +35,24 @@ an example retroactively to approved work.
   from an agent session. Report any separately supplied validation evidence
   with its revision and limitations. Rendering alone proves no business rule.
 
+## Reconcile a changed decision
+
+On resume or after an approved change, compare the affected actors,
+interfaces and data flows with the cited revision. Distinguish the existing
+system, proposed changes and approved target using the [claim labels](maintenance.md#distinguish-intent-from-reality).
+Use separate descriptions or views where necessary. Confirm claims about
+existing behavior from bounded code or runtime evidence. A rendered view
+alone establishes neither implementation nor deployment.
+
+If aligned, leave the DSL untouched. For a difference, explain the affected
+views, source decision, downstream checks and whether the difference is
+expected or conflicts with the approved Design. Report uncertainty.
+Only Winston in a separately authorized Design revision may reconcile the
+model through the Design step above. Preserve the previous revision, compare
+the proposed changes with the owner before writing and refresh dependent
+references through review. Apply [change rules](status.md#before-changing-a-settled-choice)
+to material changes before relying on dependent approvals.
+
 ## Sofia · Planning and readiness
 
 Read the cited model with the matching Design review. For affected stories

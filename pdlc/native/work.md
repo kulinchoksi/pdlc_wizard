@@ -13,6 +13,9 @@ throughout a guide chat, including follow-ups. No automatic role changes, drafti
 decision recording or setup. Apply the owner summary in `pdlc/native/status.md`.
 Use `pdlc/native/rubric.md` for choices. Resolve the request as follows.
 
+- For repository onboarding, point to the separate native project context
+  audit in [operator guidance](../guides/operator.md). Never run setup,
+  refresh instructions or switch roles from the guide.
 - No request yet? Offer a new idea, resume, or explore a change. Ask only
   for the missing intent or project name. Never guess from active settings.
   Do not run a phase when someone asks how to begin.
@@ -51,10 +54,16 @@ repair files, change tickets or solicit approval in this mode.
 For `status` follow the read steps below, give a
 read-only summary and stop. For `sync Notes` reconcile only existing owner
 decisions per the status guidance and stop without drafting or advancing.
+A fresh `Mary PDLC <name> knowledge` is a separate maintenance request.
+Verify the existing initiative as for status, then follow only
+`pdlc/native/maintenance.md` and stop. Its single confirmed topic is
+the sole exception to the initiative write location below. Never convert
+a guide, review or phase chat into a maintenance session.
 For other requests without a phase, suggest the next permitted action and wait.
 
 - Accept a short project name of lowercase letters and digits and one phase
-  or a guide, status, readiness or sync request. Ask if unclear. Write only under
+  or a guide, status, readiness, knowledge or sync request. Ask if unclear.
+  Outside the dedicated maintenance step, write only under
   `_bmad-output/initiative-native-<name>/`
   in this checkout. Reject path fragments and links out of the project. Use
   explicit paths for native commands. If another initiative is active, do
@@ -85,6 +94,10 @@ For other requests without a phase, suggest the next permitted action and wait.
   real data, purchases, implementation, start, deployment, publication, setup,
   commits or pushes. For this pilot even a yes to Sofia authorizes only local
   planning files. If a native action cannot honor that boundary, stop first.
+
+When resuming an approved initiative, including through the guide, apply
+"When to suggest a change" in `pdlc/native/maintenance.md` to the affected
+claims. Skip this for Notes sync. Keep read-only answers in chat.
 
 For existing Stockroom Planning or readiness, use the actual matching Design
 review and the same synthetic fixture as Design. Verify the F-6 scenario,

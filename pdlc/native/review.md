@@ -85,4 +85,7 @@ commits, pushes, publication, implementation or custom gate commands.
    Append the actual dated owner answer, scope, rationale, risks, owners and revisit conditions to
    this report. Follow `pdlc/native/status.md` to synchronize initiative Notes
    and give one permitted next action. These are the only two write targets.
+   On approval apply the in-scope maintenance check in
+   `pdlc/native/maintenance.md` using only evidence already reviewed.
+   Flag relevant differences in chat without searching the library.
    Never edit the draft or perform producer work.
