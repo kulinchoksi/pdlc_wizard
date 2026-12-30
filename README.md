@@ -19,6 +19,8 @@ fresh chat. No implementation, spending, deployment or publication.
 
 ## Operator and practice references
 
+[Employee access pilot · preparation only](pdlc/guides/u11.md)
+
 [Desktop preparation](pdlc/guides/operator.md) ·
 [Customization register](pdlc/guides/customizations.md)
 
