@@ -1,0 +1,26 @@
+[bmod]
+code = "compass"
+version = "0.1.0-rc.1"
+update_source = "github:kulinchoksi/pdlc_wizard/portable/skills/product-compass"
+required_skills = [
+  { skill = "bmad", version = "7.2.1", source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools" },
+  { skill = "bmad-facilitate", version = "7.2.1", source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools" },
+  { skill = "bmad-review", version = "7.2.1", source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools" },
+  { skill = "bmad-project-context", version = "7.2.1", source = "github:bmad-code-org/BMAD-METHOD/skills/method" },
+  { skill = "bmad-agent-analyst", version = "7.2.1", source = "github:bmad-code-org/BMAD-METHOD/skills/method" },
+  { skill = "bmad-agent-pm", version = "7.2.1", source = "github:bmad-code-org/BMAD-METHOD/skills/method" },
+  { skill = "bmad-agent-architect", version = "7.2.1", source = "github:bmad-code-org/BMAD-METHOD/skills/method" },
+  { skill = "bmad-agent-ux-designer", version = "7.2.1", source = "github:bmad-code-org/BMAD-METHOD/skills/method" },
+  { skill = "bmad-agent-po", version = "7.2.1", source = "github:bmad-code-org/BMAD-METHOD/skills/method" },
+  { skill = "bmad-build", version = "7.2.1", source = "github:bmad-code-org/BMAD-METHOD/skills/method" },
+  { skill = "bmad-code-review", version = "7.2.1", source = "github:bmad-code-org/BMAD-METHOD/skills/method" }
+]
+pre_install_message = ""
+post_install_message = ""
+
+[skill]
+
+[skill.help]
+phase = "anytime"
+when = "Product Compass brownfield assessment, planning and authorized delivery handoff"
+not_when = "Unattended work queues or deployment"

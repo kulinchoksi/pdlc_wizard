@@ -1,4 +1,4 @@
-# PDLC Wizard — Product Vision and Requirements
+# Product Compass — Product Vision and Requirements
 
 **Status:** Proposed for approval; product capabilities and target architecture are not implemented.
 
@@ -25,7 +25,7 @@ The local capability audit and synthetic native BMad pilot (`initiative-pilot-na
 
 ## Vision
 
-PDLC Wizard turns rough product ideas into validated, build-ready specifications without requiring users to write a PRD first or re-derive the reasoning. It interrogates the problem, tests assumptions, reuses existing knowledge, evaluates alternatives, exposes risks and slices approved work into sprint-sized deliverables. Where evidence supports a process change or no-build decision, the wizard helps the user reach that outcome instead of forcing a software project.
+Product Compass turns rough product ideas into validated, build-ready specifications without requiring users to write a PRD first or re-derive the reasoning. It interrogates the problem, tests assumptions, reuses existing knowledge, evaluates alternatives, exposes risks and slices approved work into sprint-sized deliverables. Where evidence supports a process change or no-build decision, the wizard helps the user reach that outcome instead of forcing a software project.
 
 The wizard is an extension of BMad, not a replacement. It applies a reuse-first approach to its own implementation as well as to the products it evaluates.
 

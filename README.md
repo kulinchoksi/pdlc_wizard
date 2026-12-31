@@ -1,4 +1,9 @@
-# PDLC Wizard
+# Product Compass
+
+[Portable release candidate](portable/README.md) · For existing projects with BMad.
+[Download ZIP](portable/product-compass-0.1.0-rc.1.zip) · [SHA-256](portable/product-compass-0.1.0-rc.1.zip.sha256)
+
+The instructions below are for the separate planning-only synthetic pilot.
 
 ## Start here · project managers
 

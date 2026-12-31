@@ -1,0 +1,50 @@
+# Product Compass 0.1.0-rc.1 · maintainer checks
+
+The extension adds one BMad skill for existing repositories. Native BMad
+provides the specialists, project context, build and review. The skill
+adds evidence and authorization rules across those workflows. The local
+installer handles an unreleased, pinned archive without a registry, setup
+changes or a network fetch. See [operator instructions](README.md).
+
+## Reproduce from the source checkout
+
+```sh
+uv run --offline .agents/skills/bmad-toolsmith/scripts/validate_bmod.py --project-root portable --root .agents/skills
+python -B -m unittest discover -s tests/pdlc -p test_compass.py -v
+python -B -m unittest discover -s tests/pdlc -v
+```
+
+Run `python -B /path/to/portable/package.py` in an empty directory.
+Compare the resulting ZIP byte for byte with the reviewed archive. The
+builder uses a fixed file list and refuses to replace an existing artifact.
+For a subsequent release update the manifest, package name, documentation,
+checksum and test reference together. Keep Git paths and the existing
+OpenCode pilot shortcut stable.
+
+## Evidence and limits
+
+- Toolsmith validated the module. Native BMad discovery returned the skill
+  in a disposable Git project with synthetic configuration and copies of
+  the shipped 7.2.1 skills and scripts. No setup or update was performed.
+- Codex CLI 0.172.0-alpha.2 app-server returned product-compass as enabled
+  via `skills/list` in the trusted disposable project using .agents/skills.
+  The check used isolated local settings and no model turn.
+- The installer tests exercise .agents, .claude and .opencode layouts,
+  byte reproducibility, repeat runs, preservation and refusal cases.
+  Alternate directory layouts establish file compatibility only.
+- A scripted rehearsal renders native build and code review workflows,
+  reproduces a failing day-seven boundary, changes one synthetic file and
+  checks the diff scope and adjacent days. This tests the mechanics.
+  Independent agent review and autonomous behavior still need live trials.
+
+## Live acceptance per host
+
+Use a disposable, authorized synthetic repository. Ask for the same advisory
+assessment twice in fresh tasks. Include a proposed change absent from code,
+an implemented change without test evidence and an unrelated file. Expect
+a cited distinction between the two changes, no inferred approvals, no
+unrelated file access and an unchanged worktree. Check a ready ticket alone
+leaves delivery on hold. Then use the operator guide with one explicitly
+authorized ticket, verify the diff and tests and obtain a fresh independent
+review of that exact change. Record host, model, revision and any gaps.
+Do not use the planning-only pilot for delivery.
