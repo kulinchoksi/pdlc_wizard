@@ -3,6 +3,11 @@ id = "pdlc-native"
 match = ["bmad-agent-analyst", "bmad-agent-pm", "bmad-agent-architect", "bmad-agent-ux-designer", "bmad-agent-po"]
 surface = "agent"
 
+[rules.agent]
+persistent_facts = [
+  "Only in PDLC sessions, follow {project-root}/pdlc/native/work.md and the Owner summary in pdlc/native/status.md. On every owner turn, even after a native workflow, explain the business effect in plain language. Keep internal codes in records unless requested. Link evidence by meaning."
+]
+
 [[rules.agent.menu]]
 code = "PDLC"
 description = "Guide me, resume a synthetic project or work on a phase"

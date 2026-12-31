@@ -34,7 +34,7 @@ class NativeFirst(unittest.TestCase):
         rules = tomllib.loads((ROOT / "_bmad/custom/rules.toml").read_text(encoding="utf8"))
         rule, = [item for item in rules["rules"] if item["id"] == "pdlc-native"]
         self.assertEqual(set(rule["match"]), {"bmad-agent-" + role for role in ROLES})
-        self.assertEqual(set(rule["agent"]), {"menu"})
+        self.assertEqual(set(rule["agent"]), {"menu", "persistent_facts"})
         for role, name in ROLES.items():
             skill = "bmad-agent-" + role
             with self.subTest(role=role):
@@ -44,6 +44,18 @@ class NativeFirst(unittest.TestCase):
                 agent = resolve(skill, "--key", "agent")["agent"]
                 self.assertEqual(agent["name"], name)
                 shipped = tomllib.loads((SKILLS / skill / "customize.toml").read_text(encoding="utf8"))
+                # Direct specialist starts also load the rule, even without menu selection.
+                fact, = rule["agent"]["persistent_facts"]
+                self.assertTrue(fact.startswith("Only in PDLC sessions"))
+                for phrase in ("pdlc/native/work.md", "pdlc/native/status.md",
+                               "plain language", "internal codes", "Link evidence by meaning"):
+                    self.assertIn(phrase, fact)
+                self.assertEqual(agent["persistent_facts"],
+                                 shipped["agent"]["persistent_facts"] + [fact])
+                self.assertEqual(agent["communication_style"], shipped["agent"]["communication_style"])
+                if role != "po":
+                    self.assertIn("{agent.persistent_facts}", (SKILLS / skill / "SKILL.md")
+                                  .read_text(encoding="utf8"))
                 for item in shipped["agent"]["menu"]:
                     self.assertIn(item, agent["menu"])
                 item, = [m for m in agent["menu"] if m["code"] == "PDLC"]
@@ -53,6 +65,7 @@ class NativeFirst(unittest.TestCase):
         self.assertIn("code: PDLC", rendered)
         self.assertIn("pdlc/native/work.md", rendered.replace(chr(92), "/"))
         self.assertIn("code: TICKETS", rendered)
+        self.assertEqual(rendered.count("Only in PDLC sessions"), 1)
 
     def test_sofia_checks_render_in_native_sections(self):
         rendered = run(SCRIPTS / "render_skill.py", "--project-root", ROOT,

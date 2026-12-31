@@ -103,3 +103,20 @@ The automated replay uses disposable native tickets and synthetic examples.
 It demonstrates trace limitations and verifies the prompts and hooks installed
 to address them. A model's judgment and a PM's ability to operate unaided
 require live acceptance.
+
+## Direct specialist and reviewer replies · U11.5
+
+The menu and guide shortcut alone did not keep revision summaries and
+review questions readable. The existing [team rule](../../_bmad/custom/rules.toml)
+appends one PDLC-only reminder through BMad's `agent.persistent_facts`
+for the five menu roles. Direct requests load it with the persona. The
+[author workflow](../native/work.md) and [independent reviewer](../native/review.md)
+both return to the [same owner check](../native/status.md#before-sending-any-owner-message)
+after native work. The reviewer needs no producer persona, custom lens or
+change to native findings. No host command or model-specific setting is required.
+
+On upgrade resolve all five roles and render Sofia. Verify the fact occurs
+once, the shipped style and menu survive and the reviewer can operate
+independently. Repeat the [owner checks](u11-communication.md)
+in the current phase. To withdraw this reminder, remove only the
+`persistent_facts` entry and its `[rules.agent]` header, keeping the menu.

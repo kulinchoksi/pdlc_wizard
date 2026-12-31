@@ -125,6 +125,22 @@ class PMGuide(unittest.TestCase):
             self.assertIn(phrase, summary)
         self.assertIn("preserve native findings verbatim", read(NATIVE / "review.md"))
 
+    def test_owner_language_after_drafting_and_review(self):
+        anchor = "(status.md#before-sending-any-owner-message)"
+        status = " ".join(read(NATIVE / "status.md").split())
+        self.assertIn("### Before sending any owner message", status)
+        for phrase in ("revisions, review, decision prompts and follow-ups",
+                       "Preserve thresholds, units, exceptions and uncertainty",
+                       "question titles, option labels and descriptions",
+                       "without its links", "Never imply other issues are settled"):
+            self.assertIn(phrase, status)
+        for route, boundary in (("work", "After drafting or revising"),
+                                ("review", "After native review")):
+            before, after = read(NATIVE / (route + ".md")).split(boundary)
+            self.assertIn(anchor, before)
+            self.assertIn(anchor, after)
+        self.assertIn("separate clarification from authorization", after)
+
     def test_change_follow_up_uses_native_impact_before_routing(self):
         # Both the guide and the register should point to the installed workflow.
         register = read(GUIDES / "customizations.md")

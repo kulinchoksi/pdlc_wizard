@@ -6,6 +6,10 @@ alphanumeric name and phase. The owner confirms independence. This pilot
 uses local synthetic evidence only. No external research, source changes, personal settings,
 commits, pushes, publication, implementation or custom gate commands.
 
+For every owner-facing turn, including clarification, a resumed decision
+and confirmation, apply the [owner message check](status.md#before-sending-any-owner-message).
+Use plain business language even when the findings use internal codes.
+
 1. Read `pdlc/native/status.md`, `pdlc/native/rubric.md` and `pdlc/native/handoff.md`.
    Apply the workspace check first. Use the owner summary for every routine
    reply. Stay in this review for a pending decision. Do not launch any
@@ -72,6 +76,12 @@ commits, pushes, publication, implementation or custom gate commands.
    practical harm and the smallest correction. Use at most 150 words with
    descriptive links to the report and authorized evidence. Keep exact IDs in
    the report and preserve native findings verbatim. No JSON required.
+   After native review, reapply the [owner message check](status.md#before-sending-any-owner-message).
+   State the recommendation and its consequence in chat. Link the full
+   report by meaning. Translate the reason for each permitted choice in
+   the question itself. For example, “Revise — agree who checks a request
+   before staff receive access.” Use the actual finding. Keep the decision
+   labels below and separate clarification from authorization.
 5. Wait for the owner. Offer **Revise** if a revision remains, **Reject**
    and **Defer**. Include **Approve** only if the independent verdict accepts
    the current revision and every rubric condition is met. A second unsuccessful

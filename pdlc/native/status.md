@@ -61,6 +61,31 @@ action. Name the owner of missing evidence when known. Ask only the
 decision needed now. Use the choices in `pdlc/native/rubric.md`. Keep full
 findings in the review. Never omit a material risk to meet the word limit.
 
+### Before sending any owner message
+
+Apply this check again after native work, including revisions, review,
+decision prompts and follow-ups. Write from the owner's perspective.
+Keep the formal record intact. Never paste a change log, a list of unresolved
+IDs or native findings into routine chat.
+
+1. Lead with the outcome or choice. For changes say what staff would
+   experience differently. For a finding say who could be harmed, how and
+   the smallest correction. For alternatives compare the benefit and
+   trade-off in the same terms. Distinguish proposed rules from live behavior.
+2. Translate measurements as well as codes. Say who counts, when timing
+   starts and stops, what happens to missing information and exactly what
+   passes. Preserve thresholds, units, exceptions and uncertainty.
+3. Read the message without its links. Can the owner understand and answer
+   without looking anything up? Rewrite unexplained shorthand, including
+   in headings, question titles, option labels and descriptions. Link the
+   checked rule by meaning. Give the next decision in ordinary words.
+   Summarize other open issues by topic and link the full list. Never imply
+   other issues are settled or hide a blocker.
+
+Prefer concrete wording such as “When should the deadline for removing
+access start?” over “Confirm the revocation clock.” Use the actual
+unresolved choice. Never import a rule from an example.
+
 ### Make the decision understandable without opening a file
 
 Use plain business language across the guide, specialist chats, questions,
