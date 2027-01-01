@@ -6,7 +6,7 @@ from zipfile import ZipFile, ZipInfo
 from install import FILES, SOURCE, checked
 
 ROOT = Path(__file__).resolve().parent
-ARCHIVE = "product-compass-0.1.0-rc.1.zip"
+ARCHIVE = "product-compass-0.1.0-rc.2.zip"
 
 
 def build(output):

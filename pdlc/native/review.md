@@ -7,7 +7,7 @@ uses local synthetic evidence only. No external research, source changes, person
 commits, pushes, publication, implementation or custom gate commands.
 
 For every owner-facing turn, including clarification, a resumed decision
-and confirmation, apply the [owner message check](status.md#before-sending-any-owner-message).
+and confirmation, apply the [owner message check](../../portable/skills/product-compass/owner.md#before-sending-any-owner-message).
 Use plain business language even when the findings use internal codes.
 
 1. Read `pdlc/native/status.md`, `pdlc/native/rubric.md` and `pdlc/native/handoff.md`.
@@ -76,7 +76,7 @@ Use plain business language even when the findings use internal codes.
    practical harm and the smallest correction. Use at most 150 words with
    descriptive links to the report and authorized evidence. Keep exact IDs in
    the report and preserve native findings verbatim. No JSON required.
-   After native review, reapply the [owner message check](status.md#before-sending-any-owner-message).
+   After native review, reapply the [owner message check](../../portable/skills/product-compass/owner.md#before-sending-any-owner-message).
    State the recommendation and its consequence in chat. Link the full
    report by meaning. Translate the reason for each permitted choice in
    the question itself. For example, “Revise — agree who checks a request

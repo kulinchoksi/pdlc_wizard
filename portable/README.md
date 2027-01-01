@@ -1,4 +1,4 @@
-# Product Compass · 0.1.0-rc.1
+# Product Compass · 0.1.0-rc.2
 
 A standalone BMad skill for an existing Git project. The same
 [brownfield assessment](skills/product-compass/brownfield.md) serves all
@@ -22,9 +22,11 @@ sensitive records out. Instructions cannot enforce access controls.
    Do not copy a different project's configuration or downgrade an existing
    install. If a compatible version is unavailable, stop.
 2. From the extracted folder run the preview. Substitute the checkout root
-   for TARGET. Use the existing BMad skill root. The default is
-   `.agents/skills`. Pass `--skills .claude/skills` or
-   `--skills .opencode/skills` on both calls if BMad lives there.
+   for TARGET. Use the existing BMad skill root. The installer detects one project root among
+   `.agents/skills`, `.claude/skills`, `.codex/skills` and `.opencode/skills`.
+   Prefer the shared .agents location where supported. For multiple roots
+   pass e.g. `--skills .claude/skills` throughout. Use only one installation.
+   Linked paths require manual review. Verify discovery on each host.
 
    ```sh
    python install.py TARGET
@@ -32,7 +34,7 @@ sensitive records out. Instructions cannot enforce access controls.
    ```
 
    Run the second command only after reviewing the preview and obtaining
-   permission to install. It creates one new directory with six files.
+   permission to install. It creates one new directory with seven files.
    Existing settings, team rules and AGENTS.md stay intact. A repeat is a
    no-op. Conflicts or partial copies require inspection before proceeding.
 3. From the target root run the following using the selected skill root.
@@ -78,16 +80,41 @@ fresh task. Uncommitted artifacts may be unavailable across tasks.
   against [ticket and test results]. No fixes.” If the host cannot provide
   independent reviewers, report the limitation and leave review pending.
 
-## Upgrade and removal
+## Check and upgrade one project
 
-Keep the install in its own Git commit. Compare the current directory with
-the old archive first, including untracked files. Save any local edits and
-resolve collisions manually. On a clean branch with explicit removal approval,
-revert only that installation commit through normal Git review. For an
-upgrade, preview and apply the new archive after removal, then verify the
-digest and project tests before merging. No other project files need removal.
-The module source names the upstream repository for discovery. Until released
-on its default branch, use the pinned archive and avoid automatic updates.
+RC2 shares the pilot's owner communication guidance for Product Compass
+sessions. Invoke Product Compass when handing off to another specialist.
+Existing standalone BMad personas and project policy are unchanged.
 
-This candidate uses BMad's team topic format, native review and one-ticket
-build. A live host trial and company security approval remain separate.
+Compare the installed product-compass/bmod.toml version with a reviewed
+release from the source repository. No background checks. Fetch a pinned
+commit into a separate checkout and verify the ZIP against its SHA-256
+there. Run the installer from that checkout's portable folder or the
+verified extracted ZIP. Use a clean integration branch with RC1 committed.
+Never run setup or update all BMad skills for this upgrade.
+
+```sh
+python install.py TARGET --upgrade
+python install.py TARGET --upgrade --apply
+```
+
+The first command checks the exact RC1 contents (allowing line endings),
+native requirements and Git patch applicability. Review the paths. Only
+run the second with explicit permission. Current RC2 returns no changes.
+Unknown versions, local changes or extra files require reconciliation.
+Keep team overrides outside the installed folder. Run the discovery check
+above, repeat the preview, check project tests and inspect git status
+including the new owner.md. With approval commit only the skill directory
+including owner.md in one dedicated commit. Record the source revision
+and checksum in the message. No project records or decisions migrate.
+
+## Rollback and removal
+
+From a clean branch verify the upgrade commit touches only that skill.
+With explicit permission run `git revert --no-edit UPGRADE_COMMIT` using
+its actual hash. Stop on conflict. Confirm the previous manifest version,
+run discovery and project checks again. An RC2 upgrade preview should
+again recognize RC1. For a fresh installation revert the dedicated install
+commit to remove it. Preserve any subsequent local changes separately.
+The module source names the upstream repository. Until published on the
+default branch use the pinned release and avoid automatic updates.

@@ -17,6 +17,11 @@ and unrelated projects out of context. No external services or setup.
 If evidence is inaccessible, disclose the gap. Never reconstruct approval
 from chat history, a score or a file marked final.
 
+Read [owner.md](owner.md) before responding in any mode. Apply it to
+every specialist handoff, revision, question, independent review and
+follow-up. Recheck the reply after native work. Preserve native findings
+and formal identifiers in records. In chat explain the business impact.
+
 Choose one task from the owner's intent. Read the corresponding file beside
 this skill. Use installed BMad skills with the actual project root.
 If a necessary skill or isolation is missing, identify the gap and stop

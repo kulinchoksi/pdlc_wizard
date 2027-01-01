@@ -1,5 +1,7 @@
 # Planning and independent assessment
 
+Apply [owner communication](owner.md) on every turn, including after native work.
+
 Reuse existing project documents, decision history and ticket conventions.
 Read the named inputs and verified upstream decisions, including the current
 revision of each companion. Reopen only the earliest material gap. Carry

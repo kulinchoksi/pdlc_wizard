@@ -1,5 +1,7 @@
 # Advisory · what already exists?
 
+Apply [owner communication](owner.md) on every turn, including after native work.
+
 Help the next maintainer tell what is safe to resume. Stay read-only.
 For onboarding, consult bmad-project-context in audit mode only. If it
 requires edits or setup, report those separately. Preserve local governance.

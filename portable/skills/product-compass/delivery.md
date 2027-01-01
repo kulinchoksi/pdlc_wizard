@@ -1,5 +1,7 @@
 # Delivery · one authorized change
 
+Apply [owner communication](owner.md) on every turn, including after native work.
+
 For an independent review request skip implementation. In a fresh task use
 bmad-code-review with no-code review (workflow.fixes=handoff) on the exact diff with approved scope and test evidence.
 Keep the review read-only. Check authorization, regressions, missing negative

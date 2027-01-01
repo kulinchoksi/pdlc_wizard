@@ -17,6 +17,9 @@ def read(path):
     return path.read_text(encoding="utf8")
 
 
+OWNER = ROOT / "portable/skills/product-compass/owner.md"
+
+
 class PMGuide(unittest.TestCase):
     def test_shortcut_and_plain_text_use_the_same_native_menu(self):
         header, meta, body = read(SHORTCUT).split("---", 2)
@@ -117,8 +120,8 @@ class PMGuide(unittest.TestCase):
             text = " ".join(read(path).split())
             self.assertIn("owner summary", text)
             self.assertIn("pdlc/native/status.md", text)
-        summary = " ".join(read(NATIVE / "status.md").split("## Owner summary")[1]
-                           .split("## Before changing")[0].split())
+        self.assertIn(OWNER.relative_to(ROOT).as_posix(), read(NATIVE / "status.md"))
+        summary = " ".join(read(OWNER).split())
         for phrase in ("Omit internal IDs by default", "Keep exact IDs", "each prerequisite",
                        "direction of the effect", "descriptive clickable links",
                        "verify the passage", "searchable phrase"):
@@ -126,9 +129,9 @@ class PMGuide(unittest.TestCase):
         self.assertIn("preserve native findings verbatim", read(NATIVE / "review.md"))
 
     def test_owner_language_after_drafting_and_review(self):
-        anchor = "(status.md#before-sending-any-owner-message)"
-        status = " ".join(read(NATIVE / "status.md").split())
-        self.assertIn("### Before sending any owner message", status)
+        anchor = f"(../../{OWNER.relative_to(ROOT).as_posix()}#before-sending-any-owner-message)"
+        status = " ".join(read(OWNER).split())
+        self.assertIn("## Before sending any owner message", status)
         for phrase in ("revisions, review, decision prompts and follow-ups",
                        "Preserve thresholds, units, exceptions and uncertainty",
                        "question titles, option labels and descriptions",
@@ -156,7 +159,7 @@ class PMGuide(unittest.TestCase):
         for phrase in ("earliest affected decision", "native REPLAN", "Design before Planning",
                        "upstream commitments still hold", "conditional route only"):
             self.assertIn(phrase, route)
-        self.assertIn("Selecting a meaning only clarifies the question", guidance)
+        self.assertIn("Selecting a meaning only clarifies the question", read(OWNER))
         self.assertIn("Route the owner", read(NATIVE / "work.md"))
 
     def test_owner_examples_and_sources(self):

@@ -1,4 +1,4 @@
-# Product Compass 0.1.0-rc.1 · maintainer checks
+# Product Compass 0.1.0-rc.2 · maintainer checks
 
 The extension adds one BMad skill for existing repositories. Native BMad
 provides the specialists, project context, build and review. The skill
@@ -29,7 +29,7 @@ OpenCode pilot shortcut stable.
 - Codex CLI 0.172.0-alpha.2 app-server returned product-compass as enabled
   via `skills/list` in the trusted disposable project using .agents/skills.
   The check used isolated local settings and no model turn.
-- The installer tests exercise .agents, .claude and .opencode layouts,
+- The installer tests exercise .agents, .codex, .claude and .opencode layouts,
   byte reproducibility, repeat runs, preservation and refusal cases.
   Alternate directory layouts establish file compatibility only.
 - A scripted rehearsal renders native build and code review workflows,
@@ -48,3 +48,29 @@ leaves delivery on hold. Then use the operator guide with one explicitly
 authorized ticket, verify the diff and tests and obtain a fresh independent
 review of that exact change. Record host, model, revision and any gaps.
 Do not use the planning-only pilot for delivery.
+
+## Why these integration choices
+
+- BMad 7.2.1 discovers project skill roots in
+  [config_utils.py](../.agents/skills/bmad/scripts/config_utils.py).
+  Share one SKILL.md and bmod.toml across hosts. For Codex use the existing
+  .agents or .codex root. For Claude Code use its installed .claude root.
+  Prefer .agents for OpenCode. Its .opencode location needs an explicit
+  BMad discovery root in this version. Verify with the host before use.
+  An entry shortcut is optional. No separate command implementation ships.
+- [BMad setup](../.agents/skills/bmad/references/setup.md) distinguishes
+  pinned installs and project-wide skills updates. The latter can change
+  unrelated skills. This candidate uses the native module version and
+  dependency declarations with an offline single-skill Git patch. It
+  does not register a package-manager lock or check remote versions.
+  Reassess upstream pinned installation when publishing tagged releases.
+- Keep each released ZIP and digest immutable. For a successor, derive
+  allowed predecessor fingerprints from verified release contents, update
+  the compatibility checks and rehearse rollback. The RC1 fingerprint
+  covers sorted JSON of all six UTF-8 text files with normalized newlines.
+  RC2 supports pristine RC1 only. A successful preview leaves Git unchanged.
+- Offline rehearsal installed the original RC1 archive, upgraded to RC2,
+  committed only Product Compass and reverted that commit in a temporary
+  project. The full tracked tree matched its original Git tree ID. Codex
+  CLI discovery reported one enabled skill and zero errors at all three
+  stages. This does not verify generated replies or live host interfaces.

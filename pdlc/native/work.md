@@ -6,7 +6,7 @@ material choices **before** drafting and wait for answers. Never infer consent
 from silence or treat an unanswered recommendation as a decision.
 
 For direct specialist requests and menu entry alike, apply the
-[owner message check](status.md#before-sending-any-owner-message) before
+[owner message check](../../portable/skills/product-compass/owner.md#before-sending-any-owner-message) before
 each reply. Use plain business language in questions and choices too.
 
 ## PDLC guide · read-only entry
@@ -195,7 +195,7 @@ In Notes link the exact phase files and companions to review and the relevant
 upstream decisions. Give a short change summary and the independent review
 prompt from `pdlc/native/status.md` with the actual name and phase substituted.
 
-After drafting or revising, reapply the [owner message check](status.md#before-sending-any-owner-message).
+After drafting or revising, reapply the [owner message check](../../portable/skills/product-compass/owner.md#before-sending-any-owner-message).
 Report what changed for people, what still needs a decision and whether
 independent review is pending. Link the revised passages by meaning.
 Keep traceability codes and tool diagnostics in the records. An automated

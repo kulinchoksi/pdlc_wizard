@@ -111,7 +111,7 @@ review questions readable. The existing [team rule](../../_bmad/custom/rules.tom
 appends one PDLC-only reminder through BMad's `agent.persistent_facts`
 for the five menu roles. Direct requests load it with the persona. The
 [author workflow](../native/work.md) and [independent reviewer](../native/review.md)
-both return to the [same owner check](../native/status.md#before-sending-any-owner-message)
+both return to the [same owner check](../../portable/skills/product-compass/owner.md#before-sending-any-owner-message)
 after native work. The reviewer needs no producer persona, custom lens or
 change to native findings. No host command or model-specific setting is required.
 
@@ -120,3 +120,15 @@ once, the shipped style and menu survive and the reviewer can operate
 independently. Repeat the [owner checks](u11-communication.md)
 in the current phase. To withdraw this reminder, remove only the
 `persistent_facts` entry and its `[rules.agent]` header, keeping the menu.
+
+## Release maintenance · U11.6
+
+The [owner communication rules](../../portable/skills/product-compass/owner.md)
+are the single source for the pilot, portable skill, specialist handoffs
+and reviews. Use local links from the pilot so the release never needs the
+pilot repository at runtime. Pilot-specific limits, review storage and
+the synthetic Planning stop stay local. Portable delivery still requires
+separate authorization. Installing a release does not update other projects.
+
+Use the [upgrade procedure](../../portable/README.md#check-and-upgrade-one-project)
+and [compatibility checks](../../portable/VERIFICATION.md) for each checkout.

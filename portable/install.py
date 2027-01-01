@@ -1,5 +1,8 @@
 """Install only the Product Compass skill beside an existing BMad installation."""
 import argparse
+import difflib
+import hashlib
+import json
 from pathlib import Path
 import shutil
 import stat
@@ -11,7 +14,10 @@ NAME = "product-compass"
 SOURCE = Path(__file__).resolve().parent / "skills" / NAME
 FILES = ("SKILL.md", "bmod.toml", "help/routing.toml", "brownfield.md",
          "planning.md", "delivery.md")
-ROOTS = (".agents/skills", ".claude/skills", ".opencode/skills")
+RC1_FILES = FILES
+RC1_DIGEST = "889d3acabdef050babb62de588d70d20de570bb34fd89b57235f02f4caaede71"
+FILES = (*RC1_FILES, "owner.md")
+ROOTS = (".agents/skills", ".codex/skills", ".claude/skills", ".opencode/skills")
 
 
 def safe(path):
@@ -46,12 +52,46 @@ def inspect_tree(folder, prefix=""):
             raise ValueError(f"Unexpected content at {entry}. Preserve and reconcile first.")
 
 
-def install(project, layout, apply):
+def upgrade_tree(root, target, files, apply):
+    # Only accept the reviewed predecessor, including every unchanged file.
+    old = {name: checked(target, name).read_text(encoding="utf8") for name in RC1_FILES}
+    digest = hashlib.sha256(json.dumps(old, sort_keys=True).encode()).hexdigest()
+    if digest != RC1_DIGEST or (target / "owner.md").exists():
+        raise ValueError("Existing skill differs from supported RC1. Preserve local changes.")
+    git = ["git", "-C", str(root)]
+    if subprocess.check_output(git + ["status", "--porcelain", "--untracked-files=all"]):
+        raise ValueError("Upgrade requires a clean checkout with RC1 committed.")
+    patch = []
+    for name, content in files.items():
+        if old.get(name) == content:
+            continue
+        path = (target / name).relative_to(root).as_posix()
+        print("Update" if name in old else "Add", path)
+        patch.extend(difflib.unified_diff(
+            old.get(name, "").splitlines(True), content.splitlines(True),
+            "a/" + path if name in old else "/dev/null", "b/" + path))
+    data = "".join(patch).encode()
+    subprocess.run(git + ["apply", "--check", "-"], input=data, check=True)
+    if not apply:
+        print("Preview only. Upgrade 0.1.0-rc.1 to 0.1.0-rc.2")
+        return
+    subprocess.run(git + ["apply", "-"], input=data, check=True)
+    if payload(target) != files:
+        raise ValueError("Upgrade verification failed. Inspect the diff before committing.")
+    print("Upgrade verified. Review and commit this skill separately.")
+
+
+def install(project, layout, apply, upgrade):
     root = project.resolve(strict=True)
     if not (root / ".git").exists():
         raise ValueError("Specify the target Git checkout root.")
     if not shutil.which("uv"):
         raise ValueError("uv required. Ask the operator for approved setup.")
+    if layout is None:
+        candidates = [r for r in ROOTS if (root / r / "bmod-method/bmod.toml").is_file()]
+        if len(candidates) != 1:
+            raise ValueError("Select exactly one existing native BMad root with --skills.")
+        layout = candidates[0]
     skills = checked(root, layout)
     target = checked(skills, NAME)
     for other in ROOTS:
@@ -81,16 +121,20 @@ def install(project, layout, apply):
         checked(skills, record.relative_to(skills))
         if tomllib.loads(record.read_text(encoding="utf8")).get("bmod", {}).get("code") == module["code"]:
             raise ValueError(f"Conflicting module: {record}")
-    if target.exists():
-        inspect_tree(target)
-        if payload(target) != files:
-            raise ValueError("Existing skill differs. Review local changes and use the upgrade guide.")
-        print("Already installed. No changes.")
-        return
     ignored = subprocess.run(["git", "-C", str(root), "check-ignore", "--no-index", "--",
                               *[str((target / f).relative_to(root)) for f in FILES]])
     if ignored.returncode != 1:
         raise ValueError("Cannot verify Git visibility. Check ignore rules before installing.")
+    if target.exists():
+        inspect_tree(target)
+        if (target / "owner.md").exists() and payload(target) == files:
+            print("Already installed. No changes.")
+            return
+        if upgrade:
+            return upgrade_tree(root, target, files, apply)
+        raise ValueError("Existing skill differs. Preview with --upgrade for a committed RC1.")
+    if upgrade:
+        raise ValueError("No installation to upgrade.")
     if not apply:
         print("Preview only. Would add:", ", ".join(FILES))
         return
@@ -108,10 +152,11 @@ def install(project, layout, apply):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
-    parser.add_argument("--skills", choices=ROOTS, default=ROOTS[0])
+    parser.add_argument("--skills", choices=ROOTS)
+    parser.add_argument("--upgrade", action="store_true", help="upgrade pristine RC1 only")
     parser.add_argument("--apply", action="store_true", help="create after preview approval")
     args = parser.parse_args()
     try:
-        install(args.project, args.skills, args.apply)
-    except (OSError, ValueError, KeyError, TypeError) as error:
+        install(args.project, args.skills, args.apply, args.upgrade)
+    except (subprocess.CalledProcessError, OSError, ValueError, KeyError, TypeError) as error:
         sys.exit(f"Stopped: {error}")

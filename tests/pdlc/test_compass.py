@@ -11,8 +11,8 @@ import zipfile
 from test_native_first import ROOT, SKILLS, SCRIPTS
 
 PORTABLE = ROOT / "portable"
-ZIP = PORTABLE / "product-compass-0.1.0-rc.1.zip"
-FILES = {"SKILL.md", "brownfield.md", "planning.md", "delivery.md",
+ZIP = PORTABLE / "product-compass-0.1.0-rc.2.zip"
+FILES = {"owner.md", "SKILL.md", "brownfield.md", "planning.md", "delivery.md",
          "bmod.toml", "help/routing.toml"}
 
 
@@ -125,3 +125,79 @@ class Compass(unittest.TestCase):
         self.command("git", "diff", "--check")
         self.command(sys.executable, "-B", "-c",
                      "from app import due; assert [due(i) for i in (6,7,8)] == [False,True,True]")
+
+    def baseline(self):
+        previous = self.release.parent / "previous"
+        archive = PORTABLE / "product-compass-0.1.0-rc.1.zip"
+        self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(),
+                         "cfcbba298bad0bc0d9ea33615a0a86366c5c5d4fc7a9666f69ce40355c4b9f07")
+        with zipfile.ZipFile(archive) as source:
+            source.extractall(previous)
+        self.command(sys.executable, "-B", previous / "install.py", self.repo, "--apply")
+        for path in ("_bmad/custom/knowledge/team.md", "_bmad-output/decisions.md"):
+            file = self.repo / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text("Synthetic project record. Preserve.")
+        self.command("git", "config", "user.name", "Fixture")
+        self.command("git", "config", "user.email", "test@example.invalid")
+        self.command("git", "add", ".")
+        self.command("git", "commit", "-qm", "RC1")
+
+    def test_upgrade_and_revert(self):
+        self.baseline()
+        original = self.command("git", "rev-parse", "HEAD^{tree}")
+        self.assertIn("Preview only", self.install("--upgrade"))
+        self.assertFalse(self.command("git", "status", "--porcelain"))
+        self.assertIn("Upgrade verified", self.install("--upgrade", "--apply"))
+        self.assertIn("No changes", self.install("--upgrade", "--apply"))
+        for name in FILES:
+            self.assertEqual((self.target / name).read_text(),
+                             (PORTABLE / "skills/product-compass" / name).read_text())
+        self.command("git", "add", ".agents/skills/product-compass")
+        self.command("git", "commit", "-qm", "RC2")
+        self.assertFalse(self.command("git", "status", "--porcelain"))
+        self.command("git", "revert", "--no-edit", "HEAD")
+        self.assertEqual(self.command("git", "rev-parse", "HEAD^{tree}"), original)
+        self.assertIn("Preview only", self.install("--upgrade"))
+        self.assertIn("product-compass", self.command(
+            "uv", "run", "--offline", "_bmad/scripts/knowledge.py",
+            "--project-root", ".", "--root", ".agents/skills", "--digest"))
+
+    def test_upgrade_refuses_drift_and_dirty_project(self):
+        self.baseline()
+        (self.repo / "app.py").write_text("pending")
+        self.assertIn("clean checkout", self.install("--upgrade", "--apply", ok=False))
+        (self.target / "planning.md").write_text("local edit")
+        self.command("git", "commit", "-qam", "Local customizations")
+        self.assertIn("differs", self.install("--upgrade", "--apply", ok=False))
+        self.assertEqual((self.target / "planning.md").read_text(), "local edit")
+        self.assertFalse(self.command("git", "status", "--porcelain"))
+
+    def test_auto_detect_and_explicit_host_root(self):
+        self.skills.parent.rename(self.repo / ".codex")
+        self.assertIn("Preview only", self.install())
+        shutil.copytree(self.repo / ".codex", self.repo / ".claude")
+        self.assertIn("Select exactly one", self.install("--apply", ok=False))
+        self.install("--skills", ".claude/skills", "--apply")
+        self.assertIn("Another skill root", self.install("--skills", ".codex/skills",
+                                                        "--apply", ok=False))
+
+    def test_shared_owner_rules_ship_with_every_mode(self):
+        source = PORTABLE / "skills/product-compass"
+        installed = self.release / "skills/product-compass"
+        for entry in ("SKILL", "planning", "brownfield", "delivery"):
+            self.assertIn("](owner.md)", (installed / (entry + ".md")).read_text())
+        for entry in ("status", "work", "review"):
+            pilot = ROOT / "pdlc/native" / (entry + ".md")
+            self.assertIn("../../portable/skills/product-compass/owner.md", pilot.read_text())
+        self.assertEqual((source / "owner.md").read_bytes(), (installed / "owner.md").read_bytes())
+
+    def test_upgrade_rejects_new_file_conflict(self):
+        self.baseline()
+        owner = self.target / "owner.md"
+        owner.write_text("Project notes")
+        self.command("git", "add", ".")
+        self.command("git", "commit", "-qm", "Unrelated local file")
+        self.assertIn("differs", self.install("--upgrade", "--apply", ok=False))
+        self.assertEqual(owner.read_text(), "Project notes")
+        self.assertFalse(self.command("git", "status", "--porcelain"))
