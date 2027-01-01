@@ -23,6 +23,9 @@ Use `pdlc/native/rubric.md` for choices. Resolve the request as follows.
 - No request yet? Offer a new idea, resume, or explore a change. Ask only
   for the missing intent or project name. Never guess from active settings.
   Do not run a phase when someone asks how to begin.
+- For an explicit starting phase or separate training exercise, check
+  [phase entry](../../portable/skills/product-compass/entry.md) read-only. Give a fresh specialist prompt if eligible.
+  Preserve pilot limits and use the isolation rules below.
 - New synthetic idea? Propose a short unused lowercase name and a fresh
   Discovery prompt with the owner's idea in their words. Confirm the
   project folder and name before writing in the new session. Do not prefill
@@ -58,6 +61,7 @@ repair files, change tickets or solicit approval in this mode.
 For `status` follow the read steps below, give a
 read-only summary and stop. For `sync Notes` reconcile only existing owner
 decisions per the status guidance and stop without drafting or advancing.
+For separate training initiatives decline maintenance requests.
 A fresh `Mary PDLC <name> knowledge` is a separate maintenance request.
 Verify the existing initiative as for status, then follow only
 `pdlc/native/maintenance.md` and stop. Its single confirmed topic is
@@ -72,14 +76,29 @@ For other requests without a phase, suggest the next permitted action and wait.
   in this checkout. Reject path fragments and links out of the project. Use
   explicit paths for native commands. If another initiative is active, do
   not switch or write to it. Leave personal and shared settings untouched.
-- On first Discovery only, start from the owner's idea and named synthetic
+- For a new initiative at Discovery, start from the owner's idea and named synthetic
   sources. For **desk** read `pdlc/native/desk.md`. Create a minimal
   `initiative-native-<name>.md` in that folder with native YAML frontmatter
   (`type: initiative`, title, sources), description and Notes. Leave the
   product choices open. Resume an existing folder without replacing it.
   For status, readiness, sync or consultation never create an initiative. Consultation
   is always read-only, including when the requested role is Winston.
-- **Stockroom Design training entry only**. For Winston with name `stockroom`
+- For new or resumed work apply [phase entry](../../portable/skills/product-compass/entry.md).
+  This pilot is synthetic only. Ordinary pilot work retains its preceding
+  approval checks. Only an explicitly separate training exercise can
+  substitute a declared scenario for earlier pilot phases. Use an unused
+  lowercase alphanumeric name ending in `training` (e.g. `accesstraining`).
+  Reserve desk, stockroom and access for their existing rules. Reject an
+  existing name unless resuming the same recorded training basis. Use
+  named local fixtures or a supplied synthetic extract, never another
+  initiative's records. During authorized drafting create the same minimal
+  initiative as Discovery and record the entry basis before native work.
+  Use the confirmed exercise inputs wherever earlier artifacts are expected.
+  For `accesstraining` use [the separate scenario](../fixtures/accesstraining.md)
+  only on explicit adoption. Reserve this preset for Design and its later
+  reviewed Planning transition. Never access the original initiative.
+  No maintenance, shared knowledge writes or execution for training.
+- **Existing Stockroom preset (Design only)**. For Winston with name `stockroom`
   and phase Design, use `pdlc/fixtures/stockroom.md` as the simulated upstream
   decision instead of requiring new Discovery, Requirements or Options runs.
   When drafting, create the same minimal initiative if absent. Record the
@@ -99,7 +118,7 @@ For other requests without a phase, suggest the next permitted action and wait.
   commits or pushes. For this pilot even a yes to Sofia authorizes only local
   planning files. If a native action cannot honor that boundary, stop first.
 
-When resuming an approved initiative, including through the guide, apply
+Except for separate training, when resuming an approved initiative, including through the guide, apply
 "When to suggest a change" in `pdlc/native/maintenance.md` to the affected
 claims. Skip this for Notes sync. Keep read-only answers in chat.
 
@@ -124,7 +143,7 @@ simulated observations, assumptions and proposals.
 
 The owner may consult any role at any time. Before drafting a dependent phase
 check the preceding review and explicit owner decision for the current files
-(or the Stockroom Design training entry above).
+(or the verified first training entry above, including Stockroom).
 If missing, changed or disputed, offer consultation or return to that decision.
 For a change to an existing ticket tree use only the impact analysis in
 Sofia's native REPLAN before owner consent.

@@ -132,3 +132,34 @@ separate authorization. Installing a release does not update other projects.
 
 Use the [upgrade procedure](../../portable/README.md#check-and-upgrade-one-project)
 and [compatibility checks](../../portable/VERIFICATION.md) for each checkout.
+
+## Flexible phase entry · U11.7
+
+BMad's specialists, project context audit, facilitation, native ticket
+status, SPEC, TICKETS, VALIDATE and independent review supply the work.
+Native file presence alone cannot determine whether an external decision
+authorizes Design or belongs to a training case. Apply the shared
+[entry guidance](../../portable/skills/product-compass/entry.md) in
+Advisory, Planning, review and pilot resume. The portable skill supports
+real projects within local policy. This repository's PDLC menu stays
+synthetic. Keep the [exercise brief](../fixtures/accesstraining.md) out of
+the portable archive and ordinary Access inputs.
+
+### Separate Design exercise
+
+After stopping the original pilot, use a fresh author session in the same
+checkout. Use Build in OpenCode for authorized document work. Send once:
+
+```text
+Winston PDLC accesstraining Design. TRAINING ONLY.
+I adopt pdlc/fixtures/accesstraining.md and authorize local Design
+drafting in this separate exercise. Stop for independent review.
+```
+
+Use a fresh reviewer with the exact training name. Check the simulated
+route against the exercise brief and policy. Challenge a lost reply,
+concurrent grants and the four-hour boundary. With explicit training
+approval for Planning, resume with Sofia in another fresh session.
+Log this as assisted phase practice, separately from the original U11
+result. Keep the earlier Access hold intact. See the
+[release checks](../../portable/VERIFICATION.md) for other entry paths.

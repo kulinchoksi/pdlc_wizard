@@ -32,6 +32,11 @@ help request skip existing project checks that do not apply.
 
 ## Read before advising or resuming
 
+Apply [phase entry](../../portable/skills/product-compass/entry.md) to the named phase on resume.
+For a separate training initiative verify TRAINING ONLY and its recorded
+starting phase before routing. Keep decisions within the exercise. End at
+Planning. Never use training to clear a hold on another initiative.
+
 1. Follow initiative Notes to the current phase documents. Check the relevant
    reports in this initiative's `reviews/` even if Notes lacks the latest
    link. Match the actual scope, upstream decisions, phase, round and revision.
@@ -137,7 +142,9 @@ for read-only advice can be answered without advancing.
 When a handoff is permitted, give one copyable prompt in a separate text
 block. Use `<role> PDLC <name> <phase>` for a specialist. Fill in the real
 role, same initiative name and phase. Say whether to stay in the review
-or start a fresh chat. In OpenCode use Plan for advice and Build only for permitted
+or start a fresh chat. For separate training include TRAINING ONLY,
+scenario reference, phase and scope in every handoff. Skip maintenance
+routing for training. In OpenCode use Plan for advice and Build only for permitted
 local writing. Never send a producer conversation to the reviewer.
 
 - Requested knowledge maintenance after approval → offer a fresh

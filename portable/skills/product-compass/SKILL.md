@@ -1,6 +1,6 @@
 ---
 name: product-compass
-description: Guides evidence-based project recovery and delivery. Use when the user says "Product Compass", "assess this existing project with Compass" or "resume my Compass plan".
+description: Guides new projects, existing projects, direct phase entry, synthetic training and delivery. Use when the user says "Product Compass", "assess this existing project with Compass" or "resume my Compass plan".
 ---
 
 Help the owner resume an existing project without losing earlier decisions.
@@ -22,12 +22,18 @@ every specialist handoff, revision, question, independent review and
 follow-up. Recheck the reply after native work. Preserve native findings
 and formal identifiers in records. In chat explain the business impact.
 
+For all phase requests use [phase entry](entry.md), including a fresh
+review. Advisory entry checks stop after a recommendation. For a new
+idea or training request skip the existing-code audit unless relevant.
+Planning mode allows any one named phase from Discovery through Planning.
+Training is always excluded from Delivery.
+
 Choose one task from the owner's intent. Read the corresponding file beside
 this skill. Use installed BMad skills with the actual project root.
 If a necessary skill or isolation is missing, identify the gap and stop
 the affected action. No silent fallback to another initiative.
 
-- **Advisory** — [brownfield.md](brownfield.md). Answer in chat only.
+- **Advisory** — [entry.md](entry.md) and, for existing projects, [brownfield.md](brownfield.md). Answer in chat only.
 - **Planning** — [planning.md](planning.md). Only an explicit planning
   request permits local document edits in the named scope. Review uses a
   fresh task and the same guidance. Stop after the agreed phase.

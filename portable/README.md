@@ -1,6 +1,6 @@
-# Product Compass · 0.1.0-rc.3
+# Product Compass · 0.1.0-rc.4
 
-A standalone BMad skill for an existing Git project. The same
+A standalone BMad skill for a Git project. The same
 [brownfield assessment](skills/product-compass/brownfield.md) serves all
 hosts. The release adds no provider, service, dependency installer or
 background worker. No sample data, approvals or application code ship.
@@ -34,7 +34,7 @@ sensitive records out. Instructions cannot enforce access controls.
    ```
 
    Run the second command only after reviewing the preview and obtaining
-   permission to install. It creates one new directory with seven files.
+   permission to install. It creates one new directory with eight files.
    Existing settings, team rules and AGENTS.md stay intact. A repeat is a
    no-op. Conflicts or partial copies require inspection before proceeding.
 3. From the target root run the following using the selected skill root.
@@ -80,9 +80,26 @@ fresh task. Uncommitted artifacts may be unavailable across tasks.
   against [ticket and test results]. No fixes.” If the host cannot provide
   independent reviewers, report the limitation and leave review pending.
 
+## Choose a starting phase
+
+Use the same [entry check](skills/product-compass/entry.md) on each host.
+Start in Advisory mode with one request. Follow the resulting handoff
+in a fresh task for authorized writing.
+
+- New product — “Use Product Compass. We want faster expense approvals.
+  Which decision do we need first?”
+- Existing project — “Use Product Compass. Assess direct Design entry for
+  refunds using our approved requirements, decision log and current code.
+  Show the baseline for confirmation and ask only about material gaps.”
+- Training — “Use Product Compass. Assess starting Planning in a new
+  synthetic training initiative refundtraining using the named synthetic
+  requirements, selected route and design I supplied. Training only.”
+- Resume — “Use Product Compass. Resume refundtraining from its own
+  decisions and show the next permitted action.”
+
 ## Check and upgrade one project
 
-RC3 links local files directly and puts section names outside chat links.
+RC4 includes flexible phase entry and links local files directly and puts section names outside chat links.
 It shares the pilot's owner communication guidance for Product Compass
 sessions. Invoke Product Compass when handing off to another specialist.
 Existing standalone BMad personas and project policy are unchanged.
@@ -91,7 +108,7 @@ Compare the installed product-compass/bmod.toml version with a reviewed
 release from the source repository. No background checks. Fetch a pinned
 commit into a separate checkout and verify the ZIP against its SHA-256
 there. Run the installer from that checkout's portable folder or the
-verified extracted ZIP. Use a clean integration branch with RC1 or RC2 committed.
+verified extracted ZIP. Use a clean integration branch with RC1, RC2 or RC3 committed.
 Never run setup or update all BMad skills for this upgrade.
 
 ```sh
@@ -99,14 +116,14 @@ python install.py TARGET --upgrade
 python install.py TARGET --upgrade --apply
 ```
 
-The first command checks the exact RC1 or RC2 contents (allowing line endings),
+The first command checks the exact RC1, RC2 or RC3 contents (allowing line endings),
 native requirements and Git patch applicability. Review the paths. Only
-run the second with explicit permission. Current RC3 returns no changes.
+run the second with explicit permission. Current RC4 returns no changes.
 Unknown versions, local changes or extra files require reconciliation.
 Keep team overrides outside the installed folder. Run the discovery check
 above, repeat the preview, check project tests and inspect git status
-including the new owner.md. With approval commit only the skill directory
-including owner.md in one dedicated commit. Record the source revision
+including entry.md. With approval commit only the skill directory
+including new files in one dedicated commit. Record the source revision
 and checksum in the message. No project records or decisions migrate.
 
 ## Rollback and removal
@@ -114,7 +131,7 @@ and checksum in the message. No project records or decisions migrate.
 From a clean branch verify the upgrade commit touches only that skill.
 With explicit permission run `git revert --no-edit UPGRADE_COMMIT` using
 its actual hash. Stop on conflict. Confirm the previous manifest version,
-run discovery and project checks again. An RC3 upgrade preview should
+run discovery and project checks again. An RC4 upgrade preview should
 again recognize the old version. For a fresh installation revert the dedicated install
 commit to remove it. Preserve any subsequent local changes separately.
 The module source names the upstream repository. Until published on the

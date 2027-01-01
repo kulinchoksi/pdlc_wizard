@@ -11,8 +11,8 @@ import zipfile
 from test_native_first import ROOT, SKILLS, SCRIPTS
 
 PORTABLE = ROOT / "portable"
-ZIP = PORTABLE / "product-compass-0.1.0-rc.3.zip"
-FILES = {"owner.md", "SKILL.md", "brownfield.md", "planning.md", "delivery.md",
+ZIP = PORTABLE / "product-compass-0.1.0-rc.4.zip"
+FILES = {"entry.md", "owner.md", "SKILL.md", "brownfield.md", "planning.md", "delivery.md",
          "bmod.toml", "help/routing.toml"}
 
 
@@ -154,7 +154,7 @@ class Compass(unittest.TestCase):
             self.assertEqual((self.target / name).read_text(),
                              (PORTABLE / "skills/product-compass" / name).read_text())
         self.command("git", "add", ".agents/skills/product-compass")
-        self.command("git", "commit", "-qm", "RC3")
+        self.command("git", "commit", "-qm", "RC4")
         self.assertFalse(self.command("git", "status", "--porcelain"))
         self.command("git", "revert", "--no-edit", "HEAD")
         self.assertEqual(self.command("git", "rev-parse", "HEAD^{tree}"), original)
@@ -213,11 +213,13 @@ class Compass(unittest.TestCase):
         self.command("git", "add", ".")
         self.command("git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
                      "commit", "-qm", "RC2")
-        self.assertIn("0.1.0-rc.2 to 0.1.0-rc.3", self.install("--upgrade"))
+        self.assertIn("0.1.0-rc.2 to 0.1.0-rc.4", self.install("--upgrade"))
         self.assertFalse(self.command("git", "status", "--porcelain"))
         self.install("--upgrade", "--apply")
-        self.assertEqual(set(self.command("git", "diff", "--name-only").splitlines()),
-                         {".agents/skills/product-compass/" + f for f in ("owner.md", "bmod.toml")})
+        self.command("git", "add", ".agents/skills/product-compass")
+        changed = set(self.command("git", "diff", "--cached", "--name-only").splitlines())
+        self.assertEqual(changed, {".agents/skills/product-compass/" + f
+                                   for f in FILES - {"brownfield.md"}})
         guide = " ".join((self.target / "owner.md").read_text().split())
         self.assertIn("Never append a heading fragment", guide)
         self.assertIn("absolute path inside the active checkout", guide)
@@ -227,3 +229,53 @@ class Compass(unittest.TestCase):
         self.command(*identity, "commit", "-qam", "RC3")
         self.command(*identity, "revert", "--no-edit", "HEAD")
         self.assertFalse(self.command("git", "diff", "HEAD~2", "HEAD"))
+
+    def test_rc3_phase_entry_upgrade_and_rollback(self):
+        previous = self.release.parent / "rc3"
+        archive = PORTABLE / "product-compass-0.1.0-rc.3.zip"
+        self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(),
+                         "24d36f5515de0500508b6a2aa23fb6e69016fc95b1dda75423e01c17b9034573")
+        with zipfile.ZipFile(archive) as source:
+            source.extractall(previous)
+        self.command(sys.executable, "-B", previous / "install.py", self.repo, "--apply")
+        identity = ("git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid")
+        self.command("git", "add", ".")
+        self.command(*identity, "commit", "-qm", "RC3")
+        self.assertIn("0.1.0-rc.3 to 0.1.0-rc.4", self.install("--upgrade"))
+        self.assertFalse(self.command("git", "status", "--porcelain"))
+        self.install("--upgrade", "--apply")
+        self.assertTrue((self.target / "entry.md").is_file())
+        self.assertIn("No changes", self.install("--upgrade", "--apply"))
+        self.command("git", "add", ".agents/skills/product-compass")
+        self.command(*identity, "commit", "-qm", "RC4")
+        self.command(*identity, "revert", "--no-edit", "HEAD")
+        self.assertFalse(self.command("git", "diff", "HEAD~2", "HEAD"))
+        self.assertFalse(self.command("git", "status", "--porcelain"))
+
+    def test_entry_instructions_and_review_boundaries(self):
+        self.install("--apply")
+        for doc in ("SKILL", "planning"):
+            self.assertIn("](entry.md)", (self.target / (doc + ".md")).read_text())
+        for route in ("work", "review", "status"):
+            text = (ROOT / "pdlc/native" / (route + ".md")).read_text()
+            self.assertIn("../../portable/skills/product-compass/entry.md", text)
+        entry = " ".join((self.target / "entry.md").read_text().split())
+        for rule in ("Greenfield", "earliest missing decision", "Brownfield",
+                     "explicit owner confirmation", "Selected design-bearing route",
+                     "cannot authorize software Design", "Accepted Design", "Synthetic training",
+                     "Never simulate a missing measurement", "explicit training disposition",
+                     "Reject simulated evidence in real work", "pending reviews"):
+            self.assertIn(rule, entry)
+        self.assertIn("Reject training initiatives", (self.target / "delivery.md").read_text())
+
+    def test_isolated_access_design_preset(self):
+        preset = ROOT / "pdlc/fixtures/accesstraining.md"
+        for name in ("work", "review"):
+            path = ROOT / "pdlc/native" / (name + ".md")
+            self.assertIn("../fixtures/accesstraining.md", path.read_text())
+        text = " ".join(preset.read_text().split())
+        for phrase in ("TRAINING ONLY", "Start at Design", "AC-1 through AC-5",
+                       "Never run the adapter", "explicit training owner decision before Planning"):
+            self.assertIn(phrase, text)
+        self.assertNotIn("_bmad-output/", text)
+        self.assertNotIn("accesstraining", (self.release / "skills/product-compass/entry.md").read_text())

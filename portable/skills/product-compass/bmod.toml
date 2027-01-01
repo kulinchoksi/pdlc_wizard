@@ -1,6 +1,6 @@
 [bmod]
 code = "compass"
-version = "0.1.0-rc.3"
+version = "0.1.0-rc.4"
 update_source = "github:kulinchoksi/pdlc_wizard/portable/skills/product-compass"
 required_skills = [
   { skill = "bmad", version = "7.2.1", source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools" },
@@ -22,5 +22,5 @@ post_install_message = ""
 
 [skill.help]
 phase = "anytime"
-when = "Product Compass brownfield assessment, planning and authorized delivery handoff"
+when = "Product Compass greenfield, brownfield and synthetic training phase entry, planning and authorized delivery handoff"
 not_when = "Unattended work queues or deployment"

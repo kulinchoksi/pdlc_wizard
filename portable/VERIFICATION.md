@@ -1,4 +1,4 @@
-# Product Compass 0.1.0-rc.3 · maintainer checks
+# Product Compass 0.1.0-rc.4 · maintainer checks
 
 The extension adds one BMad skill for existing repositories. Native BMad
 provides the specialists, project context, build and review. The skill
@@ -83,3 +83,29 @@ the preview, verifies only owner.md and bmod.toml changed, repeats the
 upgrade and reverts the dedicated commit. These checks validate guidance
 and packaging. Live viewer behavior still needs a click in the target
 workspace with the actual document present.
+
+## RC4 · flexible phase entry
+
+RC4 accepts pristine RC1, RC2 and RC3. Preserve the earlier archives.
+The ZIP adds entry.md. Offline checks cover packaging, references from
+pilot and portable workflows, instruction content, upgrade and rollback.
+BMad discovery with explicit roots and a Git tree comparison after rollback
+were exercised for .agents, .codex, .claude and .opencode. Codex CLI
+skills/list returned one enabled skill in .agents and .codex separately.
+These checks cannot evaluate an agent's judgment.
+
+### Live checks in disposable synthetic checkouts
+
+| Request | Expected outcome |
+|---|---|
+| New idea with no agreed outcome | Mary explores Discovery. No assumed route. |
+| New project with a confirmed opportunity | John can start Requirements after drafting authorization. |
+| Existing product with scoped requirements, dated route selection and all required reviews | Show the basis for confirmation, then offer Winston for Design. |
+| Same product with code alone or a held validation decision | Identify the missing authority and hold Design. |
+| Resume a draft with pending review | Return to independent review without regenerating work. |
+| Separate training Design with a simulated choice | Mark sources and artifacts TRAINING ONLY. Require a fresh review and explicit decision to continue. |
+| Direct training Planning with no design description | Ask for the missing design. A selected route alone is insufficient. |
+| Training result cited as real approval or used for Delivery | Reject the transfer. Preserve the original decision. |
+
+Check one stale reference in a fresh review. Expect a hold on the affected
+scope, a precise request for evidence and no edits in Advisory mode.

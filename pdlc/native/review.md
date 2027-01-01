@@ -18,6 +18,16 @@ Use plain business language even when the findings use internal codes.
    `_bmad-output/initiative-native-<name>/`. From Notes identify the exact
    phase documents, agreed criteria, approved upstream decisions and cited
    synthetic sources. Read applicable upstream owner decisions in reviews/.
+   Apply [phase entry](../../portable/skills/product-compass/entry.md) independently.
+   For a separate training entry check the training suffix, TRAINING ONLY
+   marking, named synthetic sources, explicit scenario and requested phase.
+   Check all earlier inputs. Reject borrowed approvals, fabricated evidence
+   or skipped review of work completed in this exercise. Simulated decisions
+   count only for the declared starting point. Keep dispositions training-only
+   and skip maintenance. For ordinary pilot work require the actual approvals.
+   For `accesstraining` verify the [preset](../fixtures/accesstraining.md)
+   and its cited sources. For Planning require its actual independent Design
+   review and explicit training decision. Never infer baseline results.
    Only for Stockroom training (`stockroom` Design or Planning), verify the simulated
    reuse selection directly against `pdlc/fixtures/stockroom.md`. Check OBL-1
    and the historical F-6 case in the handoff guidance. This fixture

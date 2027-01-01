@@ -1,10 +1,10 @@
 [module]
-role = "Resume an existing product from evidence and identify the next permitted decision."
+role = "Start or resume a product from evidence and identify the next permitted decision."
 not_for = "Automatic implementation or rollout"
 rules = ["Start read-only. A plan or ready ticket does not grant delivery permission."]
 
 [[routes]]
 kind = "intent"
-when = "Assess or resume an existing project with Product Compass"
+when = "Use Product Compass to start or resume a phase for a new project, existing project or synthetic training"
 recommend = "product-compass"
 why = "Compare intent with observed behavior before choosing work."

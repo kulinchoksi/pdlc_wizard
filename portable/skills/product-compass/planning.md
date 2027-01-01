@@ -2,6 +2,7 @@
 
 Apply [owner communication](owner.md) on every turn, including after native work.
 
+Apply [phase entry](entry.md) before drafting or reviewing.
 Reuse existing project documents, decision history and ticket conventions.
 Read the named inputs and verified upstream decisions, including the current
 revision of each companion. Reopen only the earliest material gap. Carry
