@@ -11,7 +11,7 @@ import zipfile
 from test_native_first import ROOT, SKILLS, SCRIPTS
 
 PORTABLE = ROOT / "portable"
-ZIP = PORTABLE / "product-compass-0.1.0-rc.2.zip"
+ZIP = PORTABLE / "product-compass-0.1.0-rc.3.zip"
 FILES = {"owner.md", "SKILL.md", "brownfield.md", "planning.md", "delivery.md",
          "bmod.toml", "help/routing.toml"}
 
@@ -154,7 +154,7 @@ class Compass(unittest.TestCase):
             self.assertEqual((self.target / name).read_text(),
                              (PORTABLE / "skills/product-compass" / name).read_text())
         self.command("git", "add", ".agents/skills/product-compass")
-        self.command("git", "commit", "-qm", "RC2")
+        self.command("git", "commit", "-qm", "RC3")
         self.assertFalse(self.command("git", "status", "--porcelain"))
         self.command("git", "revert", "--no-edit", "HEAD")
         self.assertEqual(self.command("git", "rev-parse", "HEAD^{tree}"), original)
@@ -201,3 +201,29 @@ class Compass(unittest.TestCase):
         self.assertIn("differs", self.install("--upgrade", "--apply", ok=False))
         self.assertEqual(owner.read_text(), "Project notes")
         self.assertFalse(self.command("git", "status", "--porcelain"))
+
+    def test_rc2_link_fix_and_rollback(self):
+        previous = self.release.parent / "rc2"
+        archive = PORTABLE / "product-compass-0.1.0-rc.2.zip"
+        self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(),
+                         "8c3dbd279c6c6ae6a18ec78e3928e483bbfce698f7124e8e29793f856565be37")
+        with zipfile.ZipFile(archive) as source:
+            source.extractall(previous)
+        self.command(sys.executable, "-B", previous / "install.py", self.repo, "--apply")
+        self.command("git", "add", ".")
+        self.command("git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                     "commit", "-qm", "RC2")
+        self.assertIn("0.1.0-rc.2 to 0.1.0-rc.3", self.install("--upgrade"))
+        self.assertFalse(self.command("git", "status", "--porcelain"))
+        self.install("--upgrade", "--apply")
+        self.assertEqual(set(self.command("git", "diff", "--name-only").splitlines()),
+                         {".agents/skills/product-compass/" + f for f in ("owner.md", "bmod.toml")})
+        guide = " ".join((self.target / "owner.md").read_text().split())
+        self.assertIn("Never append a heading fragment", guide)
+        self.assertIn("absolute path inside the active checkout", guide)
+        self.assertIn("outside the link", guide)
+        self.assertIn("No changes", self.install("--upgrade", "--apply"))
+        identity = ("git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid")
+        self.command(*identity, "commit", "-qam", "RC3")
+        self.command(*identity, "revert", "--no-edit", "HEAD")
+        self.assertFalse(self.command("git", "diff", "HEAD~2", "HEAD"))

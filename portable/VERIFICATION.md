@@ -1,4 +1,4 @@
-# Product Compass 0.1.0-rc.2 · maintainer checks
+# Product Compass 0.1.0-rc.3 · maintainer checks
 
 The extension adds one BMad skill for existing repositories. Native BMad
 provides the specialists, project context, build and review. The skill
@@ -74,3 +74,12 @@ Do not use the planning-only pilot for delivery.
   project. The full tracked tree matched its original Git tree ID. Codex
   CLI discovery reported one enabled skill and zero errors at all three
   stages. This does not verify generated replies or live host interfaces.
+
+## RC3 local file links
+
+The owner guide now separates local file paths from section names in chat.
+RC3 accepts pristine RC1 or RC2 installations. The RC2 rehearsal checks
+the preview, verifies only owner.md and bmod.toml changed, repeats the
+upgrade and reverts the dedicated commit. These checks validate guidance
+and packaging. Live viewer behavior still needs a click in the target
+workspace with the actual document present.

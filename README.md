@@ -1,7 +1,7 @@
 # Product Compass
 
 [Portable release candidate](portable/README.md) · For existing projects with BMad.
-[Download ZIP](portable/product-compass-0.1.0-rc.2.zip) · [SHA-256](portable/product-compass-0.1.0-rc.2.zip.sha256)
+[Download ZIP](portable/product-compass-0.1.0-rc.3.zip) · [SHA-256](portable/product-compass-0.1.0-rc.3.zip.sha256)
 
 The instructions below are for the separate planning-only synthetic pilot.
 

@@ -1,4 +1,4 @@
-# Product Compass · 0.1.0-rc.2
+# Product Compass · 0.1.0-rc.3
 
 A standalone BMad skill for an existing Git project. The same
 [brownfield assessment](skills/product-compass/brownfield.md) serves all
@@ -82,7 +82,8 @@ fresh task. Uncommitted artifacts may be unavailable across tasks.
 
 ## Check and upgrade one project
 
-RC2 shares the pilot's owner communication guidance for Product Compass
+RC3 links local files directly and puts section names outside chat links.
+It shares the pilot's owner communication guidance for Product Compass
 sessions. Invoke Product Compass when handing off to another specialist.
 Existing standalone BMad personas and project policy are unchanged.
 
@@ -90,7 +91,7 @@ Compare the installed product-compass/bmod.toml version with a reviewed
 release from the source repository. No background checks. Fetch a pinned
 commit into a separate checkout and verify the ZIP against its SHA-256
 there. Run the installer from that checkout's portable folder or the
-verified extracted ZIP. Use a clean integration branch with RC1 committed.
+verified extracted ZIP. Use a clean integration branch with RC1 or RC2 committed.
 Never run setup or update all BMad skills for this upgrade.
 
 ```sh
@@ -98,9 +99,9 @@ python install.py TARGET --upgrade
 python install.py TARGET --upgrade --apply
 ```
 
-The first command checks the exact RC1 contents (allowing line endings),
+The first command checks the exact RC1 or RC2 contents (allowing line endings),
 native requirements and Git patch applicability. Review the paths. Only
-run the second with explicit permission. Current RC2 returns no changes.
+run the second with explicit permission. Current RC3 returns no changes.
 Unknown versions, local changes or extra files require reconciliation.
 Keep team overrides outside the installed folder. Run the discovery check
 above, repeat the preview, check project tests and inspect git status
@@ -113,8 +114,8 @@ and checksum in the message. No project records or decisions migrate.
 From a clean branch verify the upgrade commit touches only that skill.
 With explicit permission run `git revert --no-edit UPGRADE_COMMIT` using
 its actual hash. Stop on conflict. Confirm the previous manifest version,
-run discovery and project checks again. An RC2 upgrade preview should
-again recognize RC1. For a fresh installation revert the dedicated install
+run discovery and project checks again. An RC3 upgrade preview should
+again recognize the old version. For a fresh installation revert the dedicated install
 commit to remove it. Preserve any subsequent local changes separately.
 The module source names the upstream repository. Until published on the
 default branch use the pinned release and avoid automatic updates.

@@ -1,6 +1,6 @@
 [bmod]
 code = "compass"
-version = "0.1.0-rc.2"
+version = "0.1.0-rc.3"
 update_source = "github:kulinchoksi/pdlc_wizard/portable/skills/product-compass"
 required_skills = [
   { skill = "bmad", version = "7.2.1", source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools" },

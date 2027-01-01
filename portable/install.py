@@ -16,6 +16,7 @@ FILES = ("SKILL.md", "bmod.toml", "help/routing.toml", "brownfield.md",
          "planning.md", "delivery.md")
 RC1_FILES = FILES
 RC1_DIGEST = "889d3acabdef050babb62de588d70d20de570bb34fd89b57235f02f4caaede71"
+RC2_DIGEST = "2cb207749123a2ad5a3c2a09dea5f106afbcd83fc5272c3cfd35a313a0f0213a"
 FILES = (*RC1_FILES, "owner.md")
 ROOTS = (".agents/skills", ".codex/skills", ".claude/skills", ".opencode/skills")
 
@@ -54,13 +55,17 @@ def inspect_tree(folder, prefix=""):
 
 def upgrade_tree(root, target, files, apply):
     # Only accept the reviewed predecessor, including every unchanged file.
-    old = {name: checked(target, name).read_text(encoding="utf8") for name in RC1_FILES}
+    if (target / "owner.md").exists():
+        names, expected, version = FILES, RC2_DIGEST, "0.1.0-rc.2"
+    else:
+        names, expected, version = RC1_FILES, RC1_DIGEST, "0.1.0-rc.1"
+    old = {name: checked(target, name).read_text(encoding="utf8") for name in names}
     digest = hashlib.sha256(json.dumps(old, sort_keys=True).encode()).hexdigest()
-    if digest != RC1_DIGEST or (target / "owner.md").exists():
-        raise ValueError("Existing skill differs from supported RC1. Preserve local changes.")
+    if digest != expected:
+        raise ValueError("Existing skill differs from supported RC1 or RC2. Preserve local changes.")
     git = ["git", "-C", str(root)]
     if subprocess.check_output(git + ["status", "--porcelain", "--untracked-files=all"]):
-        raise ValueError("Upgrade requires a clean checkout with RC1 committed.")
+        raise ValueError("Upgrade requires a clean checkout with RC1 or RC2 committed.")
     patch = []
     for name, content in files.items():
         if old.get(name) == content:
@@ -73,7 +78,7 @@ def upgrade_tree(root, target, files, apply):
     data = "".join(patch).encode()
     subprocess.run(git + ["apply", "--check", "-"], input=data, check=True)
     if not apply:
-        print("Preview only. Upgrade 0.1.0-rc.1 to 0.1.0-rc.2")
+        print("Preview only. Upgrade", version, "to 0.1.0-rc.3")
         return
     subprocess.run(git + ["apply", "-"], input=data, check=True)
     if payload(target) != files:
@@ -132,7 +137,7 @@ def install(project, layout, apply, upgrade):
             return
         if upgrade:
             return upgrade_tree(root, target, files, apply)
-        raise ValueError("Existing skill differs. Preview with --upgrade for a committed RC1.")
+        raise ValueError("Existing skill differs. Preview with --upgrade for a committed RC1 or RC2.")
     if upgrade:
         raise ValueError("No installation to upgrade.")
     if not apply:
@@ -153,7 +158,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
     parser.add_argument("--skills", choices=ROOTS)
-    parser.add_argument("--upgrade", action="store_true", help="upgrade pristine RC1 only")
+    parser.add_argument("--upgrade", action="store_true", help="upgrade pristine RC1 or RC2 only")
     parser.add_argument("--apply", action="store_true", help="create after preview approval")
     args = parser.parse_args()
     try:

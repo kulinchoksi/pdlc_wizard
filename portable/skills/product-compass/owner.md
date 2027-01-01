@@ -64,8 +64,15 @@ or outstanding question for obligations. Use descriptive clickable links
 in the host's format, such as “What you approved” or “Who can see borrower
 records”. Group claims sharing a source. Never use a bare code as a label.
 Reopen the authorized local file and verify the passage before linking.
-Use a section link only when the heading and host support it. Never guess
-a path or fabricate an anchor.
+For local files in chat, link only to the verified file. Never append
+a heading fragment, line suffix or query to the filename. Some viewers
+treat these as part of the filename. In Codex Web use the absolute path
+inside the active checkout, especially when multiple repositories are
+open. In other hosts use their supported file path format.
+Put the exact heading or searchable phrase outside the link in plain text.
+For example, if verified, write “Open the Discovery document and search
+for ‘Alternatives’.” If the file is missing, report the gap and check
+the current project and revision. Never guess a path or recreate the file.
 
 If a link cannot open, give the project-relative file and exact heading
 or searchable phrase. Offer to show the short relevant passage in chat.
